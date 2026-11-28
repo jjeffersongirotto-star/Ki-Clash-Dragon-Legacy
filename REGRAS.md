@@ -1009,10 +1009,13 @@ Política da Loja no simulador: quando um personagem está com a barra cheia e a
 ### ⭐ Objetivos por fase
 - A **1ª ⭐** é sempre **vencer**. A **2ª e a 3ª** são **2 objetivos fixos** de cada fase, em cada dificuldade, tirados desta lista:
   - ❤️ **Vida do Comandante:** vencer com 50% / 70% da vida, ou **sem levar dano** (100%).
-  - 🃏 **Poucas cartas:** vencer usando no máximo 8 / 10 / 12 cartas (personagens e feitiços contam).
+  - ~~🃏 **Poucas cartas:** vencer usando no máximo 8 / 10 / 12 cartas~~ — **saiu na v0.72.5** (veja abaixo).
   - 🪄 **Feitiços:** vencer **sem usar feitiços**, ou usando **pelo menos 2**.
   - 💀 **Abates:** derrotar pelo menos 6 / 8 / 10 personagens inimigos (a Cria Sombria não conta) e vencer.
 - O jogo conta, em cada partida, as cartas e os feitiços que você usou e os personagens inimigos derrotados.
+- **v0.72.5 (pedido do jogador): sem o objetivo de poucas cartas.** No começo não dá para escolher o baralho, e as fases já são equilibradas para não dar para vencer rápido. Onde a fase pedia 🃏, agora pede 💀 abates no mesmo nível (6 / 8 / 10), ou ❤️ vida (50% / 70% / sem dano) se a fase já pede abates. As estrelas já ganhas continuam.
+  - **Região 1 do Fácil, só objetivos simples** (vida e abates): fases 1–2 ❤️ 50% · 💀 3; 3 ❤️ 50% · 💀 4; 4 💀 4 · ❤️ 70%; 5 ❤️ 50% · 💀 5; 6 💀 5 · ❤️ 70%; 7–10 ❤️ 70% · 💀 6.
+  - A tabela abaixo é a da v0.28.0 (antes dessas trocas).
 
 | Fase | Fácil | Normal | Difícil |
 |---|---|---|---|
