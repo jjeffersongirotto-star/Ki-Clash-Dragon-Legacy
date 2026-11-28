@@ -2,6 +2,10 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.4] — 28/11/2026 · Despertar cabe na tela
+- **Tela do Despertar** (pedido do jogador: no celular deitado a imagem cortava e não dava para sair). Agora tudo cabe na tela: com o celular deitado, a imagem fica à esquerda e o nome, a raridade, os status e o **Continuar** à direita.
+- Para sair: **Continuar**, o **✕** no canto ou tocar fora da carta.
+
 ## [0.72.3] — 27/11/2026 · Molduras com a cor da raridade e texto do Corte Diagonal
 - **Cartas na arena com a cor da raridade** (pedido do jogador): a moldura da unidade em campo agora é cinza, verde, azul, roxo, laranja ou vermelha conforme a raridade, para as suas cartas e as do rival (antes: azul para as suas, vermelha para as do rival).
 - **Corte Diagonal com o texto certo:** a janela da batalha mostrava um texto antigo ("diagonal logo à frente"). Agora diz o que a habilidade faz: no Comum e no Incomum ataca primeiro **atrás e na diagonal de trás**; do Raro em diante também ao lado e na diagonal da frente. Sempre com o **mesmo dano do ataque**.
