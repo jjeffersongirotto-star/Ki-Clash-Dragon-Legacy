@@ -219,17 +219,18 @@ export interface StarGoal {
 }
 const G = (kind: GoalKind, n = 0): StarGoal => ({ kind, n });
 export const STAGE_GOALS: Record<Difficulty, [StarGoal, StarGoal][]> = {
+  // v0.72.5: região 1 do Fácil só com objetivos simples (vida do Comandante e derrotar inimigos)
   facil: [
-    [G('hp', 50), G('cards', 12)],
-    [G('hp', 70), G('nospell')],
+    [G('hp', 50), G('kills', 3)],
+    [G('kills', 3), G('hp', 50)],
+    [G('hp', 50), G('kills', 4)],
+    [G('kills', 4), G('hp', 70)],
+    [G('hp', 50), G('kills', 5)],
+    [G('kills', 5), G('hp', 70)],
+    [G('hp', 70), G('kills', 6)],
     [G('kills', 6), G('hp', 70)],
-    [G('cards', 12), G('nospell')],
-    [G('kills', 8), G('hp', 70)],
-    [G('spells', 2), G('hp', 50)],
-    [G('kills', 8), G('cards', 12)],
-    [G('hp', 100), G('nospell')],
-    [G('kills', 6), G('spells', 2)],
-    [G('hp', 100), G('cards', 12)],
+    [G('hp', 70), G('kills', 6)],
+    [G('kills', 6), G('hp', 70)],
   ],
   normal: [
     [G('hp', 70), G('cards', 10)],
@@ -281,7 +282,22 @@ export function worldGoals(diff: Difficulty, stageId: number): [StarGoal, StarGo
   return [G(a, GOAL_LEVELS[a][lvl]), G(b, GOAL_LEVELS[b][lvl])];
 }
 /** Os 2 objetivos da fase (além de vencer) na dificuldade. */
-export const goalPair = (diff: Difficulty, stageId: number): [StarGoal, StarGoal] => (stageId <= STAGE_GOALS[diff].length ? STAGE_GOALS[diff][stageId - 1] : worldGoals(diff, stageId));
+const rawGoalPair = (diff: Difficulty, stageId: number): [StarGoal, StarGoal] => (stageId <= STAGE_GOALS[diff].length ? STAGE_GOALS[diff][stageId - 1] : worldGoals(diff, stageId));
+/**
+ * v0.72.5 (pedido do jogador): sem o objetivo de "usar no máximo N cartas" — no começo não dá para escolher o baralho
+ * e as fases já são equilibradas. Ele vira "derrotar inimigos" (ou "vida do Comandante", se a fase já pede abates),
+ * com o número do mesmo nível.
+ */
+export const goalPair = (diff: Difficulty, stageId: number): [StarGoal, StarGoal] => {
+  const pair = rawGoalPair(diff, stageId);
+  const lvl = Math.max(0, GOAL_LEVELS.cards.indexOf(pair.find((g) => g.kind === 'cards')?.n ?? 12));
+  return pair.map((g, i) => {
+    if (g.kind !== 'cards') return g;
+    const other = pair[1 - i].kind;
+    const kind: GoalKind = other !== 'kills' ? 'kills' : 'hp';
+    return G(kind, GOAL_LEVELS[kind][lvl]);
+  }) as [StarGoal, StarGoal];
+};
 
 export const goalText = (g: StarGoal): string =>
   g.kind === 'hp'

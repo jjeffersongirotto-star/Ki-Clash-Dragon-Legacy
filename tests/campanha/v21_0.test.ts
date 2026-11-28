@@ -12,11 +12,12 @@ describe('v0.21.0 — estrelas por fase', () => {
   it('3 objetivos: vencer + os 2 da fase', () => {
     expect(STAR_COUNT).toBe(3);
     expect(starGoals('facil', 1)).toHaveLength(3);
-    const st = (cards: number) => ({ cards, spells: 0, kills: 0 });
-    expect(starsForWin({ playerHp: 10, playerMaxHp: 20, turn: 15, stats: st(12) })).toBe(7);
-    expect(starsForWin({ playerHp: 9, playerMaxHp: 20, turn: 15, stats: st(12) })).toBe(5);
-    expect(starsForWin({ playerHp: 20, playerMaxHp: 20, turn: 16, stats: st(13) })).toBe(3);
-    expect(starsForWin({ playerHp: 1, playerMaxHp: 20, turn: 30, stats: st(20) })).toBe(1);
+    // v0.72.5: Fácil 1 = vencer · Comandante com 50% · derrotar 3 inimigos
+    const st = (kills: number) => ({ cards: 20, spells: 0, kills });
+    expect(starsForWin({ playerHp: 10, playerMaxHp: 20, turn: 15, stats: st(3) })).toBe(7);
+    expect(starsForWin({ playerHp: 9, playerMaxHp: 20, turn: 15, stats: st(3) })).toBe(5);
+    expect(starsForWin({ playerHp: 20, playerMaxHp: 20, turn: 16, stats: st(2) })).toBe(3);
+    expect(starsForWin({ playerHp: 1, playerMaxHp: 20, turn: 30, stats: st(0) })).toBe(1);
     expect(starCount(7)).toBe(3);
     expect(starCount(5)).toBe(2);
   });

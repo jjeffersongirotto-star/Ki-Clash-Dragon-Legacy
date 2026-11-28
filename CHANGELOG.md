@@ -2,6 +2,10 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.5] — 28/11/2026 · Estrelas sem limite de cartas
+- **Saiu o objetivo "vencer usando no máximo N cartas"** (pedido do jogador: no começo não dá para montar outro baralho, e as fases já são equilibradas para não dar para vencer rápido). Onde a fase pedia isso, agora pede **derrotar inimigos** (ou a **vida do Comandante**, se a fase já pede abates). As estrelas que você já ganhou continuam.
+- **Região 1 do Fácil mais simples:** as estrelas pedem só a vida do Comandante (50% ou 70%) e derrotar de 3 a 6 inimigos — sem objetivos de feitiço.
+
 ## [0.72.4] — 28/11/2026 · Despertar cabe na tela
 - **Tela do Despertar** (pedido do jogador: no celular deitado a imagem cortava e não dava para sair). Agora tudo cabe na tela: com o celular deitado, a imagem fica à esquerda e o nome, a raridade, os status e o **Continuar** à direita.
 - Para sair: **Continuar**, o **✕** no canto ou tocar fora da carta.

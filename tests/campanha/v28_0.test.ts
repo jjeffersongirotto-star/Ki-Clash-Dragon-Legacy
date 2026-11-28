@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DIFFICULTIES, STAGE_GOALS, difficultyUnlocked, goalMet, markCleared, starGoals, starsForWin, stageUnlocked, type AdventureProgress } from '../../src/core/adventure';
+import { DIFFICULTIES, STAGE_GOALS, difficultyUnlocked, goalMet, goalPair, markCleared, starGoals, starsForWin, stageUnlocked, type AdventureProgress } from '../../src/core/adventure';
 import { ENEMY_HERO_HP, ENEMY_STEPS, STAGES, STAGE_COMMANDERS, stageCommander } from '../../src/core/campaign';
 import { TUTORIAL_BATTLES } from '../../src/core/tutorial';
 import { Ctx, castSpell, createBattle, deploy, endPlayerTurn } from '../../src/core/battle';
@@ -34,7 +34,7 @@ describe('v0.28.0 — liberação fase a fase no Normal e no Difícil', () => {
 
 describe('v0.28.0 — estrelas com objetivos por fase', () => {
   it('cada fase em cada dificuldade: vencer + 2 objetivos da lista (vida, cartas, feitiços, abates; sem turnos)', () => {
-    const allowed: Record<string, number[]> = { hp: [50, 70, 100], cards: [8, 10, 12], nospell: [0], spells: [2], kills: [6, 8, 10] };
+    const allowed: Record<string, number[]> = { hp: [50, 70, 100], cards: [8, 10, 12], nospell: [0], spells: [2], kills: [3, 4, 5, 6, 8, 10] };
     for (const d of DIFFICULTIES) {
       expect(STAGE_GOALS[d]).toHaveLength(STAGES.length);
       STAGE_GOALS[d].forEach((pair, i) => {
@@ -54,6 +54,15 @@ describe('v0.28.0 — estrelas com objetivos por fase', () => {
       expect(key('dificil', i)).not.toBe(key('normal', i));
     }
   });
+  it('v0.72.5: nenhuma fase pede "usar no máximo N cartas"; a região 1 do Fácil só pede vida e abates', () => {
+    for (const d of DIFFICULTIES)
+      for (let id = 1; id <= 100; id++) {
+        const pair = goalPair(d, id);
+        expect(pair.map((g) => g.kind)).not.toContain('cards');
+        expect(pair[0].kind).not.toBe(pair[1].kind);
+        if (d === 'facil' && id <= 10) for (const g of pair) expect(['hp', 'kills']).toContain(g.kind);
+      }
+  });
   it('goalMet / starsForWin', () => {
     const r = (cards: number, spells: number, kills: number, hp = 20) => ({ playerHp: hp, playerMaxHp: 20, turn: 30, stats: { cards, spells, kills } });
     expect(goalMet({ kind: 'hp', n: 100 }, r(5, 0, 0, 20))).toBe(true);
@@ -63,10 +72,10 @@ describe('v0.28.0 — estrelas com objetivos por fase', () => {
     expect(goalMet({ kind: 'nospell', n: 0 }, r(9, 1, 0))).toBe(false);
     expect(goalMet({ kind: 'spells', n: 2 }, r(9, 2, 0))).toBe(true);
     expect(goalMet({ kind: 'kills', n: 6 }, r(9, 0, 5))).toBe(false);
-    // fase 3 do Fácil: abates ≥ 6 e vida ≥ 70%
-    expect(starsForWin(r(20, 0, 6, 14), 'facil', 3)).toBe(7);
-    expect(starsForWin(r(20, 0, 5, 14), 'facil', 3)).toBe(5);
-    expect(starsForWin(r(20, 0, 6, 13), 'facil', 3)).toBe(3);
+    // v0.72.5: fase 3 do Fácil: vida ≥ 50% e abates ≥ 4 (usar muitas cartas não tira estrela)
+    expect(starsForWin(r(20, 0, 4, 10), 'facil', 3)).toBe(7);
+    expect(starsForWin(r(20, 0, 3, 10), 'facil', 3)).toBe(3);
+    expect(starsForWin(r(20, 0, 4, 9), 'facil', 3)).toBe(5);
     // sem contagem (vitória antiga), só a de vencer e a de vida podem valer
     expect(starsForWin({ playerHp: 1, playerMaxHp: 20, turn: 5 }, 'facil', 4)).toBe(1);
   });
