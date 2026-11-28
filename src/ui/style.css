@@ -593,6 +593,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .evo-stars { font-size: 18px; margin: 2px 0; }
   .evo-stats { margin-bottom: 8px; font-size: 13px; }
 }
+/* v0.72.4: o Despertar sempre cabe na tela (antes, no celular deitado, a imagem cortava e o Continuar sumia) */
+.evo-bg { place-items: start center; }
+.evo-bg > .evo { margin: auto 0; }
+.evo-bg .evo-close { position: fixed; top: 10px; right: 12px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; font-size: 20px; line-height: 1; padding: 0; }
+@media (orientation: landscape) and (max-height: 620px) {
+  .evo { display: grid; grid-template-columns: auto minmax(0, 360px); grid-template-areas: "stage title" "stage name" "stage stars" "stage stats" "stage btn"; column-gap: 32px; align-items: center; align-content: center; padding: 8px 16px; min-height: 100%; }
+  .evo-title { grid-area: title; font-size: clamp(22px, 7vh, 34px); }
+  .evo-stage { grid-area: stage; width: min(72vh, 42vw); margin: 0; }
+  .evo-name { grid-area: name; font-size: 20px; }
+  .evo-stars { grid-area: stars; margin: 2px 0; }
+  .evo-stats { grid-area: stats; margin-bottom: 6px; font-size: 14px; }
+  .evo > .btn.primary { grid-area: btn; justify-self: center; }
+}
 .ess { color: var(--gold); font-weight: 800; }
 .ladder { margin-top: 10px; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12); border-radius: 10px; padding: 6px 8px; }
 .ladder summary { cursor: pointer; font-weight: 900; color: var(--gold); }

@@ -291,8 +291,10 @@ export function evolutionReveal(charId: string, from: { stars: number; plus: num
     <div class="evo-stars">${tierHTML(from.stars, from.plus)} <span>➜</span> ${tierHTML(to.stars, to.plus)}</div>
     <div class="evo-stats">${newColour ? `Ataque <b>${st.atk}</b> · Vida <b>${st.hp}</b> · nova raridade: habilidades e visual evoluem` : `${gain} · habilidades e visual iguais`}</div>
     <button class="btn primary">Continuar</button>
-  </div>`;
+  </div><button class="btn small evo-close" aria-label="Fechar">✕</button>`;
   document.body.appendChild(bg);
-  bg.querySelector('button')!.addEventListener('click', () => bg.remove());
+  // v0.72.4: Continuar, o ✕ ou tocar fora da carta fecham (nunca fica preso)
+  bg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => bg.remove()));
+  bg.addEventListener('click', (e) => e.target === bg && bg.remove());
   bg.addEventListener('keydown', (e) => e.key === 'Escape' && bg.remove());
 }
