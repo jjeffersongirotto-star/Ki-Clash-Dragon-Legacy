@@ -2067,3 +2067,36 @@ body.overlay-open .hub-cena, .is-under .hub-cena { animation-play-state: paused;
 .adv-map::-webkit-scrollbar { display: none; }
 .region-bar .region-deck { margin-left: auto; }
 .deck-bar .deck-back { margin-bottom: 8px; }
+
+/* v0.72.9 — painéis laterais do mapa da região (só em tela larga; no celular o mapa ocupa tudo) */
+.adv-body { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.adv-body > .adv-map { flex: 1; min-width: 0; }
+.adv-side { display: none; }
+@media (min-width: 1000px) {
+  .adv-side { display: flex; flex-direction: column; gap: 10px; width: 270px; flex: 0 0 270px; overflow-y: auto; scrollbar-width: none; padding-bottom: 10px; }
+  .adv-side::-webkit-scrollbar { display: none; }
+}
+.as-card { background: linear-gradient(180deg, rgba(30,36,80,.85), rgba(14,17,40,.85)); border: 1px solid #3a4580; border-radius: 14px; padding: 10px 12px; }
+.as-card h4 { margin: 0 0 8px; font-size: 14px; color: #ffe7a0; }
+.as-big { display: flex; justify-content: space-between; font-size: 14px; }
+.as-big b { font-size: 18px; color: #fff; }
+.as-bar { height: 8px; border-radius: 99px; background: #0a0d20; border: 1px solid #3a4580; overflow: hidden; margin: 6px 0 8px; }
+.as-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffd23f, #ff9a3d); }
+.as-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.as-list li { display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 8px; font-size: 12.5px; }
+.as-list li[data-st] { cursor: pointer; }
+.as-list li[data-st]:hover { background: rgba(255,255,255,.06); }
+.as-list li.next { background: rgba(72,202,228,.14); box-shadow: 0 0 0 1px #48cae4 inset; }
+.as-list li.lock { opacity: .45; }
+.as-n { font-weight: 800; color: #8d96c8; text-align: center; }
+.as-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.as-stars { font-size: 11px; white-space: nowrap; }
+.as-stars .ico { width: 13px; height: 13px; }
+.as-deck { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: 13px; }
+.as-next { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.as-next .as-cmd { height: 120px; margin: 0 auto; }
+.as-title { font-size: 15px; }
+.as-next .stage-goals { text-align: left; margin: 0; font-size: 12.5px; }
+.as-next .stage-line { margin: 0; font-size: 13px; }
+.as-actions { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 4px; }
+.as-actions .btn { white-space: nowrap; }

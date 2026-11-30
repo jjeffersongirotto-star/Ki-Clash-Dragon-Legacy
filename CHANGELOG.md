@@ -2,6 +2,14 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.9] — 30/11/2026 · Painéis ao lado do mapa (PC)
+- **Mapa da região com painéis nas laterais** em tela larga, como PC ou tablet deitado (pedido do jogador: sobrava muito espaço vazio). No celular o mapa continua ocupando a tela toda.
+  - **Esquerda:**
+    - o progresso da região, com as estrelas ganhas (x/30) e as fases vencidas;
+    - a lista das 10 fases com as estrelas de cada uma (toque para abrir);
+    - o baralho em uso (Poder e cartas) com o botão **✏️ Editar baralho**.
+  - **Direita:** a próxima fase, com o Comandante e os destaques do rival, as 3 estrelas pedidas, os prêmios e os botões **Jogar** e **Detalhes**.
+
 ## [0.72.8] — 30/11/2026 · Atalho para o Baralho na Aventura e LUTAR automático
 - **LUTAR automático** (pedido do jogador): depois de jogar uma carta, se não sobrou nenhuma carta pronta para jogar, a luta começa sozinha. No tutorial continua sendo preciso tocar em LUTAR.
 - **🃏 Baralho no mapa da região** (pedido do jogador: as fases dão cartas novas). O botão fica ao lado do nome da região. No Baralho aparece **⚔ Voltar à Aventura**, que leva de volta para a mesma região.

@@ -7,6 +7,7 @@ import { getStage, stageCommander, type Stage } from '../core/campaign';
 import { REGIONS, REGION_COUNT, STAGES_PER_REGION, localOf, regionOf, regionStageIds, stageLabel } from '../core/world';
 import { XP_ITEMS, playXp, feedXp, stepOf } from '../core/progression';
 import { leaderHp } from '../core/leaders';
+import { cardPower } from '../core/power';
 import { BattleView } from '../ui/battleView';
 import { spellMiniHTML, energyHTML, gemHTML, goldHTML, gearHTML, orbBagHTML, orbHTML, cardHTML, categoryHTML, esc, raceHTML, spellCardHTML, spellCastersLabel, starStyle, tierHTML, essIcon } from '../ui/components';
 import { getSpell, isSpell } from '../core/spells';
@@ -147,13 +148,71 @@ export function regionMap(region: number): void {
     ${diffTabs(diff)}
     ${teamReady(save) ? '' : `<p class="warn-bar">⚠ Baralho inválido: ${esc(deckIssue(save) ?? '')}. <button class="btn small" data-nav="collection">Arrumar baralho</button></p>`}
     <div class="region-bar"><button class="btn small" data-world>${ico('mapa', '◀')} Mundo</button><b>${regionIcon(r)} Região ${r.id} · ${esc(r.name)}</b><button class="btn small region-deck" data-deck title="Editar o baralho (as fases dão cartas novas)">🃏 Baralho</button></div>
-    <div class="adv-map" id="advMap"><div class="adv-track" id="advTrack"></div></div>
+    <div class="adv-body">
+      <aside class="adv-side adv-side-l">${regionProgressHTML(region, diff)}</aside>
+      <div class="adv-map" id="advMap"><div class="adv-track" id="advTrack"></div></div>
+      <aside class="adv-side adv-side-r">${nextStageHTML(region, diff)}</aside>
+    </div>
   </div>`;
   bindNav();
   bindDiffTabs(() => (regionUnlocked(save, advDiff(), region) ? regionMap(region) : adventure()));
+  // v0.72.9: painéis laterais (PC / tela larga)
+  app.querySelectorAll<HTMLElement>('.adv-side [data-st]').forEach((el) => el.addEventListener('click', () => stageDialog(+el.dataset.st!)));
+  app.querySelector<HTMLElement>('.adv-side [data-side-play]')?.addEventListener('click', (e) => startBattle(+(e.currentTarget as HTMLElement).dataset.sidePlay!, advDiff()));
+  app.querySelector('.adv-side [data-side-deck]')?.addEventListener('click', () => openDeckFrom(() => regionMap(region)));
   app.querySelector('[data-world]')!.addEventListener('click', () => adventure());
   app.querySelector('[data-deck]')?.addEventListener('click', () => openDeckFrom(() => regionMap(region)));
   drawMap(true);
+}
+
+// ---------------- v0.72.9: painéis laterais do mapa (tela larga) ----------------
+/** a fase em destaque da região: a próxima a vencer; sem ela, a última vencida */
+function focusStage(region: number, diff: Difficulty): number {
+  const ids = regionStageIds(region);
+  const states = ids.map((id) => nodeState(diff, id));
+  const k = states.indexOf('next') >= 0 ? states.indexOf('next') : Math.max(0, states.lastIndexOf('done'));
+  return ids[k];
+}
+
+/** esquerda: estrelas e fases da região + o baralho em uso */
+function regionProgressHTML(region: number, diff: Difficulty): string {
+  const ids = regionStageIds(region);
+  const stars = ids.reduce((n, id) => n + starCount(starsOf(save, diff, id)), 0);
+  const won = ids.filter((id) => nodeState(diff, id) === 'done').length;
+  const rows = ids.map((id) => {
+    const st = nodeState(diff, id);
+    const mask = starsOf(save, diff, id);
+    return `<li class="${st}" ${st === 'lock' ? '' : `data-st="${id}"`}><span class="as-n">${localOf(id)}</span><span class="as-name">${esc(getStage(id).name)}</span><span class="as-stars">${st === 'lock' ? LOCK() : starsHTML(mask)}</span></li>`;
+  }).join('');
+  const power = deckOwnedCopies(save).reduce((n, c) => n + cardPower(c), 0);
+  return `<div class="as-card"><h4>${regionIcon(REGIONS[region - 1])} Progresso · ${DIFFICULTY_LABEL[diff]}</h4>
+      <div class="as-big"><span>${ico('estrela', '⭐')} <b>${stars}</b>/${ids.length * STAR_COUNT}</span><span>✔ <b>${won}</b>/${ids.length} fases</span></div>
+      <div class="as-bar"><i style="width:${Math.round((100 * stars) / (ids.length * STAR_COUNT))}%"></i></div>
+      <ul class="as-list">${rows}</ul></div>
+    <div class="as-card"><h4>🃏 Seu baralho</h4>
+      <p class="as-deck"><span>⚡ <b>${power.toLocaleString('pt-BR')}</b> de Poder</span><span><b>${deckCount(save)}</b>/${deckMax(save)} cartas</span></p>
+      ${teamReady(save) ? '' : `<p class="warn">⚠ ${esc(deckIssue(save) ?? '')}</p>`}
+      <button class="btn small" data-side-deck>✏️ Editar baralho</button></div>`;
+}
+
+/** direita: a próxima fase com rival, estrelas, prêmio e Jogar */
+function nextStageHTML(region: number, diff: Difficulty): string {
+  const id = focusStage(region, diff);
+  const state = nodeState(diff, id);
+  const st = stageFor(id, diff);
+  const foes = st.enemyDeck.filter((c) => !isSpell(c.charId));
+  const top = [...foes].sort((a, b) => b.stars * 3 + stepOf(b) - (a.stars * 3 + stepOf(a))).filter((c, k, arr) => arr.findIndex((x) => x.charId === c.charId) === k).slice(0, 3);
+  const mask = starsOf(save, diff, id);
+  const r = rewardsFor(id, diff, () => 1);
+  const play = canPlay(save, save.daily, diff, id);
+  return `<div class="as-card as-next"><h4>${state === 'next' ? 'Próxima fase' : 'Última vencida'} · ${localOf(id)}</h4>
+      ${enemyCommanderArt(stageCommander(st), 'stage-cmd as-cmd')}
+      <b class="as-title">${esc(st.name)}</b>
+      <div class="stage-foes"><span class="stage-foes-lbl">Destaques do rival</span>${top.map((c) => `<span class="stage-foe" style="${starStyle(c.stars)}" title="${esc(getChar(c.charId).name)}">${faceUrl(c.charId) ? `<img src="${faceUrl(c.charId)}" alt="" draggable="false">` : ''}<small>${esc(getChar(c.charId).name.split(' ')[0])}</small></span>`).join('')}</div>
+      <ul class="stage-goals">${starGoals(diff, id).map((g, i) => `<li class="${mask & (1 << i) ? 'on' : ''}"><i>${ico(mask & (1 << i) ? 'estrela' : 'estrela-vazia', '★')}</i> ${esc(goalPlain(g.text))}</li>`).join('')}</ul>
+      <p class="stage-line">${goldHTML(goldFor(id, diff))} ${essIcon()}${r.essencias} ${orbBagHTML(r.orbs)}</p>
+      <p class="stage-line stage-items">${stageGearIds(id).map((g) => gearHTML(g, stageGearRarity(id, diff)[0])).join(' ')}</p>
+      <div class="as-actions"><button class="btn primary" data-side-play="${id}" ${play ? '' : 'disabled'}>${ico('lutar', '⚔')} Jogar <span class="cost">${ico('energia', '⚡')}${ENERGY_COST[diff]}</span></button><button class="btn small" data-st="${id}">Detalhes</button></div></div>`;
 }
 
 /** Desenha o caminho e as fases da região aberta com a largura atual (de novo ao girar/redimensionar a tela). */
