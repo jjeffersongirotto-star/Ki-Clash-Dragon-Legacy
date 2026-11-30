@@ -22,6 +22,7 @@ import { MAX_COPIES, addToDeck, currentDeck, loadDeck, deckCopies, deckMin, copi
 import { app, save, setTrainSel, persist, unlockStage, entryName, teamPower, activeLeader, leaderLevel, fmt } from './state';
 import { topbar, bindNav, modal, closeModal, bakeAllGrid } from './ui';
 import { train } from './train';
+import { cardDetails, onLongPress } from '../ui/battleModals';
 
 // v0.55.1: filtros com várias escolhas — OU dentro do mesmo filtro, E entre filtros (ex.: Humano + DPS)
 const raceSel = new Set<string>();
@@ -152,7 +153,7 @@ function deckSlotsHTML(): string {
   ).join('');
   const tools = editing
     ? `<div class="deck-edit-bar"><label class="deck-name">Nome <input id="deckName" maxlength="${DECK_NAME_MAX}" value="${esc(slotName(d, d.active))}"></label><button class="btn small" id="deckCancel">Cancelar</button><button class="btn small primary" id="deckSave">💾 Salvar baralho</button></div>
-       <p class="hint deck-edit-hint">✏️ <b>Editando:</b> toque numa carta do baralho para <b>tirar</b>; toque numa carta de baixo para <b>pôr</b> (se ela já está no baralho, entra mais uma cópia).</p>`
+       <p class="hint deck-edit-hint">✏️ <b>Editando:</b> toque numa carta do baralho para <b>tirar</b>; toque numa carta de baixo para <b>pôr</b> (se ela já está no baralho, entra mais uma cópia). <b>Segure</b> uma carta para ver as informações e habilidades.</p>`
     : `<div class="deck-edit-bar"><button class="btn small" id="deckEdit">✏️ Editar baralho</button></div>`;
   return `<div class="deck-slots-row">${tabs}</div>${tools}`;
 }
@@ -238,6 +239,16 @@ export function collection() {
       collection();
     }),
   );
+  // v0.72.11: editando, segurar a carta mostra as informações e as habilidades (o toque continua pondo/tirando)
+  if (editing)
+    app.querySelectorAll<HTMLElement>('[data-card]').forEach((el) =>
+      onLongPress(el, () => {
+        const id = el.dataset.card!;
+        if (isSpell(id)) return cardDetails({ charId: id, stars: getSpell(id).rarity });
+        const c = (el.closest('[data-deck-entry]') ? deckCopies(save, id)[0] : null) ?? bestCopy(save, id)!;
+        cardDetails({ charId: id, stars: c.stars, plus: stepOf(c) });
+      }),
+    );
   app.querySelectorAll<HTMLElement>('[data-card]').forEach((el) =>
     el.addEventListener('click', () => {
       const id = el.dataset.card!;

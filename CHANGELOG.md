@@ -2,6 +2,9 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.11] — 30/11/2026 · Segurar a carta ao editar o baralho
+- **✏️ Editar baralho** (pedido do jogador): agora dá para **segurar uma carta** (ou clicar e segurar no PC) para abrir a janela com as informações e as habilidades dela. O toque rápido continua pondo e tirando a carta.
+
 ## [0.72.10] — 30/11/2026 · Selo da Fúria de batalha
 - **🔥 Fúria de batalha visível** (pedido do jogador): quando ela começa (turno 8), aparece um selo **🔥+1** embaixo do contador de turno. Ele sobe para +2 no turno 13, +3 no 18… Mostra o ataque a mais que todas as cartas em campo (as suas e as do rival) estão ganhando. Segure ou passe o mouse para ver a explicação.
 
