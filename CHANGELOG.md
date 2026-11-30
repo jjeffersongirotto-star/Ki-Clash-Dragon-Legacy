@@ -2,6 +2,9 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.7] — 30/11/2026 · Textos de habilidade mais curtos
+- **Corte Diagonal** e **Golpe pelas Costas** (pedido do jogador): tiramos "se não houver ninguém, ataca à frente" e "com o mesmo dano do ataque". "Ataca primeiro…" já diz isso.
+
 ## [0.72.6] — 30/11/2026 · Editar baralho e 5 baralhos salvos
 - **🗂️ 5 baralhos salvos, com nome** (pedido do jogador): no topo do Baralho, toque num espaço para trocar de baralho. Num espaço vazio você monta um baralho novo.
 - **✏️ Editar baralho:** toque numa carta do baralho para **tirar** e numa carta de baixo para **pôr** (se ela já está no baralho, entra mais uma cópia). Dê um **nome** e toque em **💾 Salvar baralho**, ou **Cancelar** para desfazer.
