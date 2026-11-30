@@ -2,6 +2,9 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.12] — 30/11/2026 · Bolinhas das cópias com a cor metálica da raridade
+- **Bolinhas embaixo das cartas do baralho** (pedido do jogador: estavam foscas). Agora cada bolinha tem a cor metálica da raridade da cópia, como a moldura da carta, com borda e brilho nítidos, sem o borrado. Com cópias de raridades diferentes, cada bolinha fica de uma cor, da mais forte (à esquerda) para a mais fraca.
+
 ## [0.72.11] — 30/11/2026 · Segurar a carta ao editar o baralho
 - **✏️ Editar baralho** (pedido do jogador): agora dá para **segurar uma carta** (ou clicar e segurar no PC) para abrir a janela com as informações e as habilidades dela. O toque rápido continua pondo e tirando a carta.
 
