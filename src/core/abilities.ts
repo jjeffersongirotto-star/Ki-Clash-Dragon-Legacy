@@ -101,13 +101,13 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
     id: 'diagFrente',
     name: 'Corte Diagonal',
     // v0.64.7: une o antigo Golpe Reverso — ataca quem está atrás, nas diagonais e ao lado antes de atacar à frente
-    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com o mesmo dano do ataque; se não houver ninguém, ataca à frente.',
+    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira).',
     descAt: (s) =>
       s <= 2
-        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira), com o mesmo dano do ataque; se não houver ninguém, ataca à frente.'
+        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira).'
         : s <= 4
-          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com o mesmo dano do ataque; se não houver ninguém, ataca à frente.'
-          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com o mesmo dano do ataque; se não houver ninguém, ataca à frente. Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
+          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira).'
+          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira). Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
     icon: '↗',
     targeting: 'diagFrente',
     scaling: 'Raro em diante: também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem com 50% do dano.',
@@ -434,7 +434,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   ataqueCostas: {
     id: 'ataqueCostas',
     name: 'Golpe pelas Costas',
-    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele), com +1 de dano nesse golpe; se não houver, ataca à frente.',
+    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele), com +1 de dano nesse golpe.',
     icon: '🔙',
     targeting: 'costas',
     power: () => 1,
@@ -732,7 +732,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   protetor: { v: [30, 30, 30, 40, 40, 50], text: (v) => `Recebe ${v}% do dano que os aliados vizinhos sofreriam.` },
   salto: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
   investida: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
-  ataqueCostas: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano; se não houver, ataca à frente.` },
+  ataqueCostas: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
   teleporte: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
   retaguarda: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
   menorVida: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
