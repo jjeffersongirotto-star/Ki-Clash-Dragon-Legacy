@@ -116,6 +116,7 @@ export function tutorialBattle(i: 0 | 1) {
     seed: TUTORIAL_SEEDS[i],
     noWait: true,
   });
+  view.autoFight = false; // v0.72.9: no tutorial o jogador aprende a tocar em LUTAR
   const memo = newGuideMemo();
   // v0.42.1: na 1ª invocação da Batalha 1, primeiro só as 6 casas da zona acendem; o círculo na casa sugerida vem depois
   // v0.55.0: a explicação das casas trava a tela e só sai pelo "Continuar ›"

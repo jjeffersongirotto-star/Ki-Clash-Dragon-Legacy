@@ -42,6 +42,8 @@ export class BattleView {
   /** v0.55.2: o tutorial pode limitar em qual casa a carta entra (outras casas não fazem nada) */
   cellGate: ((r: number, c: number) => boolean) | null = null;
   autoMode = false;
+  /** v0.72.9: sem carta que dê para jogar depois de uma jogada, luta sozinho (o tutorial desliga) */
+  autoFight = true;
   /** unidades do jogador vindas de cartas (para animar o monte de derrotadas) */
   mine = new Set<number>();
   deadShown = 0;
@@ -317,6 +319,7 @@ export class BattleView {
     this.highlight();
     await this.play(res.events);
     this.renderHand();
+    void this.autoFightIfDone();
   }
 
   /** Tira a seleção da carta da mão e volta o painel de informações ao texto inicial. */
@@ -386,6 +389,20 @@ export class BattleView {
     this.highlight();
     await this.play(res.events);
     this.renderHand();
+    void this.autoFightIfDone();
+  }
+
+  /** v0.72.9: alguma carta da mão pronta (espera 0) e com casa ou alvo válido? */
+  canPlayAny(): boolean {
+    return this.state.decks.player.hand.some((card) => waitOf(card) === 0 && this.targetCells(card).length > 0);
+  }
+  /** depois de jogar uma carta: se não sobrou nada para jogar, toca LUTAR sozinho */
+  async autoFightIfDone() {
+    if (!this.autoFight || this.autoMode || this.busy || this.disposed || this.state.winner || this.state.active !== 'player') return;
+    if (this.canPlayAny()) return;
+    await sleep(this.dur(500));
+    if (!this.autoFight || this.autoMode || this.busy || this.disposed || this.state.winner || this.state.active !== 'player' || this.canPlayAny()) return;
+    await this.fight();
   }
 
   async fight() {
