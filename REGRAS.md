@@ -1844,6 +1844,7 @@ Lógica em `src/core/leaders.ts`; painel e janela em `src/app/collection.ts`.
 
 ## Interface (v0.70.0)
 - **⚡ Montar melhor** (título do Baralho): troca o baralho pelas cartas de maior Poder, com as cópias que você tem, e até 3 feitiços que combinam. Pede confirmação; dá para trocar as cartas depois.
+- **Painéis do mapa (v0.72.9):** com a tela a partir de 1000 px de largura, o mapa da região ganha 2 painéis. À esquerda ficam o progresso (estrelas x/30, fases vencidas, lista das 10 fases com estrelas) e o baralho em uso (Poder, cartas, Editar baralho). À direita fica a próxima fase (ou a última vencida, se a região acabou): Comandante, destaques do rival, estrelas, prêmios, Jogar e Detalhes. Em tela menor, os painéis não aparecem.
 - **LUTAR automático (v0.72.8):** na batalha, depois de jogar uma carta, se nenhuma carta da mão está pronta (espera 0) com casa ou alvo válido, a luta começa sozinha (meio segundo depois). Não vale no tutorial nem com o Auto ligado (ele já luta sozinho).
 - **Atalho na Aventura (v0.72.8):** o mapa da região tem o botão **🃏 Baralho**. Aberto por ele, o Baralho mostra **⚔ Voltar à Aventura** (volta para a mesma região). O mapa rola sem barra lateral (rodinha do mouse ou dedo).
 - **🗂️ 5 baralhos salvos e ✏️ Editar baralho (v0.72.6):** lógica em `src/core/deckSlots.ts`; tela em `src/app/collection.ts`.
