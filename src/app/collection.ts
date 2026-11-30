@@ -123,6 +123,12 @@ export const SHOW_UNOWNED = false;
 // ---------------- v0.72.6: ✏️ editar baralho e 🗂️ 5 baralhos salvos ----------------
 /** baralho em edição: o estado de antes (para Cancelar) */
 let editing: string | null = null;
+/** v0.72.8: aberto pelo atalho da Aventura — mostra "Voltar à Aventura" */
+let deckReturn: (() => void) | null = null;
+export function openDeckFrom(back: () => void) {
+  deckReturn = back;
+  collection();
+}
 /** v0.72.6: espaço que estava vazio antes desta edição (Cancelar volta para o baralho anterior) */
 let editFrom: number | null = null;
 const snapshot = () => JSON.stringify({ deck: save.deck, copies: save.copies ?? {}, pick: save.pick ?? {}, extra: save.extra ?? {}, dupes: save.dupes ?? {} });
@@ -183,6 +189,7 @@ export function collection() {
   app.innerHTML = `<div class="screen">${topbar('Baralho')}
     ${leaderPanelHTML()}
     <section class="deck-bar${editing ? ' editing' : ''}">
+      ${deckReturn ? '<button class="btn small deck-back" id="deckBack">⚔ Voltar à Aventura</button>' : ''}
       ${deckSlotsHTML()}
       <div class="deck-title"><button class="btn small primary deck-best" id="deckBest" title="Monta o baralho com as cartas de maior Poder (dá para trocar depois)">⚡ Montar melhor</button><span class="deck-power" title="Poder do baralho = soma do Poder de cada carta do baralho (cada cópia com a cor dela; feitiços não contam)">⚡ ${fmt(teamPower())}</span> Baralho <b>${count}/${max}</b> <small>(nível de perfil ${profileLevel(save)} · mínimo ${deckMin(save)} · até ${MAX_COPIES} cópias por carta${issue ? ` · <span class="warn">${esc(issue)}</span>` : ''})</small></div>
       <div class="deck-slots deck-copies">${save.deck.map(entryHTML).join('')}${count < max ? '<div class="slot">+</div>' : ''}</div>
@@ -208,6 +215,13 @@ export function collection() {
     ${locked.length ? `<p class="hint soon-note">${ico('banner', '🎴')} <b>No Banner:</b> ${locked.length > 3 ? `${locked.length} personagens` : locked.map((d) => esc(d.name)).join(' e ')} — compre cartas no Banner da 🏪 Loja (com Ouro de Dragão ou ${gemHTML()} Gemas de Invocação).</p>` : ''}` : ''}
   </div>`;
   bindNav();
+  // v0.72.8: saiu pela barra de cima: o "Voltar à Aventura" não aparece mais
+  app.querySelectorAll<HTMLElement>('[data-nav]').forEach((el) => el.addEventListener('click', () => (deckReturn = null), { capture: true }));
+  app.querySelector('#deckBack')?.addEventListener('click', () => {
+    const back = deckReturn;
+    deckReturn = null;
+    back?.();
+  });
   app.querySelectorAll<HTMLElement>('[data-rf]').forEach((el) =>
     el.addEventListener('click', () => {
       const k = el.dataset.rf!;

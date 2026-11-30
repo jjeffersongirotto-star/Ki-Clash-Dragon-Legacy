@@ -1844,6 +1844,8 @@ Lógica em `src/core/leaders.ts`; painel e janela em `src/app/collection.ts`.
 
 ## Interface (v0.70.0)
 - **⚡ Montar melhor** (título do Baralho): troca o baralho pelas cartas de maior Poder, com as cópias que você tem, e até 3 feitiços que combinam. Pede confirmação; dá para trocar as cartas depois.
+- **LUTAR automático (v0.72.8):** na batalha, depois de jogar uma carta, se nenhuma carta da mão está pronta (espera 0) com casa ou alvo válido, a luta começa sozinha (meio segundo depois). Não vale no tutorial nem com o Auto ligado (ele já luta sozinho).
+- **Atalho na Aventura (v0.72.8):** o mapa da região tem o botão **🃏 Baralho**. Aberto por ele, o Baralho mostra **⚔ Voltar à Aventura** (volta para a mesma região). O mapa rola sem barra lateral (rodinha do mouse ou dedo).
 - **🗂️ 5 baralhos salvos e ✏️ Editar baralho (v0.72.6):** lógica em `src/core/deckSlots.ts`; tela em `src/app/collection.ts`.
   - No topo do Baralho, 5 espaços com **nome** (até 20 letras; vazio = "Baralho N"). Tocar num espaço salvo troca o baralho por ele (entram as cópias mais fortes que você tem; carta que você não tem mais fica de fora). Tocar num espaço vazio começa um baralho novo a partir do atual, já em edição; **Cancelar** volta ao baralho anterior e o espaço fica vazio.
   - **✏️ Editar baralho:** tocar numa carta do baralho **tira**; tocar numa carta da lista de baixo **põe** (se ela já está no baralho, entra mais uma cópia). **💾 Salvar baralho** guarda as cartas, as cópias e o nome no espaço ativo; **Cancelar** desfaz a edição.
