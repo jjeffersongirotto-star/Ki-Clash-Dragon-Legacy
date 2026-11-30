@@ -2061,3 +2061,9 @@ body.overlay-open .hub-cena, .is-under .hub-cena { animation-play-state: paused;
 .deck-bar.editing { box-shadow: 0 0 0 2px #7dff9a88 inset; }
 .deck-bar.editing .deck-entry .grid-card, .deck-bar.editing .deck-entry .card { cursor: pointer; }
 .deck-edit-hint { margin: 0 0 6px; }
+
+/* v0.72.8 — mapa da região: rola com a rodinha do mouse ou com o dedo, sem a barra lateral; atalho para o Baralho */
+.adv-map { scrollbar-width: none; -ms-overflow-style: none; }
+.adv-map::-webkit-scrollbar { display: none; }
+.region-bar .region-deck { margin-left: auto; }
+.deck-bar .deck-back { margin-bottom: 8px; }

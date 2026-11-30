@@ -26,7 +26,7 @@ import { firstClearOffer } from '../core/firstPick';
 import { ENERGY_COST, energyMax, goldFor, profileXpFor, spendEnergy } from '../core/profile';
 import { app, save, persist, activeLeader, leaderLevel, prof, energyNow, levelNote, grantProfileAndGold, pendingLevelNote, setPendingLevelNote, noEnergy, track } from './state';
 import { topbar, bindNav, modal, closeModal } from './ui';
-import { collection } from './collection';
+import { collection, openDeckFrom } from './collection';
 import { train } from './train';
 
 // ---------------- AVENTURA ----------------
@@ -146,12 +146,13 @@ export function regionMap(region: number): void {
   app.innerHTML = `<div class="screen adventure">${topbar('Aventura')}
     ${diffTabs(diff)}
     ${teamReady(save) ? '' : `<p class="warn-bar">⚠ Baralho inválido: ${esc(deckIssue(save) ?? '')}. <button class="btn small" data-nav="collection">Arrumar baralho</button></p>`}
-    <div class="region-bar"><button class="btn small" data-world>${ico('mapa', '◀')} Mundo</button><b>${regionIcon(r)} Região ${r.id} · ${esc(r.name)}</b></div>
+    <div class="region-bar"><button class="btn small" data-world>${ico('mapa', '◀')} Mundo</button><b>${regionIcon(r)} Região ${r.id} · ${esc(r.name)}</b><button class="btn small region-deck" data-deck title="Editar o baralho (as fases dão cartas novas)">🃏 Baralho</button></div>
     <div class="adv-map" id="advMap"><div class="adv-track" id="advTrack"></div></div>
   </div>`;
   bindNav();
   bindDiffTabs(() => (regionUnlocked(save, advDiff(), region) ? regionMap(region) : adventure()));
   app.querySelector('[data-world]')!.addEventListener('click', () => adventure());
+  app.querySelector('[data-deck]')?.addEventListener('click', () => openDeckFrom(() => regionMap(region)));
   drawMap(true);
 }
 

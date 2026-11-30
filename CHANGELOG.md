@@ -2,6 +2,10 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.8] — 30/11/2026 · Atalho para o Baralho na Aventura
+- **🃏 Baralho no mapa da região** (pedido do jogador: as fases dão cartas novas). O botão fica ao lado do nome da região. No Baralho aparece **⚔ Voltar à Aventura**, que leva de volta para a mesma região.
+- **Mapa sem a barra de rolagem lateral:** continua rolando com a rodinha do mouse ou com o dedo.
+
 ## [0.72.7] — 30/11/2026 · Textos de habilidade mais curtos
 - **Corte Diagonal** e **Golpe pelas Costas** (pedido do jogador): tiramos "se não houver ninguém, ataca à frente" e "com o mesmo dano do ataque". "Ataca primeiro…" já diz isso.
 
