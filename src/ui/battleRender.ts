@@ -5,7 +5,7 @@ import type { BattleState, RecordedEvent, Side, Snapshot } from '../core/types';
 import { INFO_DEFAULT, statusList } from './battleFx';
 import { ico } from './icons';
 import { unitSpriteHTML } from './art';
-import { auraRing } from '../core/battleRules';
+import { auraRing, furyBonus } from '../core/battleRules';
 import { esc, starStyle } from './components';
 import type { BattleView } from './battleView';
 import { HOLD_MS } from './battleHand';
@@ -122,4 +122,11 @@ export function renderSnapshot(view: BattleView, snap: Snapshot, _ev?: RecordedE
   const depEl = view.root.querySelector('#deployedCount');
   if (depEl) depEl.textContent = String(snap.units.filter((u) => u.side === 'player' && u.hp > 0).length);
   view.root.querySelector('#turnNo')!.textContent = String(snap.turn);
+  // v0.72.10: selo da Fúria de batalha ao lado do turno
+  const fury = view.root.querySelector<HTMLElement>('#furyTag');
+  if (fury) {
+    const b = view.state.fury ? furyBonus(snap.turn) : 0;
+    fury.hidden = b <= 0;
+    fury.querySelector('b')!.textContent = String(b);
+  }
 }

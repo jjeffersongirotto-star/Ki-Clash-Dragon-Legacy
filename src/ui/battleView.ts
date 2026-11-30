@@ -96,6 +96,7 @@ export class BattleView {
           <div class="vs-center" title="Tempo da partida e turno atual">
             <span class="vs-inf vs-time" id="battleTime">0</span>
             <small>T<b id="turnNo">1</b></small>
+            <span class="vs-fury" id="furyTag" hidden title="Fúria de batalha: todas as cartas em campo (as suas e as do rival) ganham ataque a partir do turno 8, +1 a cada 5 turnos">🔥+<b>1</b></span>
           </div>
           <div class="vs-side vs-e">
             <div class="vs-bar-wrap">

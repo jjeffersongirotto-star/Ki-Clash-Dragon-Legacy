@@ -1364,7 +1364,7 @@ Política da Loja no simulador: quando um personagem está com a barra cheia e a
 - Raridade máxima reduzida para **Raro**: Taro, Hana, Nara, Pip, Suri, Daichi e Sora. Saves antigos: a carta volta para Raro++ com reembolso das Essências e itens dos Despertares acima do topo; cópias repetidas acima do topo viram Raras.
 - **Vida do Comandante do jogador** por nível: 20, 26, 32, 38, 44, 48, 52, 56, 60, 64. **Requisitos de Poder**: 0, 120, 125, 145, 150, 155, 180, 185, 190, 215. *(Até a v0.69; v0.70.0: 30 níveis, ver "Comandante com 30 níveis".)*
 - **Vida do Comandante inimigo:** região 1 = 14, 14, 16, 18, 20, 22, 24, 26, 28, 30; regiões 2–10 = de 32–40 (região 2) a 48–56 (região 10), subindo dentro de cada região.
-- **Fúria de batalha:** a partir do turno 8, +1 de ataque a cada 5 turnos.
+- **Fúria de batalha:** a partir do turno 8, +1 de ataque a cada 5 turnos. **v0.72.10:** selo **🔥+N** embaixo do contador de turno enquanto ela vale.
 - Tutorial, Batalha 1: Riku contra **Ossian**.
 - **Heróis (v0.62.1):** sem rolagem lateral nas cartas de cada personagem; no computador a tela ocupa a largura toda, com cartas maiores e personagens lado a lado.
 
