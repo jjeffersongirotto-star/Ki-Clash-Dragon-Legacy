@@ -8,7 +8,8 @@ import { cardMatches, toggleSel } from '../core/cardFilter';
 import { MAX_STEP, TIER_NAMES, statsFor, stepOf, tierLabel } from '../core/progression';
 import { playerLeaderImg, unitSpriteHTML } from '../ui/art';
 import { cardPower, deckPower } from '../core/power';
-import { bestCopy, copyGroups, copyList, materialize, pickCopy, pickOf, unpickCopy } from '../core/copies';
+import { bestCopy, copyGroups, copyList, materialize, pickCopy, pickOf, spareOptions, unpickCopy } from '../core/copies';
+import { DECK_NAME_MAX, DECK_SLOT_COUNT, cleanDeckName, normalizeDeckSlots, slotName } from '../core/deckSlots';
 import { canEvolve, leaderHp, leaderMaxLevel, nextRequirement, reachableLevel } from '../core/leaders';
 import { abilityListHTML, cardHTML, raceIcon, catIcon, categoryHTML, dmgLabel, esc, raceHTML, reachLabel, spellCardHTML, spellCastersLabel, spellInfoHTML, starStyle, tierHTML, gemHTML } from '../ui/components';
 import { ico } from '../ui/icons';
@@ -17,7 +18,7 @@ import { gameAlert, gameConfirm, showDialog } from '../ui/dialog';
 import { autoDeck } from '../core/deckbuild';
 import { clearSpotlight, spotlight } from '../ui/spotlight';
 import { leaveBattleMode } from '../ui/orientation';
-import { MAX_COPIES, addToDeck, deckCopies, deckMin, copiesIn, spellCopies, maxCopiesFor, deckCount, deckIssue, deckMax, profileLevel, removeFromDeck, setCopies } from '../ui/save';
+import { MAX_COPIES, addToDeck, currentDeck, loadDeck, deckCopies, deckMin, copiesIn, spellCopies, maxCopiesFor, deckCount, deckIssue, deckMax, profileLevel, removeFromDeck, setCopies } from '../ui/save';
 import { app, save, setTrainSel, persist, unlockStage, entryName, teamPower, activeLeader, leaderLevel, fmt } from './state';
 import { topbar, bindNav, modal, closeModal, bakeAllGrid } from './ui';
 import { train } from './train';
@@ -118,21 +119,54 @@ export async function evolveDialog() {
 // ---------------- BARALHO ----------------
 /** v0.59.0: o Baralho só organiza o baralho — cartas que você não tem aparecem só na tela Heróis. */
 export const SHOW_UNOWNED = false;
+
+// ---------------- v0.72.6: ✏️ editar baralho e 🗂️ 5 baralhos salvos ----------------
+/** baralho em edição: o estado de antes (para Cancelar) */
+let editing: string | null = null;
+/** v0.72.6: espaço que estava vazio antes desta edição (Cancelar volta para o baralho anterior) */
+let editFrom: number | null = null;
+const snapshot = () => JSON.stringify({ deck: save.deck, copies: save.copies ?? {}, pick: save.pick ?? {}, extra: save.extra ?? {}, dupes: save.dupes ?? {} });
+function restore(json: string) {
+  const s = JSON.parse(json);
+  Object.assign(save, s);
+}
+const slots = () => (save.decks ??= normalizeDeckSlots(undefined));
+/** fora da edição, o baralho em uso fica sempre salvo no espaço ativo (Montar melhor, cópias, janela da carta…) */
+function syncActive() {
+  const d = slots();
+  d.slots[d.active] = currentDeck(save, slotName(d, d.active));
+}
+/** a carta não tem mais cópias fora do baralho: sai da lista de baixo */
+const allInDeck = (id: string) => save.deck.includes(id) && (isSpell(id) ? copiesIn(save, id) >= spellCopies(save, id) : spareOptions(save, id).length === 0);
+
+function deckSlotsHTML(): string {
+  const d = slots();
+  const tabs = Array.from({ length: DECK_SLOT_COUNT }, (_, i) =>
+    `<button class="deck-slot-tab${i === d.active ? ' on' : ''}${d.slots[i] ? '' : ' empty'}" data-slot="${i}" ${editing && i !== d.active ? 'disabled' : ''} title="${d.slots[i] ? 'Usar este baralho' : 'Espaço vazio: toque para montar um baralho novo'}">${d.slots[i] ? '' : '＋ '}${esc(slotName(d, i))}</button>`,
+  ).join('');
+  const tools = editing
+    ? `<div class="deck-edit-bar"><label class="deck-name">Nome <input id="deckName" maxlength="${DECK_NAME_MAX}" value="${esc(slotName(d, d.active))}"></label><button class="btn small" id="deckCancel">Cancelar</button><button class="btn small primary" id="deckSave">💾 Salvar baralho</button></div>
+       <p class="hint deck-edit-hint">✏️ <b>Editando:</b> toque numa carta do baralho para <b>tirar</b>; toque numa carta de baixo para <b>pôr</b> (se ela já está no baralho, entra mais uma cópia).</p>`
+    : `<div class="deck-edit-bar"><button class="btn small" id="deckEdit">✏️ Editar baralho</button></div>`;
+  return `<div class="deck-slots-row">${tabs}</div>${tools}`;
+}
+
 export function collection() {
   leaveBattleMode();
+  if (!editing) syncActive();
   void bakeAllGrid();
   const byPower = (a: string, b: string) => {
     const A = bestCopy(save, a)!, B = bestCopy(save, b)!;
     return cardPower(B) - cardPower(A) || B.stars - A.stars || stepOf(B) - stepOf(A) || getChar(a).cost - getChar(b).cost;
   };
   const matchRace = (id: string) => cardMatches(getChar(id).race, [getChar(id).category], raceSel, typeSel);
-  const owned = PLAYABLE.filter((d) => save.cards[d.id] && matchRace(d.id)).map((d) => d.id).sort(byPower);
+  const owned = PLAYABLE.filter((d) => save.cards[d.id] && matchRace(d.id) && !allInDeck(d.id)).map((d) => d.id).sort(byPower);
   const lockOrder = (id: string) => (isComingSoon(getChar(id)) ? 999 : unlockStage(id) ?? 99);
   const locked = PLAYABLE.filter((d) => SHOW_UNOWNED && !save.cards[d.id] && matchRace(d.id)).sort((a, b) => lockOrder(a.id) - lockOrder(b.id)); // v0.59.0: Baralho só mostra o que você tem (os outros ficam nos Heróis)
   const lockBadge = (id: string) => (unlockStage(id) ? `🔒 Fase ${unlockStage(id)}` : `${ico('banner', '🎴')} Banner`); // v0.33.0: sem pacote de fase, tudo vem do Banner
   // v0.41.0: feitiços que você tem primeiro; os outros aparecem bloqueados (vêm do Banner e das fases)
   const spellOk = (sp: (typeof SPELLS)[number]) => cardMatches(null, sp.categories, raceSel, typeSel);
-  const ownedSpells = SPELLS.filter((sp) => spellOk(sp) && spellCopies(save, sp.id) > 0);
+  const ownedSpells = SPELLS.filter((sp) => spellOk(sp) && spellCopies(save, sp.id) > 0 && !allInDeck(sp.id));
   const lockedSpells = SPELLS.filter((sp) => SHOW_UNOWNED && spellOk(sp) && spellCopies(save, sp.id) <= 0).sort((a, b) => a.rarity - b.rarity);
   const count = deckCount(save);
   const max = deckMax(save);
@@ -144,11 +178,12 @@ export function collection() {
       : cardHTML(deckCopies(save, id)[0], { compact: true, grid: true, attrs: `data-card="${id}"`, power: deckPower(deckCopies(save, id)) });
     // v0.71.0: a cor de cada cópia do baralho
     const dots = isSpell(id) ? '' : `<div class="copy-dots">${deckCopies(save, id).map((c) => `<span style="${starStyle(c.stars)}" title="${tierLabel(c.stars, stepOf(c))}">${'+'.repeat(stepOf(c))}</span>`).join('')}</div>`;
-    return `<div class="deck-entry">${card}${dots}<div class="copies" data-copies="${id}"><button class="cp-btn" data-cp="-1" aria-label="Menos uma cópia" ${n <= 1 ? 'disabled' : ''}>−</button><b>×${n}</b><button class="cp-btn" data-cp="1" aria-label="Mais uma cópia" title="${n >= maxCopiesFor(save, id) && n < MAX_COPIES ? `Você tem ${maxCopiesFor(save, id)} cópia(s) desta carta` : ''}" ${n >= maxCopiesFor(save, id) || count >= max ? 'disabled' : ''}>+</button></div></div>`;
+    return `<div class="deck-entry" data-deck-entry="${id}">${card}${dots}<div class="copies" data-copies="${id}"><button class="cp-btn" data-cp="-1" aria-label="Menos uma cópia" ${n <= 1 ? 'disabled' : ''}>−</button><b>×${n}</b><button class="cp-btn" data-cp="1" aria-label="Mais uma cópia" title="${n >= maxCopiesFor(save, id) && n < MAX_COPIES ? `Você tem ${maxCopiesFor(save, id)} cópia(s) desta carta` : ''}" ${n >= maxCopiesFor(save, id) || count >= max ? 'disabled' : ''}>+</button></div></div>`;
   };
   app.innerHTML = `<div class="screen">${topbar('Baralho')}
     ${leaderPanelHTML()}
-    <section class="deck-bar">
+    <section class="deck-bar${editing ? ' editing' : ''}">
+      ${deckSlotsHTML()}
       <div class="deck-title"><button class="btn small primary deck-best" id="deckBest" title="Monta o baralho com as cartas de maior Poder (dá para trocar depois)">⚡ Montar melhor</button><span class="deck-power" title="Poder do baralho = soma do Poder de cada carta do baralho (cada cópia com a cor dela; feitiços não contam)">⚡ ${fmt(teamPower())}</span> Baralho <b>${count}/${max}</b> <small>(nível de perfil ${profileLevel(save)} · mínimo ${deckMin(save)} · até ${MAX_COPIES} cópias por carta${issue ? ` · <span class="warn">${esc(issue)}</span>` : ''})</small></div>
       <div class="deck-slots deck-copies">${save.deck.map(entryHTML).join('')}${count < max ? '<div class="slot">+</div>' : ''}</div>
     </section>
@@ -160,7 +195,7 @@ export function collection() {
       <span class="rf-lbl">Tipo:</span>
       ${Object.entries(CATEGORY_INFO).map(([k, c]) => `<button class="rf-btn ${typeSel.has(k) ? 'active' : ''}" data-tf="${k}">${catIcon(k)} ${c.label}</button>`).join('')}
     </div>
-    <p class="hint">Toque numa carta para inspecionar a evolução visual de raridade em raridade (Comum → Mítico), ver o sprite de arena e editar a equipe.</p>
+    <p class="hint">${editing ? 'Toque numa carta para <b>pôr no baralho</b>. As cartas com todas as cópias no baralho não aparecem aqui.' : 'Toque numa carta para ver a evolução de raridade em raridade e as cópias. As cartas com todas as cópias no baralho ficam só lá em cima.'}</p>
     <h3 class="sec-title">Seus personagens <small>(${owned.length})</small></h3>
     <div class="card-grid">${owned.map((id) => cardHTML(bestCopy(save, id)!, { grid: true, power: cardPower(bestCopy(save, id)!), attrs: `data-card="${id}"`, badge: save.deck.includes(id) ? `✔ ×${copiesIn(save, id)}` : undefined, extraClass: save.deck.includes(id) ? 'in-deck' : '' })).join('')}</div>
     <h3 class="sec-title">✦ Feitiços <small>(${ownedSpells.length}/${SPELLS.length} · ocupam vagas do baralho; precisam de um aliado da categoria em campo)</small></h3>
@@ -189,7 +224,66 @@ export function collection() {
       collection();
     }),
   );
-  app.querySelectorAll<HTMLElement>('[data-card]').forEach((el) => el.addEventListener('click', () => (isSpell(el.dataset.card!) ? spellDetail(el.dataset.card!) : cardDetail(el.dataset.card!))));
+  app.querySelectorAll<HTMLElement>('[data-card]').forEach((el) =>
+    el.addEventListener('click', () => {
+      const id = el.dataset.card!;
+      if (!editing) return isSpell(id) ? spellDetail(id) : cardDetail(id);
+      // v0.72.6: editando — carta do baralho sai; carta de baixo entra (ou ganha mais uma cópia)
+      if (el.closest('[data-deck-entry]')) removeFromDeck(save, id);
+      else {
+        const before = copiesIn(save, id);
+        const ok = save.deck.includes(id) ? setCopies(save, id, before + 1) > before : addToDeck(save, id) > 0;
+        if (!ok) return void gameAlert('Baralho cheio', 'Tire uma carta do baralho (toque nela lá em cima) para abrir espaço.', '🃏');
+      }
+      collection();
+    }),
+  );
+  app.querySelectorAll<HTMLElement>('[data-slot]').forEach((el) =>
+    el.addEventListener('click', async () => {
+      const d = slots();
+      const i = Number(el.dataset.slot);
+      if (editing || i === d.active) return;
+      const saved = d.slots[i];
+      const prev = d.active;
+      d.active = i;
+      if (saved) loadDeck(save, saved);
+      else {
+        // espaço vazio: começa do baralho atual e já abre a edição
+        editing = snapshot();
+        editFrom = prev;
+        d.slots[i] = currentDeck(save, slotName(d, i));
+      }
+      persist();
+      collection();
+    }),
+  );
+  app.querySelector('#deckEdit')?.addEventListener('click', () => {
+    editing = snapshot();
+    editFrom = null;
+    collection();
+  });
+  app.querySelector('#deckCancel')?.addEventListener('click', () => {
+    if (editing) restore(editing);
+    editing = null;
+    // era um espaço vazio: ele volta a ficar vazio e o baralho anterior volta a ser o ativo
+    const d = slots();
+    if (editFrom != null) {
+      d.slots[d.active] = null;
+      d.active = editFrom;
+    }
+    editFrom = null;
+    persist();
+    collection();
+  });
+  app.querySelector('#deckSave')?.addEventListener('click', () => {
+    const d = slots();
+    const name = cleanDeckName(app.querySelector<HTMLInputElement>('#deckName')?.value, d.active);
+    d.slots[d.active] = currentDeck(save, name);
+    editing = null;
+    editFrom = null;
+    persist();
+    collection();
+  });
   app.querySelectorAll<HTMLElement>('[data-copies]').forEach((box) =>
     box.querySelectorAll<HTMLButtonElement>('[data-cp]').forEach((b) =>
       b.addEventListener('click', (e) => {

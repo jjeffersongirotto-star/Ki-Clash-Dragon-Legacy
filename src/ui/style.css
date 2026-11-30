@@ -2048,3 +2048,16 @@ body.overlay-open .hub-cena, .is-under .hub-cena { animation-play-state: paused;
 .orb-step b { min-width: 24px; text-align: center; font-size: 16px; }
 .orb-use { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .orb-use > span { flex: 1 1 160px; font-weight: 700; }
+
+/* v0.72.6 — 🗂️ baralhos salvos e ✏️ edição */
+.deck-slots-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.deck-slot-tab { flex: 1 1 110px; max-width: 190px; padding: 6px 10px; border-radius: 10px; border: 1px solid #3a4580; background: #161b3d; color: #d6dcff; font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.deck-slot-tab.on { border-color: var(--gold, #ffd23f); background: linear-gradient(180deg, #3a3210, #1d1a08); color: #ffe68a; box-shadow: 0 0 8px #ffd23f55; }
+.deck-slot-tab.empty { border-style: dashed; color: #8d96c8; }
+.deck-slot-tab:disabled { opacity: .4; cursor: default; }
+.deck-edit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.deck-name { display: flex; align-items: center; gap: 6px; font-weight: 700; flex: 1 1 200px; }
+.deck-name input { flex: 1; min-width: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid #5a68b8; background: #0b1026; color: #fff; font: inherit; }
+.deck-bar.editing { box-shadow: 0 0 0 2px #7dff9a88 inset; }
+.deck-bar.editing .deck-entry .grid-card, .deck-bar.editing .deck-entry .card { cursor: pointer; }
+.deck-edit-hint { margin: 0 0 6px; }
