@@ -2,6 +2,9 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.10] — 30/11/2026 · Selo da Fúria de batalha
+- **🔥 Fúria de batalha visível** (pedido do jogador): quando ela começa (turno 8), aparece um selo **🔥+1** embaixo do contador de turno. Ele sobe para +2 no turno 13, +3 no 18… Mostra o ataque a mais que todas as cartas em campo (as suas e as do rival) estão ganhando. Segure ou passe o mouse para ver a explicação.
+
 ## [0.72.9] — 30/11/2026 · Painéis ao lado do mapa (PC)
 - **Mapa da região com painéis nas laterais** em tela larga, como PC ou tablet deitado (pedido do jogador: sobrava muito espaço vazio). No celular o mapa continua ocupando a tela toda.
   - **Esquerda:**
