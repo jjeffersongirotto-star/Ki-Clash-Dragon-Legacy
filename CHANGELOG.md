@@ -2,6 +2,11 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.72.6] — 30/11/2026 · Editar baralho e 5 baralhos salvos
+- **🗂️ 5 baralhos salvos, com nome** (pedido do jogador): no topo do Baralho, toque num espaço para trocar de baralho. Num espaço vazio você monta um baralho novo.
+- **✏️ Editar baralho:** toque numa carta do baralho para **tirar** e numa carta de baixo para **pôr** (se ela já está no baralho, entra mais uma cópia). Dê um **nome** e toque em **💾 Salvar baralho**, ou **Cancelar** para desfazer.
+- **Lista de personagens mais limpa:** quem está no baralho com todas as cópias sai da lista de baixo e fica só no baralho.
+
 ## [0.72.5] — 28/11/2026 · Estrelas sem limite de cartas
 - **Saiu o objetivo "vencer usando no máximo N cartas"** (pedido do jogador: no começo não dá para montar outro baralho, e as fases já são equilibradas para não dar para vencer rápido). Onde a fase pedia isso, agora pede **derrotar inimigos** (ou a **vida do Comandante**, se a fase já pede abates). As estrelas que você já ganhou continuam.
 - **Região 1 do Fácil mais simples:** as estrelas pedem só a vida do Comandante (50% ou 70%) e derrotar de 3 a 6 inimigos — sem objetivos de feitiço.
