@@ -1850,6 +1850,7 @@ Lógica em `src/core/leaders.ts`; painel e janela em `src/app/collection.ts`.
 - **🗂️ 5 baralhos salvos e ✏️ Editar baralho (v0.72.6):** lógica em `src/core/deckSlots.ts`; tela em `src/app/collection.ts`.
   - No topo do Baralho, 5 espaços com **nome** (até 20 letras; vazio = "Baralho N"). Tocar num espaço salvo troca o baralho por ele (entram as cópias mais fortes que você tem; carta que você não tem mais fica de fora). Tocar num espaço vazio começa um baralho novo a partir do atual, já em edição; **Cancelar** volta ao baralho anterior e o espaço fica vazio.
   - **✏️ Editar baralho:** tocar numa carta do baralho **tira**; tocar numa carta da lista de baixo **põe** (se ela já está no baralho, entra mais uma cópia). **💾 Salvar baralho** guarda as cartas, as cópias e o nome no espaço ativo; **Cancelar** desfaz a edição.
+  - **Segurar uma carta** durante a edição (v0.72.11) abre a janela com as informações e habilidades, sem pôr nem tirar a carta.
   - Fora da edição, o baralho em uso continua salvo sozinho no espaço ativo (Montar melhor, botões de cópia, janela da carta).
   - **Lista de baixo:** o personagem (ou feitiço) com **todas as cópias no baralho** sai da lista e fica só lá em cima; quem ainda tem cópias de fora continua na lista.
 - **Resultado da batalha:** no celular deitado, o conteúdo fica em **2 colunas** e mais compacto, sem precisar rolar.
