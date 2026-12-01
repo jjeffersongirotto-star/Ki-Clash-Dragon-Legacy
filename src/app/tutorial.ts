@@ -259,12 +259,12 @@ export function bannerGuide() {
     save.tutBanner = false;
     persist();
     resultModalWith(
-      `<h2 class="win">${ico('tutorial', '🎓')} Tutorial concluído!</h2><p class="hint">Em <b>${ico('treinar', '🔥')} Treinar</b>, use os Orbes para encher a barra de XP e depois <b>Desperte</b> cada personagem para o "+" com os itens. Depois, vá para a <b>⚔ Aventura</b>. Personagens e feitiços novos vêm do <b>${ico('banner', '🎴')} Banner</b> (com Ouro de Dragão ou ${gemHTML()} Gemas, que as fases 3, 6, 9 e 10 dão na primeira vitória); as fases 2, 5 e 8 dão um <b>✦ feitiço</b> na primeira vitória.</p>`,
+      `<h2 class="win">${ico('tutorial', '🎓')} Tutorial concluído!</h2><p class="hint">Em <b>${ico('treinar', '🔥')} Treinar</b>, use os Orbes para encher a barra de XP e depois <b>Desperte</b> cada personagem para o "+" com os itens. Depois, vá para a <b>⚔ Aventura</b>. Personagens e feitiços novos vêm do <b>${ico('banner', '🎴')} Banner</b> (com Ouro de Dragão ou ${gemHTML()} Gemas, que as fases 3, 6, 9 e 10 dão na primeira vitória); as fases 2, 5 e 8 dão um <b>✦ feitiço</b> na primeira vitória.</p><p class="hint">🃏 O baralho começa com até <b>10 cartas</b> e o limite sobe <b>+5 a cada 5 fases</b> do Fácil (até 40). O rival sempre luta com o mesmo número de cartas.</p>`,
       [{ label: `${ico('treinar', '🔥')} Treinar`, primary: true, run: () => train() }, { label: 'Base', run: home }],
     );
   };
   document.querySelector('.banner-box')?.scrollIntoView({ block: 'center' });
-  // v0.55.0: 1º o Banner destacado com uma breve explicação (Continuar ›); depois o "Comprar 1 carta"
+  // v0.55.0: 1º o Banner destacado com uma breve explicação (Continuar ›); depois o "Comprar 10 cartas" (v0.71.0)
   let introDone = false;
   // v0.55.0: carta ganha — 1º só a carta (texto embaixo, sem moldura por cima); depois o botão do passo
   let seenPulls = -1;
