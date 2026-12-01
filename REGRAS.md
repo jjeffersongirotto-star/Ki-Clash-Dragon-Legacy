@@ -1905,4 +1905,5 @@ Lógica em `src/core/missions.ts`; janela em `src/app/missions.ts` (botão **�
 - `HERO_HP_MULT = 1,5` (`src/core/leaders.ts`, `heroHp`): vida do Comandante do jogador e dos rivais (fases e mundos) × 1,5, arredondada.
 - A Fúria de batalha continua somando +1 de ataque (não dobra).
 - Tutorial: 1ª batalha contra **Toru** (vida do Comandante rival 6 e 9, sem o × 1,5).
+- Vida do Comandante na região 2 do Fácil (`WORLD_HP_RANGE[0]`): **24 → 36** (antes 32 → 40), antes do × 1,5.
 - Degraus das fases (`ladderSteps.ts`) recalibrados com a simulação (missões e Torre ligadas) para as metas de vitória ao chegar: Fácil 97% → 45%, Normal 55% → 30%, Difícil 50% → 20%.

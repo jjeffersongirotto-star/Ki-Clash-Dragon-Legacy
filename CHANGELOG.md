@@ -9,6 +9,8 @@ Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Ho
 - O **Poder ⚡** das cartas continua na mesma escala, então os limites do Comandante não mudaram.
 - **Tutorial:** na 1ª batalha o rival agora é Toru (Ossian derrubava o Riku com um golpe).
 - **Fases recalibradas** com a simulação para manter a dificuldade de antes nas três dificuldades.
+- **Região 2 do Fácil mais leve no começo:** a vida do Comandante rival na fase 11 caiu de 32 para 24 (antes do × 1,5), subindo até 36 na fase 20.
+- A IA pensa as jogadas um pouco mais rápido (mesmo resultado).
 
 ## [0.72.12] — 30/11/2026 · Bolinhas das cópias com a cor metálica da raridade
 - **Bolinhas embaixo das cartas do baralho** (pedido do jogador: estavam foscas). Agora cada bolinha tem a cor metálica da raridade da cópia, como a moldura da carta, com borda e brilho nítidos, sem o borrado. Com cópias de raridades diferentes, cada bolinha fica de uma cor, da mais forte (à esquerda) para a mais fraca.
