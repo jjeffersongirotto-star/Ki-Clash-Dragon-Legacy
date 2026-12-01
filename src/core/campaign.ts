@@ -271,7 +271,7 @@ export const WORLD_STEP_RANGE: [number, number][] = [
 /** Vida do Comandante inimigo na fase 1 e na fase 10 de cada região (índice 0 = região 2). */
 // v0.62.0 (balanceamento v2.0): escala enxuta — antes 50–70 (região 2) … 130–160 (região 10)
 export const WORLD_HP_RANGE: [number, number][] = [
-  [32, 40],
+  [24, 36], // v0.73.0: região 2 mais leve no começo (antes 32–40)
   [34, 42],
   [36, 44],
   [38, 46],
