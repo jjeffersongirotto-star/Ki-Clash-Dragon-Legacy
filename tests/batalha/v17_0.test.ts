@@ -280,6 +280,7 @@ describe('v0.17.0 — baralho com cópias e nível de perfil (decisão 6)', () =
   /** v0.25.0: o save novo começa no tutorial só com o Riku; estes testes usam o começo de antes (os de Comum, equipe de 10). */
   const oldStart = () => {
     const d = defaultSave();
+    d.cleared = Array.from({ length: 20 }, (_, i) => i + 1); // v0.73.1: limite de 30 (fase 20 do Fácil)
     for (const id of STARTER_IDS) d.cards[id] = newOwned(id);
     // v0.32.0: o baralho só usa as cópias que você tem — aqui, 3 de cada (como um save migrado)
     d.dupes = Object.fromEntries(STARTER_IDS.map((id) => [id, { 1: 2 }]));

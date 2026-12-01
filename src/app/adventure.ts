@@ -13,7 +13,7 @@ import { spellMiniHTML, energyHTML, gemHTML, goldHTML, gearHTML, orbBagHTML, orb
 import { getSpell, isSpell } from '../core/spells';
 import { gameAlert, showDialog } from '../ui/dialog';
 import { enterBattleMode, leaveBattleMode } from '../ui/orientation';
-import { MAX_COPIES, addToDeck, copiesIn, deckOwnedCopies, maxCopiesFor, ownedCopies, setCopies, deckMin, deckCards, deckCount, deckIssue, deckMax, teamReady } from '../ui/save';
+import { MAX_COPIES, addToDeck, copiesIn, deckOwnedCopies, maxCopiesFor, ownedCopies, setCopies, deckMin, deckCards, deckCount, deckIssue, deckMax, teamReady, sizedFoe } from '../ui/save';
 import { addGear, markGearSeen, stageGearDrop, stageGearIds, stageGearOdds, stageGearRarity } from '../core/gear';
 import { DAILY_LIMIT, DIFFICULTIES, DIFFICULTY_ICON, FIRST_WIN_XP_MULT, DIFFICULTY_LABEL, gemsFor, spellRewardFor, HARD_LEGENDARY_CHANCE, HARD_MYTHIC_CHANCE, STAR_COUNT, starGoals, goalPlain, addStars, type WinResult, rewardsFor, canPlay, canRepeat, dailyLeft, difficultyUnlocked, isCleared, regionUnlocked, markCleared, stageFor, stageUnlocked, starCount, starsForWin, starsOf, useDaily, type Difficulty } from '../core/adventure';
 import { enemyCommanderArt, faceUrl } from '../ui/art';
@@ -199,7 +199,7 @@ function regionProgressHTML(region: number, diff: Difficulty): string {
 function nextStageHTML(region: number, diff: Difficulty): string {
   const id = focusStage(region, diff);
   const state = nodeState(diff, id);
-  const st = stageFor(id, diff);
+  const st = sizedFoe(save, stageFor(id, diff));
   const foes = st.enemyDeck.filter((c) => !isSpell(c.charId));
   const top = [...foes].sort((a, b) => b.stars * 3 + stepOf(b) - (a.stars * 3 + stepOf(a))).filter((c, k, arr) => arr.findIndex((x) => x.charId === c.charId) === k).slice(0, 3);
   const mask = starsOf(save, diff, id);
@@ -271,7 +271,7 @@ export function stageDialog(stageId: number) {
     void gameAlert('Fase bloqueada', `Vença a fase ${stageLabel(stageId - 1)} no ${DIFFICULTY_LABEL[diff]} para liberar esta.`, '🔒');
     return;
   }
-  const st = stageFor(stageId, diff);
+  const st = sizedFoe(save, stageFor(stageId, diff));
   const foes = st.enemyDeck.filter((c) => !isSpell(c.charId));
   const foeSpells = st.enemyDeck.filter((c) => isSpell(c.charId)).map((c) => getSpell(c.charId));
   const r = rewardsFor(stageId, diff, () => 1); // só a parte fixa; as chances aparecem escritas
@@ -456,7 +456,7 @@ export function resultModal(html: string) {
   });
 }
 
-/** Regra v0.17: o baralho precisa ter de 20 ao máximo do nível de perfil (janela do jogo, nunca alerta do navegador). */
+/** Regra v0.17: o baralho precisa ter do mínimo ao limite (v0.73.1: pelas fases do Fácil) — janela do jogo, nunca alerta do navegador. */
 export async function teamWarning(): Promise<void> {
   const v = await showDialog({
     title: 'Baralho inválido',
@@ -486,7 +486,7 @@ export function startBattle(stageId: number, diff: Difficulty = advDiff()) {
   track('play');
   track('energy', cost);
   persist();
-  const stage = stageFor(stageId, diff);
+  const stage = sizedFoe(save, stageFor(stageId, diff));
   const deck = deckCards(save);
   window.scrollTo(0, 0);
   enterBattleMode();
@@ -515,8 +515,11 @@ export function finishBattle(stageId: number, diff: Difficulty, winner: string, 
   if (winner === 'player') {
     track('win');
     const got = grantRewards(stage, diff, first) + grantPlayXp(stageId, first) + grantProfileAndGold(stageId, diff, first);
+    const deckBefore = deckMax(save);
     if (first) markCleared(save, diff, stageId);
     else save.daily = useDaily(save.daily, diff, stageId);
+    // v0.73.1: o limite do baralho (e o do rival) sobe a cada 5 fases do Fácil
+    const deckGrew = deckMax(save) > deckBefore ? `<p class="hint deck-grew">🃏 O baralho agora aceita até <b>${deckMax(save)} cartas</b>, e os rivais também lutam com ${deckMax(save)}. Monte o baralho com as cartas novas!</p>` : '';
     // v0.21.0: ⭐ dos objetivos cumpridos nesta vitória (somam aos que a fase já tinha)
     const fresh = addStars(save, diff, stageId, end ? starsForWin(end, diff, stageId) : 1);
     const mask = starsOf(save, diff, stageId);
@@ -527,7 +530,7 @@ export function finishBattle(stageId: number, diff: Difficulty, winner: string, 
     const gemLine = gems ? `<div class="res big"><span>${gemHTML(`+${gems}`)} ${gems > 1 ? 'Gemas' : 'Gema'} de Invocação</span></div><p class="hint">Use na ${ico('loja', '🏪')} Loja: cada gema compra 1 carta do ${ico('banner', '🎴')} Banner.</p>` : '';
     // v0.41.0: ✦ carta de feitiço na primeira vitória das fases 2, 5 e 8 de cada região
     const spell = first ? spellRewardFor(stageId, diff) : undefined;
-    const unlocked = gemLine + (spell ? grantOne(spell) : '');
+    const unlocked = gemLine + (spell ? grantOne(spell) : '') + deckGrew;
     // v0.28.0: vencer a fase N libera a mesma fase na dificuldade seguinte (se a anterior dela já foi vencida)
     const nextDiff = DIFFICULTIES[DIFFICULTIES.indexOf(diff) + 1];
     const opened = first && nextDiff && stageUnlocked(save, nextDiff, stageId) ? nextDiff : undefined;
@@ -535,7 +538,7 @@ export function finishBattle(stageId: number, diff: Difficulty, winner: string, 
     const nextRegion = first && localOf(stageId) === STAGES_PER_REGION && regionOf(stageId) < REGION_COUNT ? REGIONS[regionOf(stageId)] : undefined;
     const regionOpened = nextRegion ? `<p class="hint">${ico('liberado', '🗺')} Nova região liberada: <b>${regionIcon(nextRegion)} ${esc(nextRegion.name)}</b>!</p>` : '';
     // v0.52.1: primeira vitória — escolha 1 entre 3 cartas do rival
-    const offer = first ? firstClearOffer(stage.enemyDeck) : [];
+    const offer = first ? firstClearOffer(sizedFoe(save, stage).enemyDeck) : [];
     const pickLine = offer.length ? `<div class="first-pick" data-pick-box><p class="first-pick-t">Recompensa da primeira vitória: escolha 1 carta do rival</p><p class="hint first-pick-h">Toque para escolher · segure para ver as habilidades · Continuar confirma</p><div class="first-pick-row">${offer.map((id) => { const c = getChar(id); return `<button class="first-pick-opt" data-pick="${id}" style="${starStyle(c.minStars)}">${faceUrl(id) ? `<img src="${faceUrl(id)}" alt="" draggable="false">` : ''}<b>${esc(c.name.split(' ')[0])}</b><small>${tierHTML(c.minStars)}</small></button>`; }).join('')}</div></div>` : '';
     html = `<h2 class="win">${ico('vitoria', '🏆')} Vitória!</h2>${pickLine}${unlocked}<p>${first ? 'Primeira vitória nesta fase!' : `Hoje: <b>${dailyLeft(save.daily, diff, stageId)}/${DAILY_LIMIT}</b> restantes nesta fase.`}</p>
       ${starsLine}${got}${opened ? `<p class="hint">🔓 Fase ${stageLabel(stageId)} liberada no <b>${DIFFICULTY_LABEL[opened]}</b>!</p>` : ''}${regionOpened}`;

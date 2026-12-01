@@ -110,11 +110,12 @@ export function nextEnergyText(): string {
   const sec = Math.ceil((ms % 60000) / 1000);
   return m ? `${m} min ${sec} s` : `${sec} s`;
 }
-/** Aviso de nível de perfil novo (energia ganha e baralho maior). */
+/** Aviso de nível de perfil novo (energia ganha). */
 export function levelNote(r: { levels: number; energy: number; level: number }, deckBefore: number): string {
   if (!r.levels) return '';
-  const grew = deckMax(save) > deckBefore;
-  return `<p class="hint">⬆ Nível de perfil <b>${r.level}</b>!${r.energy ? ` Energia reabastecida (+${r.energy} ⚡)` : ''}${grew ? ` · o baralho agora aceita até <b>${deckMax(save)}</b> cartas` : ''}.</p>`;
+  // v0.73.1: o limite do baralho não depende mais do nível de perfil (sobe com as fases do Fácil)
+  void deckBefore;
+  return `<p class="hint">⬆ Nível de perfil <b>${r.level}</b>!${r.energy ? ` Energia reabastecida (+${r.energy} ⚡)` : ''}.</p>`;
 }
 /** XP de perfil e Ouro de uma vitória ou Repetir (em dobro na primeira vitória). */
 export function grantProfileAndGold(stageId: number, diff: Difficulty, first = false): string {

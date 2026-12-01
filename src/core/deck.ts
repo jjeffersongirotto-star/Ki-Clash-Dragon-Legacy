@@ -25,6 +25,19 @@ export const HAND_SIZE = 6;
 /** v0.17.0: tamanho do baralho (cartas, contando cópias) */
 export const DECK_MIN = 20;
 export const DECK_ABS_MAX = 40;
+/**
+ * v0.73.1 (pedido do jogador) — o limite do baralho abre com a campanha (Fácil): 10 cartas no começo e +5 a cada 5 fases
+ * do Fácil vencidas (fase 5: 15, fase 10: 20 … fase 30: 40). O rival usa o mesmo tamanho (ver `fitDeckSize`), assim
+ * ninguém fica sem cartas antes do outro. Antes crescia com o nível de perfil (30 → 40).
+ */
+export const DECK_START = 10;
+export const DECK_GROW = 5;
+export const DECK_GROW_EVERY = 5;
+export const deckLimitFor = (facilCleared: number) =>
+  Math.min(DECK_ABS_MAX, DECK_START + DECK_GROW * Math.floor(Math.max(0, Math.floor(facilCleared)) / DECK_GROW_EVERY));
+/** quantas fases do Fácil faltam vencer para o próximo aumento (0 = já está em 40) */
+export const nextDeckGrowAt = (facilCleared: number) =>
+  deckLimitFor(facilCleared) >= DECK_ABS_MAX ? 0 : (Math.floor(Math.max(0, facilCleared) / DECK_GROW_EVERY) + 1) * DECK_GROW_EVERY;
 /** pode vir sorteada a partir desta compra após a última compra dela (com 10 grupos) */
 export const ELIGIBLE_AFTER = 7;
 /** garantida nesta compra após a última compra dela (com 10 grupos) */

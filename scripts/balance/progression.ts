@@ -11,7 +11,8 @@
  * tentativas, maior dano num único turno inimigo (burst) e maior ataque de uma unidade inimiga.
  */
 import { simulate } from './sim';
-import { STAGES as CAMPAIGN, STAGE_PACKS, stagePack, type Stage } from '../../src/core/campaign';
+import { STAGES as CAMPAIGN, STAGE_PACKS, fitDeckSize, stagePack, type Stage } from '../../src/core/campaign';
+import { deckLimitFor } from '../../src/core/deck';
 import { BANNERS, bankXp, feedCopy, generalXp, pull } from '../../src/core/banner';
 import { isSpell } from '../../src/core/spells';
 import { STARTER_IDS } from '../../src/core/characters';
@@ -107,11 +108,58 @@ const asDeck = (t: OwnedCard[]): CardInstance[] => t.map((c) => ({ charId: c.cha
 const SIM_SPELLS = process.env.SIM_SPELLS !== '0';
 const SIM_ALL_SPELLS = process.env.SIM_ALL_SPELLS === '1';
 const SIM_TUT_SPELL = process.env.SIM_TUT_SPELL ?? TUTORIAL_SPELL;
+/** v0.73.1: limite do baralho pelas fases do Fácil vencidas (10 → 40); SIM_OLD_DECK=1 volta ao antigo (nível de perfil) */
+const SIM_OLD_DECK = process.env.SIM_OLD_DECK === '1';
+const SIM_STOP_FACIL = Number(process.env.SIM_STOP_FACIL ?? 0);
+const deckLimitOf = (p: Player, cleared: number) => (SIM_OLD_DECK ? deckMaxFor(profileLevelFor(cleared)) : deckLimitFor(p.prog.cleared.length));
+/** v0.73.1: o rival luta com o mesmo número de cartas que o limite do jogador */
+const foe = (p: Player, deck: CardInstance[], cleared: number) => (SIM_OLD_DECK ? deck : fitDeckSize(deck, deckLimitOf(p, cleared)));
+const entryOf = (p: Player, id: string, n: number): CardInstance => {
+  const cs = copiesOfP(p, id).slice().sort((a, b) => cardPower(b) - cardPower(a)).slice(0, Math.max(1, Math.min(n, 3)));
+  return { charId: id, stars: cs[0].stars, plus: cs[0].plus, copies: cs.length, variants: cs.map((x) => ({ stars: x.stars, plus: x.plus })) };
+};
+/**
+ * v0.73.1: baralho do jogador simulado até o limite, contando só as cópias que ele TEM (antes contava 3 cópias de
+ * cada um dos 10 melhores e cortava depois — com limite 10, sobravam 4 cartas). Feitiços: até limite/10 (máx. 4).
+ */
+const battleDeckNew = (p: Player, cleared: number): CardInstance[] => {
+  const max = deckLimitOf(p, cleared);
+  const slots = SIM_SPELLS ? Math.min(4, Math.floor(max / 10)) : 0;
+  const top = teamChars(p).map((c) => c.charId);
+  const ids = [...top, ...Object.keys(p.cards).filter((id) => !top.includes(id)).sort((a, b) => charPower(p, b) - charPower(p, a))];
+  const chars: CardInstance[] = [];
+  let left = max - slots;
+  for (const id of ids) {
+    if (left <= 0) break;
+    const e = entryOf(p, id, left);
+    chars.push(e);
+    left -= e.copies!;
+  }
+  const spellPool = slots ? autoDeck(chars.map((c) => ({ charId: c.charId, stars: c.stars, plus: c.plus })), 3 * chars.length + slots, slots, SIM_ALL_SPELLS ? undefined : p.spells).filter((c) => c.charId.startsWith('f-')) : [];
+  const spells: CardInstance[] = [];
+  let room = slots;
+  for (const sp of spellPool) {
+    const n = Math.min(sp.copies ?? 2, room);
+    if (n < 1) break;
+    spells.push({ ...sp, copies: n });
+    room -= n;
+  }
+  // vagas de feitiço que sobraram: mais personagens
+  for (const id of ids) {
+    if (room <= 0) break;
+    if (chars.some((c) => c.charId === id)) continue;
+    const e = entryOf(p, id, room);
+    chars.push(e);
+    room -= e.copies!;
+  }
+  return [...chars, ...spells];
+};
 const battleDeck = (p: Player, cleared: number): CardInstance[] => {
-  const max = deckMaxFor(profileLevelFor(cleared));
+  if (!SIM_OLD_DECK) return battleDeckNew(p, cleared);
+  const max = deckLimitOf(p, cleared);
   const owned = asDeck(teamChars(p));
-  const room = Math.max(0, max - 3 * owned.length);
-  const deck = SIM_SPELLS ? autoDeck(owned, 3 * owned.length + Math.min(4, room), Math.min(4, room), SIM_ALL_SPELLS ? undefined : p.spells) : autoDeck(owned, Math.min(max, 3 * owned.length), 0);
+  const slots = Math.min(4, Math.max(0, max - 3 * owned.length));
+  const deck = SIM_SPELLS ? autoDeck(owned, Math.min(max, 3 * owned.length + slots), slots, SIM_ALL_SPELLS ? undefined : p.spells) : autoDeck(owned, Math.min(max, 3 * owned.length), 0);
   // v0.32.0: o baralho só usa as cópias que o jogador tem (até 3). v0.71.0: cada cópia com a cor dela
   return deck.map((c) => {
     if (c.charId.startsWith('f-')) return c;
@@ -262,7 +310,7 @@ function played(p: Player, sc: Schedule) {
     while (p.tower < TOWER_FLOORS && losses < SIM_TOWER_TRIES) {
       spend(p); levelUp(p, sc);
       const st = towerStage(p.tower + 1);
-      const r = simulate(battleDeck(p, p.prog.cleared.length), st.enemyDeck, sc.hp[p.leader - 1], st.enemyHeroHp, 5000000 + p.plays * 13 + losses, st.aiLevel);
+      const r = simulate(battleDeck(p, p.prog.cleared.length), foe(p, st.enemyDeck, p.prog.cleared.length), sc.hp[p.leader - 1], st.enemyHeroHp, 5000000 + p.plays * 13 + losses, st.aiLevel);
       if (r.winner === 'player') { p.tower++; const rw = towerReward(p.tower, p.rng); p.towerGems += rw.gems; giveBag(p, rw); }
       else losses++;
     }
@@ -310,22 +358,27 @@ export function runCampaign(sc: Schedule, players: number, probe = 40, opts: { r
       pullCards(p, TUTORIAL_GEMS);
     }
     for (let i = 0; i < STAGES.length; i++) {
+      // SIM_STOP_FACIL=k: para o jogador depois de vencer k fases do Fácil (medição rápida do começo)
+      if (SIM_STOP_FACIL && p.prog.cleared.length >= SIM_STOP_FACIL) break;
       if (i > 0) for (let k = 0; k < repeats; k++) reward(p, i - 1, false, repeatMult);
       spend(p); if (opts.bannerGold) bannerBuy(p); levelUp(p, sc);
       // v0.67.4: calibração — escolhe a fase (o degrau) pela vitória ao chegar
       if (opts.pick) {
         const hp0 = sc.hp[p.leader - 1];
-        const chosen = opts.pick(i, (stg, n) => { let w = 0; for (let k = 0; k < n; k++) if (simulate(battleDeck(p, i), stg.enemyDeck, hp0, stg.enemyHeroHp, 900000 + seed * 31 + k, stg.aiLevel).winner === 'player') w++; return w / n; });
+        const chosen = opts.pick(i, (stg, n) => { let w = 0; for (let k = 0; k < n; k++) if (simulate(battleDeck(p, i), foe(p, stg.enemyDeck, i), hp0, stg.enemyHeroHp, 900000 + seed * 31 + k, stg.aiLevel).winner === 'player') w++; return w / n; });
         if (chosen) STAGES[i] = chosen;
       }
       const st = stats[i];
+      if (process.env.SIM_SHOWDECK === '1' && i < 3) console.error('DECK', pi, i + 1, JSON.stringify(battleDeck(p, i).map((c) => `${c.charId}:${c.stars}+${c.plus ?? 0}x${c.copies ?? 3}`)), 'enemy', JSON.stringify(foe(p, STAGES[i].enemyDeck, i).map((c) => `${c.charId}:${c.stars}+${c.plus ?? 0}x${c.copies ?? 3}`)));
+      // v0.73.1: SIM_OWNED=1 mostra quantas cartas o jogador tem para o baralho (até 3 cópias por personagem e 2 por feitiço)
+      if (process.env.SIM_OWNED === '1') { const o = STAGE_MAP.fn?.(i); if (!o || o.diff === 'facil') console.error(`OWNED ${o ? o.id : i + 1} ${Object.keys(p.cards).length} ${Object.keys(p.cards).reduce((n, id) => n + Math.min(3, copiesOfP(p, id).length), 0)} ${Object.values(p.spells).reduce((n, k) => n + Math.min(2, k), 0)}`); }
       st.arrivePower.push(deckPower(team(p))); st.leader.push(p.leader); st.days.push(p.days); st.tower.push(p.tower);
       { const t = team(p); st.blocked.push(t.filter((c) => !isMaxTier(c) && barFull(c) && (p.ess < ascendCost(c) || !gearOk(p, c))).length / Math.max(1, t.length)); }
       // taxa de vitória exatamente no momento em que chega à fase
       const hp = sc.hp[p.leader - 1];
       let w = 0;
       for (let k = 0; k < probe; k++) {
-        const r = simulate(battleDeck(p, i), STAGES[i].enemyDeck, hp, sc.enemyHp(i), seed++, STAGES[i].aiLevel);
+        const r = simulate(battleDeck(p, i), foe(p, STAGES[i].enemyDeck, i), hp, sc.enemyHp(i), seed++, STAGES[i].aiLevel);
         if (r.winner === 'player') { w++; st.hpLeftWin.push(r.playerHpLeft / hp); st.winStats.push(r.stats); }
         st.burst.push(r.maxBurstOnPlayer / hp); st.maxAtk.push(r.maxEnemyAtk);
       }
@@ -334,14 +387,14 @@ export function runCampaign(sc: Schedule, players: number, probe = 40, opts: { r
       for (;;) {
         attempts++;
         spend(p); levelUp(p, sc);
-        const r = simulate(battleDeck(p, i), STAGES[i].enemyDeck, sc.hp[p.leader - 1], sc.enemyHp(i), seed++, STAGES[i].aiLevel);
+        const r = simulate(battleDeck(p, i), foe(p, STAGES[i].enemyDeck, i), sc.hp[p.leader - 1], sc.enemyHp(i), seed++, STAGES[i].aiLevel);
         played(p, sc);
         if (r.winner === 'player') { reward(p, i, true, repeatMult); winXp(p, i, true); break; }
         p.items.orbe1 = (p.items.orbe1 ?? 0) + 1;
         if (attempts > (opts.maxAttempts ?? 300)) break;
         if (i > 0) {
           spend(p); levelUp(p, sc);
-          const rr = simulate(battleDeck(p, i), STAGES[i - 1].enemyDeck, sc.hp[p.leader - 1], sc.enemyHp(i - 1), seed++, STAGES[i - 1].aiLevel);
+          const rr = simulate(battleDeck(p, i), foe(p, STAGES[i - 1].enemyDeck, i), sc.hp[p.leader - 1], sc.enemyHp(i - 1), seed++, STAGES[i - 1].aiLevel);
           played(p, sc);
           if (rr.winner === 'player') { reward(p, i - 1, false, repeatMult); winXp(p, i - 1); } else p.items.orbe1 = (p.items.orbe1 ?? 0) + 1;
         }

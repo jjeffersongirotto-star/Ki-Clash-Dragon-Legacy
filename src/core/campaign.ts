@@ -1,7 +1,7 @@
 import type { CardInstance } from './types';
 import { LADDER_STEPS } from './ladderSteps';
 import { fromStepIndex, stepIndex } from './progression';
-import { DECK_SLOTS } from './deck';
+import { DECK_SLOTS, MAX_COPIES, copiesOf } from './deck';
 import { LEADER_HP, heroHp } from './leaders';
 /** v0.70.0: vida do Comandante do jogador por nível da escala de 10 níveis (v0.62.0) — referência da vida do inimigo (não muda com os 30 níveis). */
 const LEADER_HP_REF = [20, 26, 32, 38, 44, 48, 52, 56, 60, 64];
@@ -108,7 +108,7 @@ export function enemyLeaderHp(i: number): number {
 /* v0.62.0 (balanceamento v2.0, escala enxuta): vida do Comandante inimigo reduzida junto com o ataque das cartas
    (até a v0.61.0: 14, 14, 18, 34, 36, 40, 36, 41, 39, 56). */
 /** v0.71.0: vida do Comandante inimigo nas fases 1–10 do Fácil (até a v0.70: 14, 14, 16, 18, 20, 22, 24, 26, 28, 30 — que o Normal e o Difícil continuam usando). */
-export const ENEMY_HERO_HP = [12, 12, 13, 14, 15, 16, 16, 15, 16, 15];
+export const ENEMY_HERO_HP = [8, 8, 8, 9, 10, 11, 11, 11, 12, 12];
 export const ENEMY_HERO_HP_V62 = [14, 14, 16, 18, 20, 22, 24, 26, 28, 30];
 /* v0.37.0: com a IA esperta nas fases 4–10 (STAGE_AI), reequilibrado no simulador (scripts/balance/v28.ts, SIM_SPELLS=0).
    v0.36.0: 14, 14, 18, 32, 30, 37, 56, 62, 72, 106. */
@@ -146,7 +146,8 @@ export const ENEMY_SPELL_COPIES = 2;
  * Até a v0.22.0: NÍVEL por fase (1, 4, 4, 5, 6, 6, 11, 14, 17, 12). v0.23.0–v0.27.0: 0, 0,5, 0, 1, 0,5, 0, 3, 0, 0,5, 0,5.
  * v0.28.0: reequilíbrio (scripts/balance/v28.ts).
  */
-export const ENEMY_STEPS = [2.8, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 0];
+/** v0.73.1: o rival tem o mesmo número de cartas que o jogador (antes ficava sem cartas antes) — região 1 com cartas na base. */
+export const ENEMY_STEPS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 /* v0.66.0: 2,8, 1, 0,5, 1,5, 2,5, 0,5, 0, 0, 0, 0 (v0.67.0: cartas de raridade alta ficaram bem mais fortes). */
 /* v0.37.0 (IA esperta). v0.36.0: 2,8, 1, 0,5, 1,5, 1,5, 0, 1,5, 0, 0, 0. */
 /* v0.36.0 (arena de 10 colunas). v0.33.0–v0.35.0: 3,34, 3,25, 0,5, 1,5, 0, 0, 1,5, 0, 0, 0. */
@@ -195,6 +196,49 @@ export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORL
     return { charId: sid, stars: 1, copies: ENEMY_SPELL_COPIES };
   });
   return [...deck, ...spells];
+}
+
+/**
+ * v0.73.1 (pedido do jogador) — o baralho do rival com `size` cartas (o limite do baralho do jogador agora).
+ * Diminuir: até size/5 cópias de feitiço (na ordem do baralho), o resto com os personagens na ordem (o Comandante
+ * primeiro), 3 cópias cada; o último fica com o que sobrar. Aumentar: completa as cópias até 3 e depois põe personagens
+ * novos no degrau do personagem do meio do baralho (sempre os mesmos para o mesmo baralho).
+ */
+export function fitDeckSize(deck: CardInstance[], size: number): CardInstance[] {
+  const n = Math.max(1, Math.floor(size));
+  const isSp = (c: CardInstance) => c.charId.startsWith('f-');
+  const chars = deck.filter((c) => !isSp(c));
+  if (!chars.length) return deck;
+  const out: CardInstance[] = [];
+  let spellRoom = Math.floor(n / 5);
+  for (const c of deck.filter(isSp)) {
+    const k = Math.min(copiesOf(c), spellRoom);
+    if (k < 1) break;
+    out.push({ ...c, copies: k });
+    spellRoom -= k;
+  }
+  let room = n - out.reduce((t, c) => t + copiesOf(c), 0);
+  const picked: CardInstance[] = [];
+  for (const c of chars) {
+    if (room <= 0) break;
+    const k = Math.min(MAX_COPIES, room);
+    picked.push({ ...c, copies: k });
+    room -= k;
+  }
+  if (room > 0) {
+    const mid = chars[Math.floor(chars.length / 2)];
+    const g = stepIndex(mid.stars, Number(mid.plus ?? 0));
+    const used = new Set(deck.map((c) => c.charId));
+    const st = { seed: deck.reduce((h, c) => (h * 31 + c.charId.length * 7 + c.charId.charCodeAt(0)) % 1000003, 17) };
+    const cand = shuffle(PLAYABLE.filter((d) => !used.has(d.id) && stepIndex(d.minStars, 0) <= g && stepIndex(d.maxStars, 2) >= g).map((d) => d.id), st);
+    for (const id of cand) {
+      if (room <= 0) break;
+      const k = Math.min(MAX_COPIES, room);
+      picked.push({ ...enemyCard(id, g), copies: k });
+      room -= k;
+    }
+  }
+  return [...picked, ...out];
 }
 
 /**

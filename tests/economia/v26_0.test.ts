@@ -152,8 +152,9 @@ describe('v0.26.0 — saves', () => {
     expect(profileLevel(m)).toBe(8);
     expect(m.profile!.energy).toBe(maxEnergy(8));
     expect(m.profile!.gold).toBe(0);
-    expect(deckMax(m)).toBe(deckMaxFor(8));
-    expect(deckCount(m)).toBe(40);
+    expect(deckMax(m)).toBe(15); // v0.73.1: pelas fases do Fácil (7 vencidas → 15); antes deckMaxFor(8)
+    expect(deckCount(m)).toBe(15); // a migração corta o excesso
+    void deckMaxFor;
     expect(m.v26).toBe(true);
   });
 

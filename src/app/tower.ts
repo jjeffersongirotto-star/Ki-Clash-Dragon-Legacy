@@ -11,7 +11,7 @@ import { addProfileXp } from '../core/profile';
 import { TOWER_FLOORS, TOWER_UNLOCK_STAGE, isBossFloor, towerNext, towerReward, towerStage, towerUnlocked } from '../core/tower';
 import { BattleView } from '../ui/battleView';
 import { enterBattleMode } from '../ui/orientation';
-import { deckCards, deckMax, teamReady } from '../ui/save';
+import { deckCards, deckMax, teamReady, sizedFoe } from '../ui/save';
 import { enemyCommanderArt, faceUrl } from '../ui/art';
 import { arenaAttrs } from '../ui/arenas';
 import { esc, essIcon, gearHTML, gemHTML, goldHTML, orbBagHTML, orbHTML, starStyle } from '../ui/components';
@@ -38,7 +38,7 @@ export function tower(): void {
   } else if (next == null) {
     body = `<div class="tower-lock"><p class="tower-big">🏆</p><p>Você venceu os <b>${TOWER_FLOORS} andares</b> da Torre!</p></div>`;
   } else {
-    const st = towerStage(next);
+    const st = sizedFoe(save, towerStage(next));
     const foes = st.enemyDeck.filter((c) => !isSpell(c.charId));
     const top = [...foes].sort((a, b) => b.stars * 3 + stepOf(b) - (a.stars * 3 + stepOf(a))).filter((c, k, arr) => arr.findIndex((x) => x.charId === c.charId) === k).slice(0, 3);
     const list: number[] = [];
@@ -70,7 +70,7 @@ function towerBattle() {
   track('play');
   track('tower');
   persist();
-  const stage = towerStage(floor);
+  const stage = sizedFoe(save, towerStage(floor));
   window.scrollTo(0, 0);
   enterBattleMode();
   const arena = arenaAttrs(((floor - 1) % 100) + 1);
