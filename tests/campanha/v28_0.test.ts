@@ -130,8 +130,8 @@ describe('v0.28.0 — Comandante inimigo de cada fase', () => {
 
 describe('v0.28.0 — reequilíbrio do Fácil', () => {
   it('degraus, vida do Comandante e feitiços da tabela nova (v0.33.0: reequilibrada de novo)', () => {
-    expect(ENEMY_STEPS).toEqual([2.8, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 0]); // v0.67.0 (v0.37.0: 2,8, 1, 0,5, 1,5, 2,5, 0,5, 0…)
-    expect(ENEMY_HERO_HP).toEqual([12, 12, 13, 14, 15, 16, 16, 15, 16, 15]); // v0.71.0: região 1 mais leve (v0.62.0: 14, 14, 16, 18, 20, 22, 24, 26, 28, 30)
+    expect(ENEMY_STEPS).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]); // v0.73.1: rival com o mesmo tamanho de baralho (v0.67.0: 2,8, 1, 0, 0, 0,5, 0,5…) (v0.37.0: 2,8, 1, 0,5, 1,5, 2,5, 0,5, 0…)
+    expect(ENEMY_HERO_HP).toEqual([8, 8, 8, 9, 10, 11, 11, 11, 12, 12]); // v0.73.1 (v0.71.0: 12, 12, 13, 14, 15, 16, 16, 15, 16, 15): região 1 mais leve (v0.62.0: 14, 14, 16, 18, 20, 22, 24, 26, 28, 30)
     expect(STAGES.map((s) => s.enemyHeroHp)).toEqual(ENEMY_HERO_HP.map(heroHp)); // v0.73.0: × 1,5
   });
 });
