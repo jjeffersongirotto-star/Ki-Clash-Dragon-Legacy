@@ -1898,3 +1898,11 @@ Lógica em `src/core/missions.ts`; janela em `src/app/missions.ts` (botão **�
 - **"De N vitórias"** = o que N vitórias dão na **fase de referência**: a fase já vencida que mais dá Ouro, em qualquer dificuldade. Assim os prêmios crescem com o progresso.
 - Cada missão cumprida tem o botão **Resgatar**. Cumprir todas abre o **🎁 Baú do dia**: **💠 1 Gema** e **2 itens de ascensão** da cor da fase de referência (nunca uma cor acima: não pula o cadeado).
 - A missão da Torre só conta depois que a Torre abre; antes disso o Baú não pede essa missão.
+
+## ⚔️ Ataque em dobro (v0.73.0)
+- `ATK_MULT = 2` (`src/core/progression.ts`): `statsFor` dobra o ataque de toda carta (jogador e rivais); **tanques +1 de vida**. `statsBase` guarda os valores da tabela.
+- O **Poder ⚡** usa o ataque sem o dobro (`atk / ATK_MULT`), então a escala e os limites do Comandante continuam os mesmos.
+- `HERO_HP_MULT = 1,5` (`src/core/leaders.ts`, `heroHp`): vida do Comandante do jogador e dos rivais (fases e mundos) × 1,5, arredondada.
+- A Fúria de batalha continua somando +1 de ataque (não dobra).
+- Tutorial: 1ª batalha contra **Toru** (vida do Comandante rival 6 e 9, sem o × 1,5).
+- Degraus das fases (`ladderSteps.ts`) recalibrados com a simulação (missões e Torre ligadas) para as metas de vitória ao chegar: Fácil 97% → 45%, Normal 55% → 30%, Difícil 50% → 20%.
