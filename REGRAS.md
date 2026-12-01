@@ -64,7 +64,7 @@ Zerar a vida do **Comandante inimigo** antes que o inimigo zere a sua. Comandant
 ## 4. Mão e baralho
 ### Baralho (v0.17.0: até 3 cópias e limite pelo nível de perfil)
 - **v0.17.0 (decisão 6):** cada carta (personagem **ou feitiço**) entra no baralho com **1 a 3 cópias** (antes eram sempre 4). O baralho precisa ter **de 20 cartas até o máximo do seu nível de perfil** e **pelo menos 1 personagem**. Detalhes na seção 16. (**v0.25.0:** o mínimo é **3 × personagens que você tem**, até 20 — ver seção 24.)
-- **Máximo = 28 + 2 × nível de perfil, até 40:** nível 1 = 30 · nível 2 = 32 · … · nível 6 ou mais = 40. **Nível de perfil (por enquanto) = 1 + fases vencidas** (máx. 11; a fase 3 do plano traz o nível de perfil completo).
+- **v0.73.1: o máximo agora é 10 + 5 a cada 5 fases do Fácil vencidas, até 40** (ver seção "Baralho que cresce"). *Antes:* **Máximo = 28 + 2 × nível de perfil, até 40:** nível 1 = 30 · nível 2 = 32 · … · nível 6 ou mais = 40. **Nível de perfil (por enquanto) = 1 + fases vencidas** (máx. 11; a fase 3 do plano traz o nível de perfil completo).
 - A IA joga com os 10 personagens da fase × **3 cópias = 30** e, **desde a v0.18.0**, os feitiços da fase com 2 cópias cada (fases 3 e 5 em diante; ver seção 17).
 - *Histórico (v0.8–v0.16): equipe de exatamente 10 cartas diferentes × 4 cópias = 40.*
 - Com o baralho inválido, tocar em **Lutar** abre a janela do jogo **Baralho inválido**, com o motivo e **Ir para o baralho** (nunca um alerta do navegador).
@@ -1907,3 +1907,11 @@ Lógica em `src/core/missions.ts`; janela em `src/app/missions.ts` (botão **�
 - Tutorial: 1ª batalha contra **Toru** (vida do Comandante rival 6 e 9, sem o × 1,5).
 - Vida do Comandante na região 2 do Fácil (`WORLD_HP_RANGE[0]`): **24 → 36** (antes 32 → 40), antes do × 1,5.
 - Degraus das fases (`ladderSteps.ts`) recalibrados com a simulação (missões e Torre ligadas) para as metas de vitória ao chegar: Fácil 97% → 45%, Normal 55% → 30%, Difícil 50% → 20%.
+
+## 🃏 Baralho que cresce (v0.73.1)
+- **Limite do baralho:** começa em **10 cartas** e sobe **+5 a cada 5 fases do Fácil vencidas**: fase 5 → 15 · fase 10 → 20 · fase 15 → 25 · fase 20 → 30 · fase 25 → 35 · **fase 30 → 40** (máximo). Mínimo: 20 ou o limite, o que for menor.
+- **O rival luta com o mesmo número de cartas** (Aventura e Torre). Se o baralho dele é maior, fica com as primeiras cartas (feitiços até 1 a cada 5 cartas); se é menor, completa com personagens da mesma força. Assim ninguém fica sem cartas antes do outro só por ter baralho maior.
+- Saves antigos: cópias além do limite saem do baralho ao abrir o jogo.
+- A janela de vitória avisa quando o limite sobe; o Baralho mostra a próxima fase que aumenta.
+- **Região 1 do Fácil:** cartas do rival na força base (antes até +2,8 degraus) e Comandante rival com 8 a 12 de vida (antes 12 a 16), antes do × 1,5.
+- Simulação: o jogador simulado monta o baralho só com as cópias que tem (antes contava 3 de cada). Fases recalibradas.

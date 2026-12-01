@@ -2,6 +2,14 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.73.1] — 01/12/2026 · Baralho que cresce com a campanha
+- **Limite do baralho cresce com o Fácil** (pedido do jogador): começa com **10 cartas** e sobe **+5 a cada 5 fases do Fácil** vencidas (fase 5 → 15, fase 10 → 20 … fase 30 → **40**).
+- **O rival luta com o mesmo número de cartas que o seu limite.** Antes ele ficava sem cartas antes de você e você atacava sem resistência.
+- A janela de vitória avisa quando o limite sobe; o Baralho mostra em que fase ele sobe de novo; a Ajuda e o fim do tutorial explicam a regra.
+- Quem já joga: se o baralho passar do limite, as cópias a mais saem ao abrir o jogo.
+- **Região 1 do Fácil** ajustada para o rival com o mesmo tamanho (Comandante rival com menos vida e cartas na força base).
+- **Fases recalibradas** com a simulação, que agora monta o baralho só com as cópias que o jogador tem.
+
 ## [0.73.0] — 01/12/2026 · Ataque em dobro
 - **Ataque de todas as cartas em dobro, dos dois lados** (pedido do jogador: muitas cartas com ataque 1 deixavam as lutas travadas e os personagens parecidos). Uma carta 1/6 agora é 2/6, uma 3/4 é 6/4. As cartas morrem mais rápido e a diferença entre atacantes e tanques aparece.
 - **Tanques com +1 de vida** (ex.: 4 → 5, 6 → 7), para não subir só o ataque.
