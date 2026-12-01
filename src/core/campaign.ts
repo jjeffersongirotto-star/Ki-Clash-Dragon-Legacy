@@ -2,7 +2,7 @@ import type { CardInstance } from './types';
 import { LADDER_STEPS } from './ladderSteps';
 import { fromStepIndex, stepIndex } from './progression';
 import { DECK_SLOTS } from './deck';
-import { LEADER_HP } from './leaders';
+import { LEADER_HP, heroHp } from './leaders';
 /** v0.70.0: vida do Comandante do jogador por nível da escala de 10 níveis (v0.62.0) — referência da vida do inimigo (não muda com os 30 níveis). */
 const LEADER_HP_REF = [20, 26, 32, 38, 44, 48, 52, 56, 60, 64];
 import { getSpell } from './spells';
@@ -208,7 +208,7 @@ export const STAGE_AI_V37 = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
 export const STAGES: Stage[] = NAMES.map((name, i) => ({
   id: i + 1,
   name,
-  enemyHeroHp: enemyLeaderHp(i),
+  enemyHeroHp: heroHp(enemyLeaderHp(i)),
   enemyDeck: enemyDeckFor(i, ENEMY_STEPS[i], ENEMY_SPELLS[i]),
   // v0.22.0: mesmo XP de antes em Orbes — o antigo 📜 (4 + 2i) vira Orbes Comuns; 💎 (1 + i/2) e 🔮 (fase 6+) viram Orbes Incomuns
   rewards: { essencias: 6 + i * 3, orbs: { orbe1: 4 + i * 2, orbe2: Math.round(((1 + Math.floor(i / 2)) * 400 + (i >= 5 ? 1500 : 0)) / 250) } },
@@ -218,7 +218,7 @@ export const STAGES: Stage[] = NAMES.map((name, i) => ({
 }));
 
 /** Vida do Comandante do jogador no nível 1 (v0.13: sobe com o nível do Comandante — ver leaders.ts). */
-export const PLAYER_HERO_HP = LEADER_HP[0];
+export const PLAYER_HERO_HP = heroHp(LEADER_HP[0]);
 
 /**
  * v0.28.0 — Comandante inimigo de cada fase (só a arte; a vida continua `enemyHeroHp`). Fases 1 a 9: o personagem
@@ -469,7 +469,7 @@ export const WORLD_STAGES: Stage[] = [
     return {
       id: i + 1,
       name: WORLD_NAMES[region - 2][local - 1],
-      enemyHeroHp: Math.round(lerp(WORLD_HP_RANGE[region - 2], local)),
+      enemyHeroHp: heroHp(Math.round(lerp(WORLD_HP_RANGE[region - 2], local))),
       enemyDeck: enemyDeckFor(i),
       rewards: worldRewards(i),
       pack: [],

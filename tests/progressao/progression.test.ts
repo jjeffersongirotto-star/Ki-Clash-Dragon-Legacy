@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ATK_MULT } from '../../src/core/progression';
 import { ascend, cardBarXp, feedXp, newOwned, statsFor, xpProgress } from '../../src/core/progression';
 import { expectedMaxStars, getChar, PLAYABLE, UNIQUE_5STAR } from '../../src/core/characters';
 
@@ -16,7 +17,7 @@ describe('progressão por XP (v0.23.0: barra por degrau, sem nível)', () => {
     const def = getChar('riku');
     expect(statsFor(def, 1, 1).hp).toBe(statsFor(def, 1, 0).hp + 1); // "+" = +1 de vida
     expect(statsFor(def, 1, 2)).toEqual(statsFor(def, 1, 1)); // "++" fora da raridade máxima: só a habilidade melhora
-    expect(statsFor(def, 4, 2).atk).toBe(statsFor(def, 4, 0).atk + 1); // "++" na raridade máxima: +1 de ataque
+    expect(statsFor(def, 4, 2).atk).toBe(statsFor(def, 4, 0).atk + ATK_MULT); // v0.73.0: +1 na tabela, em dobro // "++" na raridade máxima: +1 de ataque
     expect(statsFor(def, 4, 0).atk + statsFor(def, 4, 0).hp).toBeGreaterThan(statsFor(def, 1, 0).atk + statsFor(def, 1, 0).hp);
   });
   it('despertar exige a barra cheia e respeita o topo (raridade máxima "++")', () => {

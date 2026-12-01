@@ -48,7 +48,18 @@ export function statMultiplier(stars: number, step = 0): number {
   return Math.pow(STEP_GROWTH, stepIndex(stars, step));
 }
 
+/**
+ * v0.73.0 (pedido do jogador: muitas cartas com ataque 1 e a frente travava, ninguém morria) — o ataque de todas as
+ * cartas (as suas e as do rival) é o dobro do valor da tabela. A vida não muda.
+ */
+export const ATK_MULT = 2;
 export function statsFor(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {
+  const s = statsBase(def, stars, step);
+  // v0.73.0: tanques com +1 de vida (o ataque dobrou; eles seguram um pouco mais)
+  return { atk: s.atk * ATK_MULT, hp: s.hp + (def.category === 'tanque' ? 1 : 0) };
+}
+/** valores da tabela (antes do ATK_MULT) */
+export function statsBase(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {
   // v0.62.0: balanceamento v2.0 — ATQ/vida da tabela por raridade; "+" dá +1 de vida (o "++" mantém esse +1) e o "++"
   // dá +1 de ataque só na raridade máxima da carta (nas outras, o "++" melhora a habilidade). Fora da faixa, a raridade mais perto.
   const b = BALANCE_V2[def.id];
