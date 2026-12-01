@@ -1,6 +1,7 @@
 import { CHAR_BY_ID, STARTER_IDS } from '../core/characters';
-import { DECK_MIN, DECK_SLOTS, MAX_COPIES, deckMinFor, deckProblem, deckSize } from '../core/deck';
-import { deckMaxFor, profileLevelFor } from '../core/deckbuild';
+import { DECK_MIN, DECK_SLOTS, MAX_COPIES, deckLimitFor, deckMinFor, deckProblem, deckSize } from '../core/deck';
+import { fitDeckSize } from '../core/campaign';
+import { profileLevelFor } from '../core/deckbuild';
 import { SPELLS, isSpell } from '../core/spells';
 import type { CardInstance } from '../core/types';
 import { DEFAULT_LEADER, LEADERS, reachableLevel } from '../core/leaders';
@@ -221,8 +222,10 @@ export function defaultSave(): SaveData {
 
 /** v0.26.0: nível de perfil de verdade (pelo XP de perfil, 1 a 100). Até a v0.25.0 era 1 + fases vencidas. */
 export const profileLevel = (d: SaveData) => levelFromXp(d.profile?.xp ?? 0);
-/** tamanho máximo do baralho para o nível de perfil */
-export const deckMax = (d: SaveData) => deckMaxFor(profileLevel(d));
+/** tamanho máximo do baralho: v0.73.1 pelas fases do Fácil vencidas (10 → 40; antes pelo nível de perfil) */
+export const deckMax = (d: SaveData) => deckLimitFor(d.cleared?.length ?? 0);
+/** v0.73.1: o rival luta com o mesmo número de cartas que o limite do seu baralho */
+export const sizedFoe = <T extends { enemyDeck: CardInstance[] }>(d: SaveData, st: T): T => ({ ...st, enemyDeck: fitDeckSize(st.enemyDeck, deckMax(d)) });
 /** v0.41.0: cópias que você tem do feitiço (0 = ainda não obtido) */
 export const spellCopies = (d: SaveData, id: string) => Math.max(0, Math.floor(d.spells?.[id] ?? 0));
 /** a carta (personagem ou, v0.41.0, feitiço que você tem) pode estar no baralho? */
@@ -261,6 +264,7 @@ export const deckCount = (d: SaveData) => deckSize(deckCards(d));
  */
 export const deckMin = (d: SaveData) =>
   Math.min(
+    deckMax(d), // v0.73.1: nunca acima do limite (10 no começo)
     deckMinFor(Object.keys(d.cards).filter((id) => CHAR_BY_ID[id] && !CHAR_BY_ID[id].summonOnly).length),
     Math.max(1, Object.keys(d.cards).filter((id) => CHAR_BY_ID[id] && !CHAR_BY_ID[id].summonOnly).reduce((n, id) => n + maxCopiesFor(d, id), 0)),
   );

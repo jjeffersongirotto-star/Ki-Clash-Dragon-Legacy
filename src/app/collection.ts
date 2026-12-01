@@ -18,7 +18,8 @@ import { gameAlert, gameConfirm, showDialog } from '../ui/dialog';
 import { autoDeck } from '../core/deckbuild';
 import { clearSpotlight, spotlight } from '../ui/spotlight';
 import { leaveBattleMode } from '../ui/orientation';
-import { MAX_COPIES, addToDeck, currentDeck, loadDeck, deckCopies, deckMin, copiesIn, spellCopies, maxCopiesFor, deckCount, deckIssue, deckMax, profileLevel, removeFromDeck, setCopies } from '../ui/save';
+import { MAX_COPIES, addToDeck, currentDeck, loadDeck, deckCopies, deckMin, copiesIn, spellCopies, maxCopiesFor, deckCount, deckIssue, deckMax, removeFromDeck, setCopies } from '../ui/save';
+import { nextDeckGrowAt } from '../core/deck';
 import { app, save, setTrainSel, persist, unlockStage, entryName, teamPower, activeLeader, leaderLevel, fmt } from './state';
 import { topbar, bindNav, modal, closeModal, bakeAllGrid } from './ui';
 import { train } from './train';
@@ -192,7 +193,7 @@ export function collection() {
     <section class="deck-bar${editing ? ' editing' : ''}">
       ${deckReturn ? '<button class="btn small deck-back" id="deckBack">⚔ Voltar à Aventura</button>' : ''}
       ${deckSlotsHTML()}
-      <div class="deck-title"><button class="btn small primary deck-best" id="deckBest" title="Monta o baralho com as cartas de maior Poder (dá para trocar depois)">⚡ Montar melhor</button><span class="deck-power" title="Poder do baralho = soma do Poder de cada carta do baralho (cada cópia com a cor dela; feitiços não contam)">⚡ ${fmt(teamPower())}</span> Baralho <b>${count}/${max}</b> <small>(nível de perfil ${profileLevel(save)} · mínimo ${deckMin(save)} · até ${MAX_COPIES} cópias por carta${issue ? ` · <span class="warn">${esc(issue)}</span>` : ''})</small></div>
+      <div class="deck-title"><button class="btn small primary deck-best" id="deckBest" title="Monta o baralho com as cartas de maior Poder (dá para trocar depois)">⚡ Montar melhor</button><span class="deck-power" title="Poder do baralho = soma do Poder de cada carta do baralho (cada cópia com a cor dela; feitiços não contam)">⚡ ${fmt(teamPower())}</span> Baralho <b>${count}/${max}</b> <small>(${nextDeckGrowAt(save.cleared.length) ? `+5 na fase ${nextDeckGrowAt(save.cleared.length)} do Fácil · ` : ''}mínimo ${deckMin(save)} · até ${MAX_COPIES} cópias por carta${issue ? ` · <span class="warn">${esc(issue)}</span>` : ''})</small></div>
       <div class="deck-slots deck-copies">${save.deck.map(entryHTML).join('')}${count < max ? '<div class="slot">+</div>' : ''}</div>
     </section>
     <div class="race-filters">
@@ -449,7 +450,7 @@ export async function toggleDeck(id: string, inDeck: boolean) {
     const issue = deckIssue(save);
     if (issue) void gameAlert('Baralho incompleto', `Sem ${entryName(id)} o baralho não vale para lutar: ${issue}.`, '🃏');
   } else if (!addToDeck(save, id)) {
-    await gameAlert('Baralho cheio', `O baralho já tem ${deckCount(save)}/${deckMax(save)} cartas. Tire cópias (−) ou uma carta para abrir espaço. O limite cresce com o nível de perfil (vença fases).`, '🃏');
+    await gameAlert('Baralho cheio', `O baralho já tem ${deckCount(save)}/${deckMax(save)} cartas. Tire cópias (−) ou uma carta para abrir espaço. O limite sobe +5 a cada 5 fases do Fácil vencidas, até 40.`, '🃏');
     return;
   }
   persist();

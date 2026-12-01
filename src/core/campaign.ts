@@ -1,7 +1,7 @@
 import type { CardInstance } from './types';
 import { LADDER_STEPS } from './ladderSteps';
 import { fromStepIndex, stepIndex } from './progression';
-import { DECK_SLOTS } from './deck';
+import { DECK_SLOTS, MAX_COPIES, copiesOf } from './deck';
 import { LEADER_HP, heroHp } from './leaders';
 /** v0.70.0: vida do Comandante do jogador por nível da escala de 10 níveis (v0.62.0) — referência da vida do inimigo (não muda com os 30 níveis). */
 const LEADER_HP_REF = [20, 26, 32, 38, 44, 48, 52, 56, 60, 64];
@@ -195,6 +195,49 @@ export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORL
     return { charId: sid, stars: 1, copies: ENEMY_SPELL_COPIES };
   });
   return [...deck, ...spells];
+}
+
+/**
+ * v0.73.1 (pedido do jogador) — o baralho do rival com `size` cartas (o limite do baralho do jogador agora).
+ * Diminuir: até size/5 cópias de feitiço (na ordem do baralho), o resto com os personagens na ordem (o Comandante
+ * primeiro), 3 cópias cada; o último fica com o que sobrar. Aumentar: completa as cópias até 3 e depois põe personagens
+ * novos no degrau do personagem do meio do baralho (sempre os mesmos para o mesmo baralho).
+ */
+export function fitDeckSize(deck: CardInstance[], size: number): CardInstance[] {
+  const n = Math.max(1, Math.floor(size));
+  const isSp = (c: CardInstance) => c.charId.startsWith('f-');
+  const chars = deck.filter((c) => !isSp(c));
+  if (!chars.length) return deck;
+  const out: CardInstance[] = [];
+  let spellRoom = Math.floor(n / 5);
+  for (const c of deck.filter(isSp)) {
+    const k = Math.min(copiesOf(c), spellRoom);
+    if (k < 1) break;
+    out.push({ ...c, copies: k });
+    spellRoom -= k;
+  }
+  let room = n - out.reduce((t, c) => t + copiesOf(c), 0);
+  const picked: CardInstance[] = [];
+  for (const c of chars) {
+    if (room <= 0) break;
+    const k = Math.min(MAX_COPIES, room);
+    picked.push({ ...c, copies: k });
+    room -= k;
+  }
+  if (room > 0) {
+    const mid = chars[Math.floor(chars.length / 2)];
+    const g = stepIndex(mid.stars, Number(mid.plus ?? 0));
+    const used = new Set(deck.map((c) => c.charId));
+    const st = { seed: deck.reduce((h, c) => (h * 31 + c.charId.length * 7 + c.charId.charCodeAt(0)) % 1000003, 17) };
+    const cand = shuffle(PLAYABLE.filter((d) => !used.has(d.id) && stepIndex(d.minStars, 0) <= g && stepIndex(d.maxStars, 2) >= g).map((d) => d.id), st);
+    for (const id of cand) {
+      if (room <= 0) break;
+      const k = Math.min(MAX_COPIES, room);
+      picked.push({ ...enemyCard(id, g), copies: k });
+      room -= k;
+    }
+  }
+  return [...picked, ...out];
 }
 
 /**
