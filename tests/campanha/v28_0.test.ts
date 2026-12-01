@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { heroHp } from '../../src/core/leaders';
 import { DIFFICULTIES, STAGE_GOALS, difficultyUnlocked, goalMet, goalPair, markCleared, starGoals, starsForWin, stageUnlocked, type AdventureProgress } from '../../src/core/adventure';
 import { ENEMY_HERO_HP, ENEMY_STEPS, STAGES, STAGE_COMMANDERS, stageCommander } from '../../src/core/campaign';
 import { TUTORIAL_BATTLES } from '../../src/core/tutorial';
@@ -123,7 +124,7 @@ describe('v0.28.0 — Comandante inimigo de cada fase', () => {
     expect(stageCommander(STAGES[9])).toBeNull();
     expect(stageCommander(STAGES[0])?.charId).toBe(STAGE_COMMANDERS[0]);
     // tutorial: o mais forte da batalha
-    expect(stageCommander(TUTORIAL_BATTLES[0])?.charId).toBe('ossian'); // v0.62.0
+    expect(stageCommander(TUTORIAL_BATTLES[0])?.charId).toBe('toru'); // v0.73.0 (v0.62.0: Ossian)
   });
 });
 
@@ -131,6 +132,6 @@ describe('v0.28.0 — reequilíbrio do Fácil', () => {
   it('degraus, vida do Comandante e feitiços da tabela nova (v0.33.0: reequilibrada de novo)', () => {
     expect(ENEMY_STEPS).toEqual([2.8, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 0]); // v0.67.0 (v0.37.0: 2,8, 1, 0,5, 1,5, 2,5, 0,5, 0…)
     expect(ENEMY_HERO_HP).toEqual([12, 12, 13, 14, 15, 16, 16, 15, 16, 15]); // v0.71.0: região 1 mais leve (v0.62.0: 14, 14, 16, 18, 20, 22, 24, 26, 28, 30)
-    expect(STAGES.map((s) => s.enemyHeroHp)).toEqual(ENEMY_HERO_HP);
+    expect(STAGES.map((s) => s.enemyHeroHp)).toEqual(ENEMY_HERO_HP.map(heroHp)); // v0.73.0: × 1,5
   });
 });

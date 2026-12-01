@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { heroHp } from '../../src/core/leaders';
+import { ATK_MULT } from '../../src/core/progression';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ABILITY_WEIGHT, POWER_SCALE, abilityWeight, cardPower, deckPower } from '../../src/core/power';
 import { LEADERS, LEADER_HP, LEADER_THRESHOLDS, canEvolve, evolveLeader, getLeader, leaderHp, nextRequirement, reachableLevel } from '../../src/core/leaders';
@@ -29,9 +31,9 @@ describe('v0.13 — Poder das cartas', () => {
   it('fórmula: 10 × peso da habilidade × √(ataque × vida)', () => {
     const def = getChar('riku');
     const st = statsFor(def, 1, 0);
-    expect(cardPower({ charId: 'riku', stars: 1 })).toBe(Math.round(POWER_SCALE * ABILITY_WEIGHT.riku * Math.sqrt(st.atk * st.hp)));
+    expect(cardPower({ charId: 'riku', stars: 1 })).toBe(Math.round(POWER_SCALE * ABILITY_WEIGHT.riku * Math.sqrt((st.atk / ATK_MULT) * st.hp))); // v0.73.0: Poder na mesma escala com o ataque em dobro
     expect(cardPower({ charId: 'riku', stars: 1 })).toBe(24); // v0.67.3: peso medido de novo (v0.67.0: 25) Riku 2/3 (v0.66.0: 36) (v0.62.0: 25): tabela do balanceamento v2.0 (v0.57.0: 29)
-    expect(cardPower({ charId: 'toru', stars: 1 })).toBe(23); // v0.67.3 (v0.67.0: 35) (v0.62.0: 24) (v0.57.0: 26)
+    expect(cardPower({ charId: 'toru', stars: 1 })).toBe(25); // v0.73.0: tanque +1 de vida (v0.67.3: 23) (v0.67.0: 35) (v0.62.0: 24) (v0.57.0: 26)
   });
   it('todo personagem jogável tem peso de habilidade, com média ~1', () => {
     // v0.30.0: as cartas novas ainda não foram medidas no simulador e usam o peso neutro 1
@@ -63,7 +65,7 @@ describe('v0.13 — Poder das cartas', () => {
   it('Poder do baralho = soma das 10 cartas', () => {
     const team = STARTER_IDS.slice(0, 10).map((id) => ({ charId: id, stars: 1 }));
     expect(deckPower(team)).toBe(team.reduce((s, c) => s + cardPower(c), 0));
-    expect(deckPower(team)).toBe(216); // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
+    expect(deckPower(team)).toBe(220); // v0.73.0: tanques +1 de vida; // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
     // v0.25.0: o save novo começa só com o Riku (os 10 de Comum vinham no save novo até a v0.24)
     expect(defaultSave().deck).toEqual(['riku']);
   });
@@ -87,9 +89,9 @@ describe('v0.13 — Líder', () => {
     expect(LEADER_HP[29]).toBe(64);
     for (let i = 1; i < 30; i++) expect(LEADER_HP[i] - LEADER_HP[i - 1]).toBeGreaterThanOrEqual(1);
     expect(leaderHp(bar, 1)).toBe(PLAYER_HERO_HP);
-    expect(PLAYER_HERO_HP).toBe(20);
-    expect(leaderHp(bar, 99)).toBe(64);
-    expect(leaderHp(bar, 0)).toBe(20);
+    expect(PLAYER_HERO_HP).toBe(30); // v0.73.0: × 1,5
+    expect(leaderHp(bar, 99)).toBe(96);
+    expect(leaderHp(bar, 0)).toBe(30);
   });
   it('requisitos crescentes de Poder', () => {
     expect(LEADER_THRESHOLDS[0]).toBe(0);
@@ -117,7 +119,7 @@ describe('v0.13 — Líder', () => {
     const r = evolveLeader(bar, lv, 50);
     expect(r.ok).toBe(false);
     expect(r.level).toBe(4);
-    expect(leaderHp(bar, r.level)).toBe(LEADER_HP[3]);
+    expect(leaderHp(bar, r.level)).toBe(heroHp(LEADER_HP[3]));
     // o save guarda o nível e a vida da batalha vem dele, não do Poder
     const s = defaultSave();
     s.leaders = { barbaro: { level: 4 } };
@@ -163,8 +165,8 @@ describe('v0.13 — migração do save', () => {
 describe('v0.13 — campanha e batalha', () => {
   // v0.28.0: tabela reequilibrada no simulador (até a v0.27.0: 12 + 7·i)
   it('Líder inimigo: vida por fase da tabela da v0.33.0', () => {
-    expect(STAGES.map((s) => s.enemyHeroHp)).toEqual([12, 12, 13, 14, 15, 16, 16, 15, 16, 15]); // v0.71.0: começo mais leve (v0.62.0: 14, 14, 16 … 30) // v0.62.0 (v0.37.0: 14, 14, 18, 34, 36, 40, 36, 41, 39, 56)
-    for (let i = 0; i < 10; i++) expect(enemyLeaderHp(i)).toBe(STAGES[i].enemyHeroHp);
+    expect(STAGES.map((s) => s.enemyHeroHp)).toEqual([12, 12, 13, 14, 15, 16, 16, 15, 16, 15].map(heroHp)); // v0.73.0: × 1,5 // v0.71.0: começo mais leve (v0.62.0: 14, 14, 16 … 30) // v0.62.0 (v0.37.0: 14, 14, 18, 34, 36, 40, 36, 41, 39, 56)
+    for (let i = 0; i < 10; i++) expect(heroHp(enemyLeaderHp(i))).toBe(STAGES[i].enemyHeroHp);
   });
   it('a batalha usa a vida do nível do Líder', () => {
     expect(battleSrc).toContain('playerHeroHp: cb.playerHeroHp ?? PLAYER_HERO_HP');

@@ -36,10 +36,19 @@ export const AI_LEVELS: Record<number, { plies: number; cells: number; steps: nu
 
 type Action = { t: 'deploy' | 'cast'; i: number; r: number; c: number };
 
+/** Cópia profunda de dados simples (objetos, listas e valores; a batalha não tem Map, Set nem datas). */
+function deepCopy<T>(v: T): T {
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) { const n = v.length, a = new Array(n); for (let i = 0; i < n; i++) a[i] = deepCopy(v[i]); return a as T; }
+  const o: Record<string, unknown> = {};
+  for (const k in v) o[k] = deepCopy((v as Record<string, unknown>)[k]);
+  return o as T;
+}
+
 /** Cópia barata da batalha para simular (sem o histórico de texto e sem a gravação). */
 export function cloneForSim(state: BattleState): BattleState {
   const { log: _log, record: _rec, ...rest } = state;
-  const c = structuredClone(rest) as BattleState;
+  const c = deepCopy(rest) as BattleState; // v0.73.0: cópia à mão (~5× mais rápida que structuredClone)
   c.log = [];
   return c;
 }

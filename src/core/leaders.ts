@@ -65,9 +65,16 @@ export function leaderMaxLevel(def: LeaderDef): number {
   return def.hpByLevel.length;
 }
 
+/**
+ * v0.73.0: com o ataque em dobro (ATK_MULT), a vida dos Comandantes é 1,5× a das tabelas — a sua (por nível) e a do
+ * rival (por fase). As tabelas ficam como estavam; o multiplicador entra aqui e na montagem das fases.
+ */
+export const HERO_HP_MULT = 1.5;
+export const heroHp = (hp: number) => Math.max(1, Math.round(hp * HERO_HP_MULT));
+
 export function leaderHp(def: LeaderDef, level: number): number {
   const l = Math.max(1, Math.min(leaderMaxLevel(def), Math.floor(level) || 1));
-  return def.hpByLevel[l - 1];
+  return heroHp(def.hpByLevel[l - 1]);
 }
 
 /** Poder necessário para o próximo nível (null no nível máximo). */

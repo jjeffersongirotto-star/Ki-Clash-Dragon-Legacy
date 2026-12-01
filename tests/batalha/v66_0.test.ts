@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ATK_MULT } from '../../src/core/progression';
 import { createBattle, placeUnit } from '../../src/core/battle';
 import { effectiveAtk } from '../../src/core/battleRules';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
@@ -21,7 +22,7 @@ describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
     expect(effectiveAtk(s, riku)).toBe(base[0] + 2);
     expect(effectiveAtk(s, alien)).toBe(base[1]);
     expect(effectiveAtk(s, inimigo)).toBe(base[2]);
-    expect(effectiveAtk(s, h)).toBe(BALANCE_V2.hayato.stats[5][0]); // ele mesmo não ganha a aura
+    expect(effectiveAtk(s, h)).toBe(BALANCE_V2.hayato.stats[5][0] * ATK_MULT); // ele mesmo não ganha a aura
     // duas cópias do Hayato não somam
     placeUnit(s, c('hayato'), 'player', 0, 5);
     expect(effectiveAtk(s, riku)).toBe(base[0] + 2);

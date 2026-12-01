@@ -13,7 +13,7 @@
  * Poder do baralho = soma do Poder das 10 cartas da equipe.
  */
 import { getChar } from './characters';
-import { statsFor, stepOf } from './progression';
+import { ATK_MULT, statsFor, stepOf } from './progression';
 
 /**
  * Peso de habilidade por personagem — v0.67.3: medido de novo para as 120 cartas (regressão logística em 80 000
@@ -53,7 +53,8 @@ export function abilityWeight(charId: string): number {
 export function cardPower(c: PowerCard): number {
   const def = getChar(c.charId);
   const { atk, hp } = statsFor(def, c.stars, stepOf(c));
-  return Math.round(POWER_SCALE * abilityWeight(c.charId) * Math.sqrt(atk * hp));
+  // v0.73.0: o ataque dobrou (ATK_MULT); dividir por √ATK_MULT mantém o Poder na mesma escala (requisitos do Comandante iguais)
+  return Math.round(POWER_SCALE * abilityWeight(c.charId) * Math.sqrt((atk / ATK_MULT) * hp));
 }
 
 export function deckPower(cards: PowerCard[]): number {
