@@ -17,6 +17,9 @@
   - **Opção:** baixar um pouco os prêmios das missões e da Torre e deixar as fases um pouco mais leves, para aproximar os dois jogadores.
   - O **Ouro** é o recurso que mais pesa: com metade do Ouro o jogador trava quase sempre por falta de recurso; com o dobro, zera em cerca de 59 dias.
 
+- **Pressão no Comandante forte demais para uma carta comum** (pedido do jogador, 02/12/2026): hoje só a **Lamenta Viúva-Vingativa** (Necromante, Incomum a Épico) tem. Ela causa 1 a 2 de dano direto no Comandante inimigo todo turno, ignorando resistência, e aparece cedo e em muitos baralhos rivais. A ideia é ela virar habilidade rara, como o Contra-ataque Crescente (estilo Goten) e a Prole Sombria do Vorax (estilo Cell): **só em 1 carta Lendária, ou em poucas**.
+  - Falta decidir: qual carta Lendária recebe a Pressão (uma nova ou uma que já existe), quanto de dano ela causa, e o que a Lamenta ganha no lugar. A **Vingança** (+1 de ataque a cada aliado derrotado) combina com a descrição dela: "fica mais forte a cada aliado que cai".
+
 ## 💡 Ideias anotadas (ainda sem data)
 - **Tipo do personagem com função — bônus de equipe:** ter 3 ou mais personagens do mesmo tipo (Humano, Extraterrestre, Monstro, Mago Arcano, Androide, Necromante) no baralho dá um bônus pequeno a eles (ex.: 3 Androides = +5% de vida para os Androides). Hoje o tipo é só visual e filtro da Coleção.
 - **Tipo do personagem nos objetivos:** objetivos de estrela ou missões ligados ao tipo (ex.: "vencer com 3 Humanos no baralho").
