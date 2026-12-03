@@ -21,7 +21,9 @@
   - **Proposta do jogador (03/12/2026):** uma carta **Lendária/Mítica nova** com 3 habilidades:
     - **Pressão no Comandante:** dano direto no Comandante inimigo todo turno.
     - **Veneno de 1 rodada:** quem ela ataca perde 2 de vida no começo da rodada seguinte dele, antes de atacar. Dura 1 rodada; para envenenar de novo, ela precisa atacar de novo.
-    - **Aura de −1 de vida:** enquanto ela está em campo, todos os inimigos têm 1 de vida a menos.
+    - **Aura de −1 de vida:** ao entrar em campo, todos os inimigos perdem 1 de vida atual. **Pode matar** quem fica com 0. Não afeta o Comandante.
+      - Enquanto ela está em campo, a vida máxima deles também fica 1 menor, para que a cura não devolva esse ponto.
+      - Quando ela sai de campo, os inimigos vivos recuperam o 1 de vida (atual e máxima).
   - Números fracos para compensar: **2|5 no Lendário e 3|6 no Mítico**.
   - A Lamenta perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
   - Falta fechar: o ataque mostrado (hoje o jogo mostra em dobro), o efeito da aura, a espera, o nome e a arte.
