@@ -2,6 +2,15 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.74.0] — 03/12/2026 · Oculus, o Olho Medonho
+- **Pressão no Comandante só no Oculus** (pedido do jogador): era forte demais na Lamenta, uma carta Incomum. Agora é habilidade extrema de uma carta Lendária, como a do Ryuji e a do Vorax.
+- **Oculus Olho-Medonho** (Monstro, Lendário e Mítico) com 3 habilidades e números baixos (**2|5** no Lendário, **3|6** no Mítico):
+  - **🎯 Pressão no Comandante:** 1 de dano direto no Comandante inimigo a cada turno dele (2 no Mítico).
+  - **🧪 Olhar Venenoso:** quem ele acerta perde 2 de vida (3 no Mítico) no começo do próximo turno, antes de agir. Dura 1 rodada.
+  - **👁️ Olhar Medonho:** ao entrar, todas as cartas inimigas perdem 1 de vida (pode derrotar). Enquanto ele estiver em campo, elas ficam com 1 de vida máxima a menos. Quando ele sai, elas recuperam.
+- **Lamenta** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
+- O ataque agora pode ser ímpar em cartas definidas à mão (o Oculus Mítico tem 3).
+
 ## [0.73.1] — 01/12/2026 · Baralho que cresce com a campanha
 - **Limite do baralho cresce com o Fácil** (pedido do jogador): começa com **10 cartas** e sobe **+5 a cada 5 fases do Fácil** vencidas (fase 5 → 15, fase 10 → 20 … fase 30 → **40**).
 - **O rival luta com o mesmo número de cartas que o seu limite.** Antes ele ficava sem cartas antes de você e você atacava sem resistência.
