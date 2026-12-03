@@ -17,17 +17,6 @@
   - **Opção:** baixar um pouco os prêmios das missões e da Torre e deixar as fases um pouco mais leves, para aproximar os dois jogadores.
   - O **Ouro** é o recurso que mais pesa: com metade do Ouro o jogador trava quase sempre por falta de recurso; com o dobro, zera em cerca de 59 dias.
 
-- **Pressão no Comandante forte demais para uma carta comum** (pedido do jogador, 02/12/2026): hoje só a **Lamenta Viúva-Vingativa** (Necromante, Incomum a Épico) tem. Ela causa 1 a 2 de dano direto no Comandante inimigo todo turno, ignorando resistência, e aparece cedo e em muitos baralhos rivais. A ideia é ela virar habilidade rara, como o Contra-ataque Crescente (estilo Goten) e a Prole Sombria do Vorax (estilo Cell): **só em 1 carta Lendária, ou em poucas**.
-  - **Proposta do jogador (03/12/2026):** uma carta **Lendária/Mítica nova** com 3 habilidades:
-    - **Pressão no Comandante:** dano direto no Comandante inimigo todo turno.
-    - **Veneno de 1 rodada:** quem ela ataca perde 2 de vida no começo da rodada seguinte dele, antes de atacar. Dura 1 rodada; para envenenar de novo, ela precisa atacar de novo.
-    - **Aura de −1 de vida:** ao entrar em campo, todos os inimigos perdem 1 de vida atual. **Pode matar** quem fica com 0. Não afeta o Comandante.
-      - Enquanto ela está em campo, a vida máxima deles também fica 1 menor, para que a cura não devolva esse ponto.
-      - Quando ela sai de campo, os inimigos vivos recuperam o 1 de vida (atual e máxima).
-  - Números fracos para compensar: **2|5 no Lendário e 3|6 no Mítico**.
-  - A Lamenta perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
-  - Falta fechar: o ataque mostrado (hoje o jogo mostra em dobro), o efeito da aura, a espera, o nome e a arte.
-
 ## 💡 Ideias anotadas (ainda sem data)
 - **Tipo do personagem com função — bônus de equipe:** ter 3 ou mais personagens do mesmo tipo (Humano, Extraterrestre, Monstro, Mago Arcano, Androide, Necromante) no baralho dá um bônus pequeno a eles (ex.: 3 Androides = +5% de vida para os Androides). Hoje o tipo é só visual e filtro da Coleção.
 - **Tipo do personagem nos objetivos:** objetivos de estrela ou missões ligados ao tipo (ex.: "vencer com 3 Humanos no baralho").
