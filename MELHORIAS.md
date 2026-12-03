@@ -18,7 +18,13 @@
   - O **Ouro** é o recurso que mais pesa: com metade do Ouro o jogador trava quase sempre por falta de recurso; com o dobro, zera em cerca de 59 dias.
 
 - **Pressão no Comandante forte demais para uma carta comum** (pedido do jogador, 02/12/2026): hoje só a **Lamenta Viúva-Vingativa** (Necromante, Incomum a Épico) tem. Ela causa 1 a 2 de dano direto no Comandante inimigo todo turno, ignorando resistência, e aparece cedo e em muitos baralhos rivais. A ideia é ela virar habilidade rara, como o Contra-ataque Crescente (estilo Goten) e a Prole Sombria do Vorax (estilo Cell): **só em 1 carta Lendária, ou em poucas**.
-  - Falta decidir: qual carta Lendária recebe a Pressão (uma nova ou uma que já existe), quanto de dano ela causa, e o que a Lamenta ganha no lugar. A **Vingança** (+1 de ataque a cada aliado derrotado) combina com a descrição dela: "fica mais forte a cada aliado que cai".
+  - **Proposta do jogador (03/12/2026):** uma carta **Lendária/Mítica nova** com 3 habilidades:
+    - **Pressão no Comandante:** dano direto no Comandante inimigo todo turno.
+    - **Veneno de 1 rodada:** quem ela ataca perde 2 de vida no começo da rodada seguinte dele, antes de atacar. Dura 1 rodada; para envenenar de novo, ela precisa atacar de novo.
+    - **Aura de −1 de vida:** enquanto ela está em campo, todos os inimigos têm 1 de vida a menos.
+  - Números fracos para compensar: **2|5 no Lendário e 3|6 no Mítico**.
+  - A Lamenta perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
+  - Falta fechar: o ataque mostrado (hoje o jogo mostra em dobro), o efeito da aura, a espera, o nome e a arte.
 
 ## 💡 Ideias anotadas (ainda sem data)
 - **Tipo do personagem com função — bônus de equipe:** ter 3 ou mais personagens do mesmo tipo (Humano, Extraterrestre, Monstro, Mago Arcano, Androide, Necromante) no baralho dá um bônus pequeno a eles (ex.: 3 Androides = +5% de vida para os Androides). Hoje o tipo é só visual e filtro da Coleção.
