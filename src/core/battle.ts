@@ -286,6 +286,28 @@ export function refreshAuraHp(state: BattleState) {
   }
 }
 
+/**
+ * v0.74.0: Olhar Medonho (Praga) do Oculus — enquanto um Oculus está em campo, cada inimigo perde 1 de vida atual e
+ * máxima (pode derrotar; não afeta o Comandante). Quem entra depois também perde. Cópias não somam. Quando o último
+ * Oculus sai, os inimigos vivos recuperam a vida atual e a máxima.
+ */
+export function refreshPraga(state: BattleState, ctx: Ctx) {
+  for (const u of state.units.slice()) {
+    if (u.hp <= 0 || !state.units.includes(u)) continue;
+    const src = state.units.find((a) => a.hp > 0 && a.side !== u.side && a.abilities.includes('praga'));
+    const want = src ? pw(src, 'praga') : 0;
+    const delta = want - (u.pragaHp ?? 0);
+    if (!delta) continue;
+    u.pragaHp = want;
+    u.maxHp -= delta;
+    u.hp -= delta;
+    if (delta > 0) {
+      ctx.emit(state, { type: 'damage', uid: u.uid, amount: delta, damageType: 'magico', text: `  👁️ Olhar Medonho de ${nameOf(src!)}: ${nameOf(u)} perde ${delta} de vida.` });
+      if (u.hp <= 0) checkDeath(state, ctx, u, src);
+    } else ctx.emit(state, { type: 'heal', uid: u.uid, amount: -delta, text: `  👁️ O Olhar Medonho acaba: ${nameOf(u)} recupera ${-delta} de vida.` });
+  }
+}
+
 // ---------- regras de combate: alcance, ataque efetivo, dano e alvo (v0.28.1: em battleRules.ts) ----------
 
 function isMeleeFrontAttack(att: Unit, target: Unit): boolean {
@@ -703,6 +725,8 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
 /** v0.30.0: efeitos ao acertar uma unidade (o alvo continua de pé). Golpes secundários só aplicam os efeitos de dano contínuo. */
 function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolean) {
   if (u.abilities.includes('veneno')) addEffect(state, ctx, t, 'veneno', pw(u, 'veneno'), 3);
+  // v0.74.0: Olhar Venenoso do Oculus — veneno de 1 rodada (perde a vida no começo do turno seguinte do alvo)
+  if (u.abilities.includes('venenoRapido')) addEffect(state, ctx, t, 'veneno', pw(u, 'venenoRapido'), 1);
   if (u.abilities.includes('sangramento') && u.damageType === 'fisico') addEffect(state, ctx, t, 'sangramento', pw(u, 'sangramento'), 3);
   if (u.abilities.includes('queimadura')) addEffect(state, ctx, t, 'queimadura', 1, pw(u, 'queimadura'), 99); // v0.65.0: acumula sem limite
   if (secondary) return;
@@ -809,6 +833,7 @@ function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
     ctx.emit(state, { type: 'spawn', uid: m.uid, text: `🥚 ${nameOf(victim)} vira uma ${getChar(summon).name} de ${nameOf(spawner)}!` });
   }
   refreshAuraHp(state);
+  refreshPraga(state, ctx);
   if (!killer) return;
   // Sede Eterna: passa a Marca da Sede ao aliado mais próximo
   if (killer.side !== victim.side && killer.abilities.includes('sedeEterna') && killer.hp > 0) {
@@ -962,6 +987,7 @@ function resurrect(state: BattleState, ctx: Ctx, u: Unit) {
   const r = placeUnit(state, card, u.side, spot[0], spot[1]);
   r.hp = Math.max(1, Math.ceil((r.maxHp * pw(u, 'ressurreicao')) / 100));
   ctx.emit(state, { type: 'spawn', uid: r.uid, text: `✨ ${nameOf(u)} ressuscita ${nameOf(r)} com ${r.hp} de vida!` });
+  refreshPraga(state, ctx);
 }
 
 /** v0.30.0: Teleporte — 1 vez por partida, pula para logo atrás do inimigo mais avançado da fileira e o ataca pelas costas. */
@@ -1135,6 +1161,7 @@ export function deploy(state: BattleState, side: Side, handIndex: number, row: n
   if (aura) ctx.emit(state, { type: 'aura', uid: u.uid, text: `🌀 ${def.name} drena o ataque de todos os inimigos!` });
   if (has(u.abilities, (a) => a.necro)) bringBack(state, ctx, side, u.uid, def.name);
   onEnter(state, ctx, u);
+  refreshPraga(state, ctx);
   return { ok: true, events: ctx.events };
 }
 

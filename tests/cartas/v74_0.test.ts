@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { Ctx, act, attack, createBattle, placeUnit, refreshPraga } from '../../src/core/battle';
+import { abilityPower } from '../../src/core/abilities';
+import { BALANCE_V2 } from '../../src/core/balanceV2';
+import { getChar } from '../../src/core/characters';
+import { statsFor } from '../../src/core/progression';
+import type { BattleState, CardInstance } from '../../src/core/types';
+
+const c = (id: string, stars = getChar(id).minStars): CardInstance => ({ charId: id, stars });
+const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
+
+describe('v0.74.0 — Oculus com habilidades extremas; Lamenta com Vingança', () => {
+  it('Oculus: 2|5 no Lendário e 3|6 no Mítico (ataque já como aparece), espera 6, as 3 habilidades', () => {
+    const d = getChar('oculus');
+    expect(statsFor(d, 5)).toEqual({ atk: 2, hp: 5 });
+    expect(statsFor(d, 6)).toEqual({ atk: 3, hp: 6 });
+    expect(d.wait).toBe(6);
+    expect(BALANCE_V2.oculus.ab).toEqual(['pressao', 'venenoRapido', 'praga']);
+    expect(abilityPower('pressao', 5)).toBe(1);
+    expect(abilityPower('pressao', 6)).toBe(2);
+    expect(abilityPower('venenoRapido', 5)).toBe(2);
+    expect(abilityPower('venenoRapido', 6)).toBe(3);
+  });
+
+  it('só o Oculus tem Pressão, Olhar Venenoso e Olhar Medonho; a Lamenta tem Vingança', () => {
+    for (const [id, b] of Object.entries(BALANCE_V2)) {
+      if (id === 'oculus') continue;
+      for (const a of ['pressao', 'venenoRapido', 'praga'] as const) expect(b.ab, id).not.toContain(a);
+    }
+    expect(BALANCE_V2.lamenta.ab).toEqual(['vinganca']);
+  });
+
+  it('Olhar Venenoso: o alvo fica envenenado por 1 rodada com 2 (3 no Mítico)', () => {
+    const s = empty();
+    const o = placeUnit(s, c('oculus', 5), 'player', 0, 2);
+    const t = placeUnit(s, c('riku'), 'enemy', 0, 5, { hp: 30 });
+    attack(s, new Ctx(), o, t);
+    const e = t.effects?.find((x) => x.kind === 'veneno');
+    expect(e).toMatchObject({ amount: 2, turns: 1 });
+  });
+
+  it('Olhar Medonho: inimigos perdem 1 de vida atual e máxima; quem entra depois também; ao sair, recuperam', () => {
+    const s = empty();
+    const ctx = new Ctx();
+    const a = placeUnit(s, c('riku'), 'enemy', 0, 6, { hp: 5 });
+    const ally = placeUnit(s, c('riku'), 'player', 1, 1, { hp: 5 });
+    const o = placeUnit(s, c('oculus', 5), 'player', 0, 1);
+    refreshPraga(s, ctx);
+    expect([a.hp, a.maxHp]).toEqual([4, 4]);
+    expect([ally.hp, ally.maxHp]).toEqual([5, 5]); // aliados não perdem
+    const heroHp = s.heroes.enemy.hp;
+    const b = placeUnit(s, c('riku'), 'enemy', 1, 6, { hp: 5 });
+    refreshPraga(s, ctx);
+    expect(b.hp).toBe(4);
+    expect(s.heroes.enemy.hp).toBe(heroHp); // não afeta o Comandante
+    // duas cópias não somam
+    placeUnit(s, c('oculus', 5), 'player', 1, 2);
+    refreshPraga(s, ctx);
+    expect(a.hp).toBe(4);
+    // os dois saem: recuperam
+    s.units = s.units.filter((u) => u.charId !== 'oculus');
+    void o;
+    refreshPraga(s, ctx);
+    expect([a.hp, a.maxHp, b.hp]).toEqual([5, 5, 5]);
+  });
+
+  it('Olhar Medonho pode derrotar quem tem 1 de vida', () => {
+    const s = empty();
+    const a = placeUnit(s, c('riku'), 'enemy', 0, 6, { hp: 1 });
+    placeUnit(s, c('oculus', 5), 'player', 0, 1);
+    refreshPraga(s, new Ctx());
+    expect(s.units.includes(a)).toBe(false);
+  });
+
+  it('Pressão no Comandante: 1 por turno no Lendário', () => {
+    const s = empty();
+    const o = placeUnit(s, c('oculus', 5), 'player', 0, 0);
+    const before = s.heroes.enemy.hp;
+    act(s, new Ctx(), o);
+    expect(before - s.heroes.enemy.hp).toBeGreaterThanOrEqual(1);
+  });
+});

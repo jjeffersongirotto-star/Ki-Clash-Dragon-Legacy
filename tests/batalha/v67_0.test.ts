@@ -64,7 +64,7 @@ describe('v0.67.0 — habilidades novas', () => {
   });
   it('Pressão no Comandante: dano direto no início da ação', () => {
     const s = empty();
-    const u = placeUnit(s, c('lamenta'), 'player', 0, 0);
+    const u = placeUnit(s, c('oculus'), 'player', 0, 0); // v0.74.0: a Pressão saiu da Lamenta e foi para o Oculus
     act(s, new Ctx(), u);
     expect(s.heroes.enemy.hp).toBeLessThanOrEqual(30 - 1);
   });

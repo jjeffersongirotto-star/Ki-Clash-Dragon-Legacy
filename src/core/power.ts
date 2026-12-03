@@ -32,7 +32,7 @@ export const ABILITY_WEIGHT: Record<string, number> = {
   fen: 1.10, bram: 1.03, isel: 0.89, odo: 1.14, celina: 1.14, tiberius: 0.88, nalia: 1.15, varo: 0.99, selene: 1.28,
   dorian: 0.94, kaela: 0.84, morgause: 1.47, eldrin: 1.60, vesna: 1.17, corvin: 0.58, aethra: 1.72, grub: 0.84,
   skarr: 0.85, bufo: 1.07, trokk: 0.76, magra: 1.02, fenra: 0.88, spindra: 1.17, ghul: 0.87, krag: 0.71, ysmera: 1.11,
-  borgo: 1.05, rhazor: 0.75, oculus: 1.07, grendar: 0.88, kolossus: 0.65, vharga: 0.71, ossian: 0.86, mira: 0.95,
+  borgo: 1.05, rhazor: 0.75, oculus: 2.1, grendar: 0.88, kolossus: 0.65, vharga: 0.71, ossian: 0.86, mira: 0.95,
   grav: 0.93, pira: 1.36, lethe: 1.08, cador: 1.21, brunna: 0.69, wex: 1.06, morrigan: 0.84, thane: 0.88, ivra: 0.87,
   sabbath: 0.81, nocturna: 1.33, ghor: 0.61, lamenta: 1.16, drakon: 0.81, sanguis: 0.42, elegia: 1.04,
 };

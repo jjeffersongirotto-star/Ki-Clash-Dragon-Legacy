@@ -33,6 +33,8 @@ export interface BalanceEntry {
   manual?: boolean;
   /** v0.66.0: Aura de raça — aliados (não ele mesmo) daquela raça em campo ganham ataque/vida. Poucas cartas-chave. */
   aura?: { race: Race; atk?: number; hp?: number };
+  /** v0.74.0: o ataque da tabela já é o que aparece na carta (fora do ATK_MULT) */
+  atkFinal?: boolean;
 }
 
 /** Variações de habilidade só de uma carta. */
@@ -140,7 +142,7 @@ export const BALANCE_V2: Record<string, BalanceEntry> = {
   ysmera: { min: 1, max: 4, wait: 1, stats: { 1: [1, 3], 2: [1, 5], 3: [1, 6], 4: [1, 7] }, cat: 'suporte', ab: ['veneno'], range: 4, manual: true },
   borgo: { min: 4, max: 6, wait: 4, stats: { 4: [2, 15], 5: [3, 18], 6: [3, 21] }, ab: ['regeneracao', 'provocar', 'espinhos'], up: { espinhos: 5 }, range: 1, manual: true },
   rhazor: { min: 3, max: 5, wait: 2, stats: { 3: [3, 13], 4: [5, 16], 5: [7, 19] }, ab: [], range: 1, manual: true },
-  oculus: { min: 5, max: 6, wait: 5, stats: { 5: [7, 7], 6: [8, 8] }, ab: ['maldicao', 'atordoar'], up: { atordoar: 6 }, range: 4, manual: true },
+  oculus: { min: 5, max: 6, wait: 6, stats: { 5: [2, 5], 6: [3, 6] }, atkFinal: true, ab: ['pressao', 'venenoRapido', 'praga'], range: 4, manual: true }, // v0.74.0: habilidades extremas; ataque já como aparece (fora do × 2)
   grendar: { min: 5, max: 6, wait: 3, stats: { 5: [3, 19], 6: [3, 22] }, ab: ['protetor', 'pulsoVital'], up: { pulsoVital: 6 }, range: 1, manual: true },
   kolossus: { min: 5, max: 6, wait: 7, stats: { 5: [4, 18], 6: [5, 21] }, ab: ['couracaAdaptativa', 'provocar', 'guarda'], up: { guarda: 6 }, range: 1, tweaks: ['couracaMagica'], desc: { couracaAdaptativa: 'Começa com resistência mágica 1. Cada golpe físico recebido cura 1 de vida e soma +1 de resistência mágica (até 4).' }, manual: true },
   vharga: { min: 5, max: 6, wait: 7, stats: { 5: [7, 7], 6: [8, 8] }, cat: 'dps', ab: ['execucao', 'menorVida', 'vampirismo'], up: { vampirismo: 6 }, range: 2, dmg: 'magico', tweaks: ['vampirismoTotal', 'execucao13', 'predadorVidaCheia'], desc: { execucao: 'Derrota na hora o inimigo atingido (não o Comandante) se ele ficar com 13 de vida ou menos.', menorVida: 'Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com a vida cheia, causa +4 de dano.', vampirismo: 'Cura a si mesmo totalmente sempre que derrotar um inimigo.' }, manual: true },
@@ -158,7 +160,7 @@ export const BALANCE_V2: Record<string, BalanceEntry> = {
   sabbath: { min: 4, max: 6, wait: 2, stats: { 4: [6, 12], 5: [9, 15], 6: [10, 18] }, ab: ['diagFrente', 'sangramento', 'ataqueCostas'], up: { ataqueCostas: 5 }, range: 1, manual: true },
   nocturna: { min: 4, max: 6, wait: 5, stats: { 4: [5, 7], 5: [6, 7], 6: [7, 8] }, ab: ['maldicao', 'veneno', 'queimadura'], up: { veneno: 5, queimadura: 6 }, range: 4, manual: true },
   ghor: { min: 5, max: 6, wait: 7, stats: { 5: [4, 17], 6: [5, 20] }, ab: ['provocar', 'guarda', 'regeneracao'], up: { regeneracao: 6 }, range: 1, manual: true },
-  lamenta: { min: 2, max: 4, wait: 4, stats: { 2: [2, 4], 3: [3, 5], 4: [4, 5] }, ab: ['pressao'], range: 4, manual: true },
+  lamenta: { min: 2, max: 4, wait: 4, stats: { 2: [2, 4], 3: [3, 5], 4: [4, 5] }, ab: ['vinganca'], range: 4, manual: true },
   drakon: { min: 2, max: 4, wait: 2, stats: { 2: [3, 5], 3: [3, 8], 4: [5, 9] }, ab: [], range: 1, manual: true },
   sanguis: { min: 5, max: 6, wait: 5, stats: { 5: [10, 18], 6: [12, 21] }, ab: ['sedeEterna', 'critico', 'investida'], up: { investida: 6 }, range: 1, manual: true },
   elegia: { min: 3, max: 5, wait: 1, stats: { 3: [1, 5], 4: [1, 6], 5: [1, 7] }, ab: ['ressurreicao'], range: 4, manual: true },

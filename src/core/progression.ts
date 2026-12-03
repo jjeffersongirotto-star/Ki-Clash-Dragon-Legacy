@@ -56,7 +56,7 @@ export const ATK_MULT = 2;
 export function statsFor(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {
   const s = statsBase(def, stars, step);
   // v0.73.0: tanques com +1 de vida (o ataque dobrou; eles seguram um pouco mais)
-  return { atk: s.atk * ATK_MULT, hp: s.hp + (def.category === 'tanque' ? 1 : 0) };
+  return { atk: BALANCE_V2[def.id]?.atkFinal ? s.atk : s.atk * ATK_MULT, hp: s.hp + (def.category === 'tanque' ? 1 : 0) };
 }
 /** valores da tabela (antes do ATK_MULT) */
 export function statsBase(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {
