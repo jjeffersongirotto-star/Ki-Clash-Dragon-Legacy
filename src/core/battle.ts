@@ -288,14 +288,16 @@ export function refreshAuraHp(state: BattleState) {
 
 /**
  * v0.74.0: Olhar Medonho (Praga) do Oculus — enquanto um Oculus está em campo, cada inimigo perde 1 de vida atual e
- * máxima (pode derrotar; não afeta o Comandante). Quem entra depois também perde. Cópias não somam. Quando o último
- * Oculus sai, os inimigos vivos recuperam a vida atual e a máxima.
+ * máxima (pode derrotar; não afeta o Comandante). Quem entra depois também perde. Cópias somam (v0.74.1). Quando um
+ * Oculus sai, os inimigos vivos recuperam a vida que ele tirava (atual e máxima).
  */
 export function refreshPraga(state: BattleState, ctx: Ctx) {
   for (const u of state.units.slice()) {
     if (u.hp <= 0 || !state.units.includes(u)) continue;
-    const src = state.units.find((a) => a.hp > 0 && a.side !== u.side && a.abilities.includes('praga'));
-    const want = src ? pw(src, 'praga') : 0;
+    // v0.74.1: cópias somam (2 Oculus = −2 de vida)
+    const srcsP = state.units.filter((a) => a.hp > 0 && a.side !== u.side && a.abilities.includes('praga'));
+    const src = srcsP[0];
+    const want = srcsP.reduce((s, a) => s + pw(a, 'praga'), 0);
     const delta = want - (u.pragaHp ?? 0);
     if (!delta) continue;
     u.pragaHp = want;
@@ -725,8 +727,20 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
 /** v0.30.0: efeitos ao acertar uma unidade (o alvo continua de pé). Golpes secundários só aplicam os efeitos de dano contínuo. */
 function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolean) {
   if (u.abilities.includes('veneno')) addEffect(state, ctx, t, 'veneno', pw(u, 'veneno'), 3);
-  // v0.74.0: Olhar Venenoso do Oculus — veneno de 2 rodadas; um novo golpe só renova as 2 rodadas (não soma)
-  if (u.abilities.includes('venenoRapido')) addEffect(state, ctx, t, 'veneno', pw(u, 'venenoRapido'), 2);
+  // v0.74.0: Olhar Venenoso do Oculus — veneno de 2 rodadas; um novo golpe do mesmo Oculus só renova as 2 rodadas.
+  // v0.74.1: Oculus diferentes somam o veneno (2 cópias = 4 por rodada).
+  if (u.abilities.includes('venenoRapido')) {
+    const v = pw(u, 'venenoRapido');
+    const cur = effectOf(t, 'veneno');
+    const srcs = { ...(cur?.srcs ?? {}), [u.uid]: v };
+    const sum = Object.values(srcs).reduce((a, b) => a + b, 0);
+    addEffect(state, ctx, t, 'veneno', sum, 2);
+    const e = effectOf(t, 'veneno');
+    if (e) {
+      e.srcs = srcs;
+      e.amount = Math.max(cur && !cur.srcs ? cur.amount : 0, sum);
+    }
+  }
   if (u.abilities.includes('sangramento') && u.damageType === 'fisico') addEffect(state, ctx, t, 'sangramento', pw(u, 'sangramento'), 3);
   if (u.abilities.includes('queimadura')) addEffect(state, ctx, t, 'queimadura', 1, pw(u, 'queimadura'), 99); // v0.65.0: acumula sem limite
   if (secondary) return;
