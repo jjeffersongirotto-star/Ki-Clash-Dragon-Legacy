@@ -2,6 +2,10 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.74.1] — 03/12/2026 · Cópias do Oculus somam
+- **Olhar Medonho:** duas cópias do Oculus em campo agora **somam**. Cada carta inimiga perde 2 de vida (atual e máxima). Quando um Oculus sai, volta o 1 de vida dele.
+- **Olhar Venenoso:** o veneno de Oculus diferentes **soma** (2 Oculus = 4 por rodada). O mesmo Oculus acertando de novo continua só renovando as 2 rodadas.
+
 ## [0.74.0] — 03/12/2026 · Oculus, o Olho Medonho
 - **Pressão no Comandante só no Oculus** (pedido do jogador): era forte demais na Lamenta, uma carta Incomum. Agora é habilidade extrema de uma carta Lendária, como a do Ryuji e a do Vorax.
 - **Oculus Olho-Medonho** (Monstro, Lendário e Mítico) com 3 habilidades e números baixos (**2|5** no Lendário, **3|6** no Mítico):

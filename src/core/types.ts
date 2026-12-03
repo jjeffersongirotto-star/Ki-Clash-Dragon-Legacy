@@ -111,6 +111,8 @@ export interface Effect {
   amount: number;
   /** rodadas que faltam (o anjo do feitiço dura até ser usado: 99) */
   turns: number;
+  /** v0.74.1: veneno do Olhar Venenoso de cada Oculus (uid → dano); cópias diferentes somam */
+  srcs?: Record<number, number>;
 }
 
 export interface Palette {

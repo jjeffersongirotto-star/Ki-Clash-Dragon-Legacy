@@ -39,7 +39,10 @@ describe('v0.74.0 — Oculus com habilidades extremas; Lamenta com Vingança', (
     expect(e).toMatchObject({ amount: 2, turns: 2 });
     e!.turns = 1;
     attack(s, new Ctx(), o, t);
-    expect(t.effects?.find((x) => x.kind === 'veneno')).toMatchObject({ amount: 2, turns: 2 }); // renova, não soma
+    expect(t.effects?.find((x) => x.kind === 'veneno')).toMatchObject({ amount: 2, turns: 2 }); // o mesmo Oculus renova, não soma
+    const o2 = placeUnit(s, c('oculus', 5), 'player', 1, 2);
+    attack(s, new Ctx(), o2, t);
+    expect(t.effects?.find((x) => x.kind === 'veneno')).toMatchObject({ amount: 4, turns: 2 }); // v0.74.1: outro Oculus soma
   });
 
   it('Olhar Medonho: inimigos perdem 1 de vida atual e máxima; quem entra depois também; ao sair, recuperam', () => {
@@ -56,10 +59,13 @@ describe('v0.74.0 — Oculus com habilidades extremas; Lamenta com Vingança', (
     refreshPraga(s, ctx);
     expect(b.hp).toBe(4);
     expect(s.heroes.enemy.hp).toBe(heroHp); // não afeta o Comandante
-    // duas cópias não somam
-    placeUnit(s, c('oculus', 5), 'player', 1, 2);
+    // v0.74.1: duas cópias somam
+    const o2 = placeUnit(s, c('oculus', 5), 'player', 1, 2);
     refreshPraga(s, ctx);
-    expect(a.hp).toBe(4);
+    expect([a.hp, a.maxHp]).toEqual([3, 3]);
+    s.units = s.units.filter((u) => u !== o2);
+    refreshPraga(s, ctx);
+    expect([a.hp, a.maxHp]).toEqual([4, 4]);
     // os dois saem: recuperam
     s.units = s.units.filter((u) => u.charId !== 'oculus');
     void o;

@@ -1922,9 +1922,9 @@ Lógica em `src/core/missions.ts`; janela em `src/app/missions.ts` (botão **�
 A **Pressão no Comandante** era forte demais numa carta Incomum. Ela virou habilidade extrema, como o Contra-ataque Crescente e a Prole Sombria, e fica **só no Oculus Olho-Medonho** (Monstro, Lendário e Mítico).
 - **Números baixos para compensar:** **2|5 no Lendário** e **3|6 no Mítico**, já como aparecem na carta (o ataque dele fica fora do × 2). Espera 6, alcance 4.
 - **🎯 Pressão no Comandante:** no início da ação dele, causa **1** de dano direto no Comandante inimigo (**2** no Mítico), ignorando resistência.
-- **🧪 Olhar Venenoso:** o inimigo que ele acerta perde **2** de vida (**3** no Mítico) no começo de cada turno dele, antes de agir, por **2 rodadas**, ignorando resistência. Um novo golpe só renova as 2 rodadas, sem somar.
+- **🧪 Olhar Venenoso:** o inimigo que ele acerta perde **2** de vida (**3** no Mítico) no começo de cada turno dele, antes de agir, por **2 rodadas**, ignorando resistência. Um novo golpe do mesmo Oculus só renova as 2 rodadas; o veneno de Oculus diferentes **soma** (v0.74.1: 2 Oculus = 4 por rodada).
 - **👁️ Olhar Medonho:** ao entrar em campo, **todas as cartas inimigas perdem 1 de vida** e podem ser derrotadas. Não afeta o Comandante.
   - Enquanto ele está em campo, a vida máxima delas também fica 1 menor, para a cura não devolver esse ponto. Quem entra depois também perde 1.
   - Quando ele sai de campo, as cartas inimigas vivas recuperam 1 de vida, a atual e a máxima.
-  - Duas cópias não somam.
+  - **v0.74.1: cópias somam** — 2 Oculus em campo tiram 2 de vida (atual e máxima) de cada carta inimiga; quando um sai, volta o 1 dele.
 - **Lamenta Viúva-Vingativa:** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado). Os números dela não mudam.
