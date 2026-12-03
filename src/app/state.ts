@@ -15,7 +15,7 @@ import { gameAlert } from '../ui/dialog';
 import { allSpells, rawSaveHas, deckMax, deckOwnedCopies, hasSave, loadSave, setSaveKey, writeSave, type SaveData } from '../ui/save';
 import type { Difficulty } from '../core/adventure';
 import { FIRST_WIN_MULT, PROFILE_MAX, addProfileXp, energyMax, goldFor, msToNextEnergy, profileXpFor, tickEnergy, totalXpFor, newProfile, type ProfileState } from '../core/profile';
-import { adminMinSave, adminSave, loadAccounts, saveKeyFor } from '../ui/accounts';
+import { adminMinSave, adminSave, adminTopUp, loadAccounts, saveKeyFor } from '../ui/accounts';
 
 export const app = document.getElementById('app')!;
 // v0.16.0: contas locais — cada conta tem o seu progresso neste aparelho
@@ -67,6 +67,9 @@ export function openAccountSave(): SaveData {
     (d as SaveData & { admSpells41?: boolean }).admSpells41 = true;
     writeSave(d);
   }
+  // v0.74.0: ADM e adm2 sempre com tudo no máximo (o que entrar no jogo depois também)
+  const acc = id ? accounts.accounts[id] : undefined;
+  if ((acc?.admin || acc?.adminMin) && adminTopUp(d, !!acc.adminMin)) writeSave(d);
   return d;
 }
 export let save: SaveData = openAccountSave();

@@ -93,6 +93,8 @@ export const ABILITY_INFO: Record<AbilityId, { g: AbilityGroup; b: string }> = {
   golpeDuplo: { g: P, b: 'Ataca duas vezes por turno' },
   kiOculto: { g: H, b: 'Não pode ser alvo de feitiço de alvo único' },
   impeto: { g: H, b: 'Ganha ataque a cada golpe que acerta' },
+  venenoRapido: { g: L, b: 'Envenena por duas rodadas quem acerta' },
+  praga: { g: L, b: 'Tira vida de todos os inimigos enquanto está em campo' },
 } as Record<AbilityId, { g: AbilityGroup; b: string }>;
 export const groupOf = (id: string): AbilityGroup => ABILITY_INFO[id as AbilityId]?.g ?? 'hibrido';
 export const blurbOf = (id: string): string => ABILITY_INFO[id as AbilityId]?.b ?? '';

@@ -13,6 +13,7 @@ import { WORLD_STAGES } from '../core/campaign';
 import { MAX_STEP, type OwnedCard } from '../core/progression';
 import { allSpells, defaultSave, type SaveData } from './save';
 import { TUT_DONE } from '../core/tutorial';
+import { TOWER_FLOORS } from '../core/tower';
 
 export const ACCOUNTS_KEY = 'kicdl-accounts-v1';
 /** chave do progresso sem conta (o progresso antigo de quem já jogava continua aqui) */
@@ -148,7 +149,58 @@ export function adminSave(): SaveData {
   // v0.26.0: perfil no nível 100, muita energia e Ouro de Dragão
   d.profile = { xp: totalXpFor(PROFILE_MAX), energy: 9999, at: Date.now(), gold: 999999 };
   d.leaders = Object.fromEntries(LEADERS.map((l) => [l.id, { level: l.hpByLevel.length }]));
+  adminTopUp(d, false);
   return d;
+}
+
+/**
+ * v0.74.0: deixa a conta ADM (ou adm2) com tudo no máximo, sem mexer no baralho escolhido. Roda toda vez que a conta
+ * abre, então o que entrar no jogo depois (personagens, feitiços, itens, fases, níveis do Comandante) já vem completo.
+ * Devolve true se mudou algo. A adm2 (`min`) mantém as cartas na raridade mínima e a Torre do começo (para testar).
+ */
+export function adminTopUp(d: SaveData, min: boolean): boolean {
+  const before = JSON.stringify(d);
+  const atLeast = (v: number | undefined, m: number) => Math.max(v ?? 0, m);
+  // cartas: todos os personagens (os novos também) na raridade máxima "++" (adm2: mínima); as cópias do baralho iguais à principal
+  for (const def of PLAYABLE) {
+    if (!CHAR_BY_ID[def.id]) continue;
+    const want = min ? { stars: def.minStars, plus: 0 } : { stars: def.maxStars, plus: MAX_STEP };
+    const c = (d.cards[def.id] ??= { charId: def.id, xp: 0, ...want });
+    c.stars = want.stars;
+    c.plus = want.plus;
+    for (const x of d.extra?.[def.id] ?? []) {
+      x.stars = want.stars;
+      x.plus = want.plus;
+    }
+    const dp = ((d.dupes ??= {})[def.id] ??= {});
+    if (!Object.values(dp).some((n) => n > 0)) dp[want.stars] = 9;
+  }
+  // feitiços: 9 cópias de cada (os novos também)
+  for (const [id, n] of Object.entries(allSpells(9))) (d.spells ??= {})[id] = atLeast(d.spells?.[id], n);
+  // fases: todas vencidas com 3 ⭐ nas 3 dificuldades
+  const ids = WORLD_STAGES.map((s) => s.id);
+  d.cleared = [...new Set([...(d.cleared ?? []), ...ids])];
+  d.clearedDiff = { normal: [...new Set([...(d.clearedDiff?.normal ?? []), ...ids])], dificil: [...new Set([...(d.clearedDiff?.dificil ?? []), ...ids])] };
+  d.stars ??= {};
+  for (const diff of ['facil', 'normal', 'dificil']) for (const id of ids) d.stars[`${diff}:${id}`] = 7;
+  // Comandantes no nível máximo (30)
+  d.leaders ??= {};
+  for (const l of LEADERS) d.leaders[l.id] = { level: l.hpByLevel.length };
+  // itens: Orbes, itens de ascensão de todas as cores (todos liberados para fundir e comprar), Essências, Ouro, Gemas e energia
+  for (const k of Object.keys(d.items) as (keyof typeof d.items)[]) d.items[k] = atLeast(d.items[k], 999);
+  d.gear ??= {};
+  for (const g of GEAR) for (const r of GEAR_RARITIES) d.gear[gearKey(g.id, r)] = atLeast(d.gear[gearKey(g.id, r)], 99);
+  d.gearSeen = [...new Set([...(d.gearSeen ?? []), ...GEAR.flatMap((g) => GEAR_RARITIES.map((r) => gearKey(g.id, r)))])];
+  d.essencias = atLeast(d.essencias, 99999);
+  d.gems = atLeast(d.gems, 9999);
+  d.profile = { ...(d.profile ?? { at: Date.now() }), xp: atLeast(d.profile?.xp, totalXpFor(PROFILE_MAX)), energy: atLeast(d.profile?.energy, 9999), gold: atLeast(d.profile?.gold, 999999) } as NonNullable<SaveData['profile']>;
+  // Torre completa (a adm2 começa do andar 1, para dar para testar a Torre)
+  if (!min) d.tower = { best: TOWER_FLOORS };
+  // tutoriais concluídos
+  d.tutorial = TUT_DONE;
+  d.tutBanner = false;
+  d.tutLeader = true;
+  return JSON.stringify(d) !== before;
 }
 
 /**
@@ -168,6 +220,8 @@ export function adminMinSave(): SaveData {
   d.deck = deck.map((c) => c.charId);
   d.copies = Object.fromEntries(deck.map((c) => [c.charId, c.copies ?? 3]));
   deckAsCopies(d, deck);
+  d.tower = { best: 0 };
+  adminTopUp(d, true);
   return d;
 }
 

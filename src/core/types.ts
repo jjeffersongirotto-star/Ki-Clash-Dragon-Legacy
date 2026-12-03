@@ -96,7 +96,10 @@ export type AbilityId =
   | 'golpeFinal'
   | 'golpeDuplo'
   | 'kiOculto'
-  | 'impeto';
+  | 'impeto'
+  // v0.74.0: Oculus (habilidades extremas)
+  | 'venenoRapido'
+  | 'praga';
 
 /** v0.17.0: efeitos com duração (contador de rodadas) */
 export type EffectKind = 'veneno' | 'queimadura' | 'atordoado' | 'escudo' | 'anjo'
@@ -207,6 +210,8 @@ export interface Unit {
   /** v0.30.0: usos únicos e contadores (Teleporte, Copiador, Vontade Inquebrável, Investida, Ressurreição, Congelar/Atordoar) */
   /** v0.67.0: vida extra vinda de Aura de Vida (para tirar quando a aura sai de campo) */
   auraHp?: number;
+  /** v0.74.0: vida tirada pela Praga do Oculus inimigo (volta quando ele sai de campo) */
+  pragaHp?: number;
   used?: { rebuilt?: boolean; dashed?: boolean; teleport?: boolean; copied?: boolean; lastStand?: boolean; charged?: boolean; resTurn?: number; frozenTurn?: number; stunTurn?: number; furia?: number; vinganca?: number; drained?: number };
 }
 

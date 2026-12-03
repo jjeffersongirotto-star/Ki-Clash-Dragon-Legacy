@@ -396,6 +396,8 @@ Habilidades em detalhe:
 - **Conta de teste ADM** (senha **12345**), já criada: perfil no **máximo** — todos os personagens (inclusive Kenji e Vorax) na **cor máxima com "+"** e **nível máximo**, equipe com os 10 de maior Poder (v0.17.0: **baralho de 40** = os 10 de maior Poder × 3 + **10 cartas de feitiço**; nível de perfil 11), **as 10 fases concluídas**, Comandante no **nível máximo** e itens de sobra. Se o progresso da ADM for apagado, ele volta ao máximo na próxima vez que a conta for aberta.
 - ⚠ **Não é segurança de verdade:** não há servidor; tudo fica no armazenamento do navegador deste aparelho, a senha da ADM está no código e a senha das contas é guardada só com um embaralhamento simples. Serve para separar o progresso de quem divide o aparelho e para testes. A janela avisa isso.
 
+- **v0.74.0:** a ADM e a adm2 são completadas toda vez que abrem: personagens (novos também) no máximo (adm2: mínimo), feitiços, fases com 3 ⭐, Comandantes no nível 30, itens liberados, Gemas, Ouro, energia e, só na ADM, a Torre completa. O baralho escolhido não muda.
+
 ## 13.1 Progressão de personagens
 - **Começo:** só personagens de **Comum** (os 12 iniciais).
 - **Incomum, Raro e Épico:** desbloqueados pela **progressão normal**, na **primeira vitória** de cada fase (ver seção 14).
@@ -1541,7 +1543,7 @@ Valores por raridade: C · I · R · É · L · M.
 
 | Habilidade | O que faz | Valores | Carta |
 |---|---|---|---|
-| Pressão no Comandante | No início do turno dele, causa X de dano direto no Comandante inimigo (ignora resistência) | 1·1·1·2·2·3 | Lamenta (Necromante) |
+| Pressão no Comandante | No início do turno dele, causa X de dano direto no Comandante inimigo (ignora resistência) | L 1 · M 2 | Oculus (Monstro) — v0.74.0; antes Lamenta |
 | Bate e Recua | Depois de atacar, recua 1 casa (2 no Lendário em diante), saindo do alcance de quem está na frente | — | Zynna (Extraterrestre) |
 | Preparação | Ao entrar em campo, a carta da mão com mais espera perde X rodadas | 1·1·1·2·2·2 | Pip (Extraterrestre) |
 | Reconstrução | Uma vez por partida, ao ser derrotado, tem X% de chance de voltar com a vida cheia | 25·25·30·33·40·50 | Bastion-2 (Androide) |
@@ -1703,7 +1705,7 @@ Números das tabelas abaixo atualizados para os valores do jogo na v0.67.9 (tipo
 | Assassino | Skarr Escorpião-de-Areia | É→M | 2 | 1 |  |  |  | 6\|12 | 9\|15 | 10\|18 | Corte Diagonal, Emboscada, Veneno (a partir do Lendário) |  |
 | Arqueiro | Spindra Aranha-Tecelã | R→L | 2 | 4 |  |  | 4\|6 | 5\|7 | 6\|7 |  | — |  |
 | Mago | Bufo Sapo-Ácido | I→É | 4 | 4 |  | 3\|4 | 4\|5 | 5\|6 |  |  | — |  |
-| Mago | Oculus Olho-Medonho | L→M | 5 | 4 |  |  |  |  | 7\|7 | 8\|8 | Maldição, Atordoamento (a partir do Mítico) |  |
+| Mago | Oculus Olho-Medonho | L→M | 6 | 4 |  |  |  |  | 2\|5 | 3\|6 | Pressão no Comandante, Olhar Venenoso, Olhar Medonho (v0.74.0) | Habilidades extremas; ataque já como aparece |
 | Suporte | Ysmera Serpente-Abissal | C→É | 1 | 4 | 1\|3 | 1\|5 | 1\|6 | 1\|7 |  |  | Veneno | serpente: envenena |
 | Suporte | Tobi Tambor-de-Guerra | I→É | 1 | 1 |  | 2\|4 | 3\|4 | 3\|7 |  |  | Tambor de Guerra |  |
 | Suporte | Fenra Loba-Uivante | R→L | 1 | 1 |  |  | 1\|11 | 1\|15 | 2\|16 |  | Aura de Vida | aura: necromante +2 vida (outra raça) |
@@ -1724,7 +1726,7 @@ Números das tabelas abaixo atualizados para os valores do jogo na v0.67.9 (tipo
 | Arqueiro | Lethe Sombra-Rastejante | I→É | 2 | 4 |  | 3\|2 | 4\|3 | 4\|5 |  |  | — | Assassino → Arqueira |
 | Arqueiro | Cador Arqueiro-Ossudo | I→É | 3 | 4 |  | 3\|2 | 4\|3 | 5\|3 |  |  | Veneno |  |
 | Mago | Wex Bruxo-do-Pântano | C→É | 2 | 4 | 2\|2 | 2\|4 | 3\|5 | 4\|5 |  |  | — |  |
-| Mago | Lamenta Viúva-Vingativa | I→É | 4 | 4 |  | 2\|4 | 3\|5 | 4\|5 |  |  | Pressão no Comandante (nova) |  |
+| Mago | Lamenta Viúva-Vingativa | I→É | 4 | 4 |  | 2\|4 | 3\|5 | 4\|5 |  |  | Vingança (v0.74.0; antes Pressão no Comandante) |  |
 | Mago | Nocturna Bruxa-Pestilenta | É→M | 5 | 4 |  |  |  | 5\|7 | 6\|7 | 7\|8 | Maldição, Veneno (a partir do Lendário), Queimadura (a partir do Mítico) |  |
 | Mago | Vorax | L→M | 9 | 4 |  |  |  |  | 4\|22 | 6\|23 | Prole Sombria, Explosão (8 de dano) — v0.67.5 | Prole "Cell": qualquer inimigo derrotado vira cria, sem limite |
 | Mago | Pira Vela-Fúnebre | L→M | 5 | 4 |  |  |  |  | 6\|7 | 7\|8 | Queimadura, Explosão de Brasas |  |
@@ -1915,3 +1917,14 @@ Lógica em `src/core/missions.ts`; janela em `src/app/missions.ts` (botão **�
 - A janela de vitória avisa quando o limite sobe; o Baralho mostra a próxima fase que aumenta.
 - **Região 1 do Fácil:** cartas do rival na força base (antes até +2,8 degraus) e Comandante rival com 8 a 12 de vida (antes 12 a 16), antes do × 1,5.
 - Simulação: o jogador simulado monta o baralho só com as cópias que tem (antes contava 3 de cada). Fases recalibradas.
+
+## 👁️ Oculus, habilidades extremas (v0.74.0)
+A **Pressão no Comandante** era forte demais numa carta Incomum. Ela virou habilidade extrema, como o Contra-ataque Crescente e a Prole Sombria, e fica **só no Oculus Olho-Medonho** (Monstro, Lendário e Mítico).
+- **Números baixos para compensar:** **2|5 no Lendário** e **3|6 no Mítico**, já como aparecem na carta (o ataque dele fica fora do × 2). Espera 6, alcance 4.
+- **🎯 Pressão no Comandante:** no início da ação dele, causa **1** de dano direto no Comandante inimigo (**2** no Mítico), ignorando resistência.
+- **🧪 Olhar Venenoso:** o inimigo que ele acerta perde **2** de vida (**3** no Mítico) no começo de cada turno dele, antes de agir, por **2 rodadas**, ignorando resistência. Um novo golpe só renova as 2 rodadas, sem somar.
+- **👁️ Olhar Medonho:** ao entrar em campo, **todas as cartas inimigas perdem 1 de vida** e podem ser derrotadas. Não afeta o Comandante.
+  - Enquanto ele está em campo, a vida máxima delas também fica 1 menor, para a cura não devolver esse ponto. Quem entra depois também perde 1.
+  - Quando ele sai de campo, as cartas inimigas vivas recuperam 1 de vida, a atual e a máxima.
+  - Duas cópias não somam.
+- **Lamenta Viúva-Vingativa:** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado). Os números dela não mudam.

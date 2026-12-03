@@ -2,6 +2,19 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.74.0] — 03/12/2026 · Oculus, o Olho Medonho
+- **Pressão no Comandante só no Oculus** (pedido do jogador): era forte demais na Lamenta, uma carta Incomum. Agora é habilidade extrema de uma carta Lendária, como a do Ryuji e a do Vorax.
+- **Oculus Olho-Medonho** (Monstro, Lendário e Mítico) com 3 habilidades e números baixos (**2|5** no Lendário, **3|6** no Mítico):
+  - **🎯 Pressão no Comandante:** 1 de dano direto no Comandante inimigo a cada turno dele (2 no Mítico).
+  - **🧪 Olhar Venenoso:** quem ele acerta perde 2 de vida (3 no Mítico) no começo de cada turno dele, antes de agir, por 2 rodadas. Um novo golpe só renova as 2 rodadas, sem somar.
+  - **👁️ Olhar Medonho:** ao entrar, todas as cartas inimigas perdem 1 de vida (pode derrotar). Enquanto ele estiver em campo, elas ficam com 1 de vida máxima a menos. Quando ele sai, elas recuperam.
+- **Lamenta** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
+- O ataque agora pode ser ímpar em cartas definidas à mão (o Oculus Mítico tem 3).
+- Regiões 3 a 5 do Fácil um pouco mais leves (a conferência mostrou 50–60% de vitória ao chegar, abaixo do alvo).
+- **Conta ADM sempre com tudo no máximo** (pedido do jogador). Toda vez que abre, ela recebe o que entrou no jogo depois: personagens novos no topo, feitiços, fases vencidas com 3 ⭐ e itens.
+  - O que faltava e foi corrigido: Comandantes no nível 30 (a ADM antiga tinha ficado abaixo na mudança para 30 níveis), Torre completa, todos os itens liberados para fundir e comprar, e Gemas.
+  - O baralho escolhido não muda. A **adm2** também é completada, mas continua com as cartas na raridade mínima e a Torre do começo, para dar para testar a Torre.
+
 ## [0.73.1] — 01/12/2026 · Baralho que cresce com a campanha
 - **Limite do baralho cresce com o Fácil** (pedido do jogador): começa com **10 cartas** e sobe **+5 a cada 5 fases do Fácil** vencidas (fase 5 → 15, fase 10 → 20 … fase 30 → **40**).
 - **O rival luta com o mesmo número de cartas que o seu limite.** Antes ele ficava sem cartas antes de você e você atacava sem resistência.

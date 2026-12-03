@@ -61,7 +61,7 @@ describe('v0.23.0 — carta sem nível: raridade + degrau ("+" / "++")', () => {
       for (let s = d.minStars; s <= d.maxStars; s++)
         for (let p = 0; p <= MAX_STEP; p++) {
           const [atk, hp] = b.stats[s];
-          expect(statsFor(d, s, p), `${d.id} ${s}/${p}`).toEqual({ atk: (atk + (p === MAX_STEP && s === d.maxStars ? 1 : 0)) * ATK_MULT, hp: hp + (p >= 1 ? 1 : 0) + (d.category === 'tanque' ? 1 : 0) }); // v0.73.0: ataque em dobro, tanques +1 de vida
+          expect(statsFor(d, s, p), `${d.id} ${s}/${p}`).toEqual({ atk: (atk + (p === MAX_STEP && s === d.maxStars ? 1 : 0)) * (b.atkFinal ? 1 : ATK_MULT), hp: hp + (p >= 1 ? 1 : 0) + (d.category === 'tanque' ? 1 : 0) }); // v0.73.0: ataque em dobro, tanques +1 de vida
         }
     }
     const c = newOwned('riku');
