@@ -6,7 +6,7 @@ Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Ho
 - **Pressão no Comandante só no Oculus** (pedido do jogador): era forte demais na Lamenta, uma carta Incomum. Agora é habilidade extrema de uma carta Lendária, como a do Ryuji e a do Vorax.
 - **Oculus Olho-Medonho** (Monstro, Lendário e Mítico) com 3 habilidades e números baixos (**2|5** no Lendário, **3|6** no Mítico):
   - **🎯 Pressão no Comandante:** 1 de dano direto no Comandante inimigo a cada turno dele (2 no Mítico).
-  - **🧪 Olhar Venenoso:** quem ele acerta perde 2 de vida (3 no Mítico) no começo do próximo turno, antes de agir. Dura 1 rodada.
+  - **🧪 Olhar Venenoso:** quem ele acerta perde 2 de vida (3 no Mítico) no começo de cada turno dele, antes de agir, por 2 rodadas. Um novo golpe só renova as 2 rodadas, sem somar.
   - **👁️ Olhar Medonho:** ao entrar, todas as cartas inimigas perdem 1 de vida (pode derrotar). Enquanto ele estiver em campo, elas ficam com 1 de vida máxima a menos. Quando ele sai, elas recuperam.
 - **Lamenta** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado).
 - O ataque agora pode ser ímpar em cartas definidas à mão (o Oculus Mítico tem 3).

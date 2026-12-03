@@ -30,13 +30,16 @@ describe('v0.74.0 — Oculus com habilidades extremas; Lamenta com Vingança', (
     expect(BALANCE_V2.lamenta.ab).toEqual(['vinganca']);
   });
 
-  it('Olhar Venenoso: o alvo fica envenenado por 1 rodada com 2 (3 no Mítico)', () => {
+  it('Olhar Venenoso: o alvo fica envenenado por 2 rodadas com 2 (3 no Mítico); novo golpe só renova', () => {
     const s = empty();
     const o = placeUnit(s, c('oculus', 5), 'player', 0, 2);
     const t = placeUnit(s, c('riku'), 'enemy', 0, 5, { hp: 30 });
     attack(s, new Ctx(), o, t);
     const e = t.effects?.find((x) => x.kind === 'veneno');
-    expect(e).toMatchObject({ amount: 2, turns: 1 });
+    expect(e).toMatchObject({ amount: 2, turns: 2 });
+    e!.turns = 1;
+    attack(s, new Ctx(), o, t);
+    expect(t.effects?.find((x) => x.kind === 'veneno')).toMatchObject({ amount: 2, turns: 2 }); // renova, não soma
   });
 
   it('Olhar Medonho: inimigos perdem 1 de vida atual e máxima; quem entra depois também; ao sair, recuperam', () => {

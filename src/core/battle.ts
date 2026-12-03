@@ -725,8 +725,8 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
 /** v0.30.0: efeitos ao acertar uma unidade (o alvo continua de pé). Golpes secundários só aplicam os efeitos de dano contínuo. */
 function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolean) {
   if (u.abilities.includes('veneno')) addEffect(state, ctx, t, 'veneno', pw(u, 'veneno'), 3);
-  // v0.74.0: Olhar Venenoso do Oculus — veneno de 1 rodada (perde a vida no começo do turno seguinte do alvo)
-  if (u.abilities.includes('venenoRapido')) addEffect(state, ctx, t, 'veneno', pw(u, 'venenoRapido'), 1);
+  // v0.74.0: Olhar Venenoso do Oculus — veneno de 2 rodadas; um novo golpe só renova as 2 rodadas (não soma)
+  if (u.abilities.includes('venenoRapido')) addEffect(state, ctx, t, 'veneno', pw(u, 'venenoRapido'), 2);
   if (u.abilities.includes('sangramento') && u.damageType === 'fisico') addEffect(state, ctx, t, 'sangramento', pw(u, 'sangramento'), 3);
   if (u.abilities.includes('queimadura')) addEffect(state, ctx, t, 'queimadura', 1, pw(u, 'queimadura'), 99); // v0.65.0: acumula sem limite
   if (secondary) return;

@@ -690,7 +690,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   kiOculto: { id: 'kiOculto', name: 'Ki Oculto', description: 'Não pode ser alvo de feitiços de alvo único do inimigo.', icon: '🫥' },
   impeto: { id: 'impeto', name: 'Ímpeto', description: 'Depois de cada golpe que causa dano, ganha ataque (sem limite).', icon: '📈' },
   // v0.74.0: Oculus — habilidades extremas (só nele)
-  venenoRapido: { id: 'venenoRapido', name: 'Olhar Venenoso', description: 'O inimigo atingido fica envenenado por 1 rodada: perde vida no começo do turno seguinte dele, antes de agir.', icon: '🧪' },
+  venenoRapido: { id: 'venenoRapido', name: 'Olhar Venenoso', description: 'O inimigo atingido fica envenenado por 2 rodadas: perde vida no começo de cada turno dele, antes de agir. Um novo golpe só renova as 2 rodadas.', icon: '🧪' },
   praga: { id: 'praga', name: 'Olhar Medonho', description: 'Ao entrar em campo, todos os inimigos perdem 1 de vida (pode derrotar). Enquanto ele estiver em campo, a vida máxima deles também fica 1 menor; quem entra depois perde 1 também. Quando ele sai, os inimigos recuperam a vida.', icon: '👁️' },
   // v0.63.0: habilidades novas (ideias do jogador)
   contraCrescente: {
@@ -778,7 +778,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   golpeFinal: { text: () => 'O inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.' },
   golpeDuplo: { text: () => 'Ataca duas vezes por turno (o segundo golpe só acontece se ainda houver alvo).' },
   kiOculto: { text: () => 'Não pode ser alvo de feitiços de alvo único do inimigo.' },
-  venenoRapido: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O inimigo atingido perde ${v} de vida no começo do turno seguinte dele, antes de agir (ignora resistência). Dura 1 rodada: para envenenar de novo, precisa acertá-lo de novo.` },
+  venenoRapido: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O inimigo atingido perde ${v} de vida no começo de cada turno dele, antes de agir, por 2 rodadas (ignora resistência). Um novo golpe só renova as 2 rodadas, sem somar.` },
   praga: { v: [1, 1, 1, 1, 1, 1], text: () => 'Ao entrar em campo, todos os inimigos perdem 1 de vida (pode derrotar; não afeta o Comandante). Enquanto ele estiver em campo, a vida máxima deles fica 1 menor e quem entra depois também perde 1. Quando ele sai, os inimigos vivos recuperam essa vida. Duas cópias não somam.' },
   impeto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Depois de cada golpe que causa dano, ganha +${v} de ataque (sem limite).` },
   contraCrescente: { v: [1, 1, 2, 2, 2, 3], text: (v) => `Quando um inimigo o ataca de perto, golpeia ANTES e o empurra 2 casas para trás; se o agressor ainda o alcançar (preso por quem está atrás ou atacando de 2+ casas), o ataque acontece. Ganha +${v} de ataque a cada contra-ataque e a cada ataque no próprio turno (sem limite).` },
