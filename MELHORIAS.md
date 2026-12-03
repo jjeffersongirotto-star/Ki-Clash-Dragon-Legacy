@@ -11,6 +11,17 @@
 
 - **Locais do hub em breve (🔒):** Invasão de Chefe, Arena, Masmorra em Dupla, Santuário dos 7 Diamantes, Praça de Eventos e Mina de Cristais — hoje só abrem "Em breve".
 - **Arte do hub:** Aventura, Coleção & Baralho, Torre e Invasão de Chefe ainda usam a arte do 1º pacote; caminhante, dragão, faíscas de ki e quadros de animação dos prédios ainda não estão no jogo.
+- **Modelos 3D na arena** (pedido do jogador, 03/12/2026): **fazer só depois que a jogabilidade estiver finalizada e rodando certinho.** A ideia é que, quando a carta entra na arena, apareça o modelo 3D do personagem andando e atacando.
+  - **Jeito técnico:** uma camada 3D com Three.js por cima da grade da arena (`src/ui/battleView.ts`), com 1 arquivo `.glb` leve (low poly) por personagem. O ataque pode ser feito no código: avançar, brilhar e tremer.
+  - **Plano:**
+    1. Primeiro, um teste com um boneco provisório e uma opção "Arena 3D" nas Configurações, desligada por padrão, para medir no celular se roda leve com 10 ou mais bonecos.
+    2. Depois, 1 a 3 personagens de verdade, gerados no Hunyuan3D ou no Tripo, com esqueleto e animações no Mixamo. Eu não gero os modelos: o jogador gera e manda os `.glb`.
+    3. Se ficar pesado: usar os recortes animados em 2D. Existem 80 recortes, e faltam 41 dos 121 personagens.
+  - **Custo e tamanho:**
+    - Um modelo por personagem, não um por cor: a cor da raridade aparece por brilho, aura e contorno.
+    - São 121 personagens, de 0,5 a 1,5 MB cada, o que soma 60 a 180 MB. Melhor baixar os modelos quando forem usados, em vez de colocar todos no APK.
+  - **Licenças:** o Tripo grátis é só para uso não comercial. Antes de usar o Hunyuan3D, ler a licença da Tencent. O Mixamo é grátis e permite uso comercial.
+  - O resumo completo da pesquisa (ferramentas, preços e fontes) foi enviado pelo jogador em 03/12/2026, no arquivo "Ki-Clash: modelos 3D na arena".
 
 ## ❓ Para decidir
 - **Quem não faz as Missões diárias nem a Torre trava bem mais** (v0.72.0). A dificuldade foi recalibrada contando com elas. Sem elas, no simulador, a vitória ao chegar cai para 7 a 15% no fim do Fácil, e zerar o Difícil leva cerca de 430 dias, contra cerca de 114 dias para quem faz.
