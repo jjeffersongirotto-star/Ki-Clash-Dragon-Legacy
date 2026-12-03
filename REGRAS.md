@@ -396,6 +396,8 @@ Habilidades em detalhe:
 - **Conta de teste ADM** (senha **12345**), já criada: perfil no **máximo** — todos os personagens (inclusive Kenji e Vorax) na **cor máxima com "+"** e **nível máximo**, equipe com os 10 de maior Poder (v0.17.0: **baralho de 40** = os 10 de maior Poder × 3 + **10 cartas de feitiço**; nível de perfil 11), **as 10 fases concluídas**, Comandante no **nível máximo** e itens de sobra. Se o progresso da ADM for apagado, ele volta ao máximo na próxima vez que a conta for aberta.
 - ⚠ **Não é segurança de verdade:** não há servidor; tudo fica no armazenamento do navegador deste aparelho, a senha da ADM está no código e a senha das contas é guardada só com um embaralhamento simples. Serve para separar o progresso de quem divide o aparelho e para testes. A janela avisa isso.
 
+- **v0.74.0:** a ADM e a adm2 são completadas toda vez que abrem: personagens (novos também) no máximo (adm2: mínimo), feitiços, fases com 3 ⭐, Comandantes no nível 30, itens liberados, Gemas, Ouro, energia e, só na ADM, a Torre completa. O baralho escolhido não muda.
+
 ## 13.1 Progressão de personagens
 - **Começo:** só personagens de **Comum** (os 12 iniciais).
 - **Incomum, Raro e Épico:** desbloqueados pela **progressão normal**, na **primeira vitória** de cada fase (ver seção 14).
