@@ -6,7 +6,7 @@ import { GEAR_BY_ID, GEAR_RARITY_NAMES } from '../core/gear';
 import { cardArtImg } from './art';
 import { gridArtHTML } from './gridArt';
 import { waitFor } from '../core/battle';
-import { getSpell, type SpellDef } from '../core/spells';
+import { SPELL_EPICO_COPIES, SPELL_RARO_COPIES, getSpell, type SpellDef } from '../core/spells';
 import { ico, iconURL, spellArtURL } from './icons';
 
 /** v0.42.0: ícone desenhado de cada habilidade (src/assets/icons/ab-<id>.webp). */
@@ -164,7 +164,10 @@ export function abilityListHTML(def: CharacterDef, stars?: number, step = 0): st
 const CAT_COLOR: Record<string, string> = { tanque: '#64748b', suporte: '#22c55e', dps: '#ef4444', mago: '#a855f7', arqueiro: '#eab308', assassino: '#334155' };
 const SPELL_TARGET_LABEL: Record<SpellDef['target'], string> = { enemy: '🎯 1 inimigo', ally: '🤝 1 aliado', row: '↔ 1 fileira', none: '✦ sem alvo' };
 export const spellTargetLabel = (s: SpellDef) => SPELL_TARGET_LABEL[s.target];
-export const spellCastersLabel = (s: SpellDef) => s.categories.map((c) => `${CATEGORY_INFO[c].icon} ${CATEGORY_INFO[c].label}`).join(' ou ');
+export const spellCastersLabel = (s: SpellDef) => (s.race ? `${RACE_INFO[s.race].icon} ${RACE_INFO[s.race].label}` : s.categories.map((c) => `${CATEGORY_INFO[c].icon} ${CATEGORY_INFO[c].label}`).join(' ou '));
+/** v0.75.0: raças favoritas do feitiço (bônus quando quem lança é de uma delas) */
+export const spellFavLabel = (s: SpellDef) => (s.fav ?? []).map((r) => `${RACE_INFO[r].icon} ${RACE_INFO[r].label}`).join(' ou ');
+const RACE_SPELL_COLOR: Record<string, string> = { humano: '#f59e0b', extraterrestre: '#38bdf8', androide: '#94a3b8', mago: '#a855f7', monstro: '#16a34a', necromante: '#6b21a8' };
 
 /**
  * Carta de feitiço: mesma moldura/medidas da carta de personagem (cabe na mão e na grade), fundo estático
@@ -172,8 +175,8 @@ export const spellCastersLabel = (s: SpellDef) => s.categories.map((c) => `${CAT
  */
 export function spellCardHTML(id: string, opts: { extraClass?: string; attrs?: string; badge?: string; compact?: boolean; wait?: number; copies?: number; locked?: boolean } = {}): string {
   const s = getSpell(id);
-  const c1 = CAT_COLOR[s.categories[0]];
-  const c2 = CAT_COLOR[s.categories[1] ?? s.categories[0]];
+  const c1 = s.race ? RACE_SPELL_COLOR[s.race] : CAT_COLOR[s.categories[0]];
+  const c2 = s.race ? RACE_SPELL_COLOR[s.race] : CAT_COLOR[s.categories[1] ?? s.categories[0]];
   const w = opts.wait ?? waitFor(id);
   const art = spellArtURL(id);
   return `<div class="card spell-card s3 ${opts.compact ? 'compact' : 'ab'} ${opts.extraClass ?? ''}${opts.locked ? ' locked' : ''}" style="--rc:#7c5cff;--rg:#b9a8ff;--sc1:${c1};--sc2:${c2}" ${opts.attrs ?? ''}>
@@ -185,7 +188,7 @@ export function spellCardHTML(id: string, opts: { extraClass?: string; attrs?: s
       ${opts.badge ? `<div class="card-badge">${opts.badge}</div>` : ''}
       <div class="ck-banner"><span class="ck-name"><span class="full">${esc(s.name)}</span><span class="short">${esc(s.name.split(' ')[0])}</span></span><i class="ck-gem"></i></div>
       <div class="ck-panel spell-panel">
-        <div class="ck-foot"><div class="ck-icons">${s.categories.map((k) => `<span title="${CATEGORY_INFO[k].label}">${catIcon(k)}</span>`).join('')}</div></div>
+        <div class="ck-foot"><div class="ck-icons">${s.race ? `<span title="${RACE_INFO[s.race].label}">${RACE_INFO[s.race].icon}</span>` : s.categories.map((k) => `<span title="${CATEGORY_INFO[k].label}">${catIcon(k)}</span>`).join('')}</div></div>
         <div class="spell-target">${iconURL(`alvo-${s.target}`) ? `${ico(`alvo-${s.target}`)} ${spellTargetLabel(s).replace(/^\S+ /, '')}` : spellTargetLabel(s)}</div>
       </div>
     </div></div>
@@ -195,7 +198,8 @@ export function spellCardHTML(id: string, opts: { extraClass?: string; attrs?: s
 /** texto do feitiço (painel de informações, coleção) */
 export function spellInfoHTML(id: string): string {
   const s = getSpell(id);
-  return `<ul class="abilities"><li><b>${s.icon} ${esc(s.name)}</b> — ${esc(s.description)}</li><li><b>✦ Conjurador</b> — precisa de um aliado ${esc(spellCastersLabel(s))} em campo; o de maior ataque conjura (a força vem do ataque dele).</li><li><b>⏳ Espera</b> — ${waitFor(id)} rodada(s) na mão; depois de lançado volta para o baralho.</li></ul>`;
+  const fav = spellFavLabel(s);
+  return `<ul class="abilities"><li><b>${s.icon} ${esc(s.name)}</b> — ${esc(s.description)}</li><li><b>✦ Conjurador</b> — precisa de um aliado ${esc(spellCastersLabel(s))} em campo${s.race ? ' (de qualquer tipo)' : ''}.${fav ? ` Raça favorita: ${esc(fav)} — se houver um conjurador dela, ele lança e o feitiço ganha o bônus.` : ''}</li><li><b>⭐ Raridade</b> — números em Incomum · Raro · Épico: o feitiço evolui juntando cópias (${SPELL_RARO_COPIES} cópias = Raro, ${SPELL_EPICO_COPIES} = Épico).</li><li><b>⏳ Espera</b> — ${waitFor(id)} rodada(s) na mão; depois de lançado volta para o baralho.</li></ul>`;
 }
 
 /** v0.22.0: 🔮 Orbe com a cor da raridade (e a quantidade, se houver). */

@@ -7,13 +7,11 @@ const c = (charId: string, _level = 1, stars = 1, plus = 0): CardInstance => ({ 
 const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
 
 describe('v0.15.1 — Feixe Perfurante máx. 75%', () => {
-  it('v0.65.0: 50% (Comum/Incomum) · 75% (Raro/Épico) · 100% (Lendário/Mítico)', () => {
-    expect(abilityPower('perfurante', 2, 0)).toBe(50);
-    for (const s of [3, 4]) expect(abilityPower('perfurante', s, 0)).toBe(75);
-    for (const s of [5, 6]) expect(abilityPower('perfurante', s, 0)).toBe(100);
-    expect(ABILITIES.perfurante.text!(100, 6)).toContain('100%');
+  it('v0.75.0: dano fixo atrás — 1 (Comum a Raro) · 2 (Épico/Lendário) · 3 (Mítico)', () => {
+    expect([1, 2, 3, 4, 5, 6].map((s) => abilityPower('perfurante', s, 0))).toEqual([1, 1, 1, 2, 2, 3]);
+    expect(ABILITIES.perfurante.text!(3, 6)).toContain('3 de dano');
   });
-  it('quem está atrás leva 75% com Lyra Épica', () => {
+  it('quem está atrás leva 2 de dano com Lyra Épica (v0.75.0)', () => {
     const s = empty();
     const l = placeUnit(s, c('lyra', 1, 4), 'player', 0, 1, { atk: 8 });
     l.abilities = ['perfurante']; // v0.67.0: a Lyra ficou sem habilidade
@@ -21,7 +19,7 @@ describe('v0.15.1 — Feixe Perfurante máx. 75%', () => {
     const back = placeUnit(s, c('riku'), 'enemy', 0, 4, { hp: 99 });
     back.magRes = 0;
     act(s, new Ctx(), l);
-    expect(99 - back.hp).toBe(6);
+    expect(99 - back.hp).toBe(2);
   });
 });
 

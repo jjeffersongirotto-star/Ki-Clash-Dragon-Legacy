@@ -80,8 +80,8 @@ describe("v0.58.0 editor: abas por raridade", () => {
     applyEdits({
       [id]: { minStars: lo, maxStars: lo + 1, wait: 2, abilities: [ab], rar },
     });
-    expect(statsFor(d, lo, 0)).toEqual({ atk: 22, hp: 22 }) // v0.73.0: ataque em dobro;
-    expect(statsFor(d, lo + 1, 0)).toEqual({ atk: 26, hp: 25 });
+    expect(statsFor(d, lo, 0)).toEqual({ atk: 11, hp: 22 }); // v0.75.0: fim do ataque em dobro
+    expect(statsFor(d, lo + 1, 0)).toEqual({ atk: 13, hp: 25 });
     expect(waitFor(id)).toBe(2);
     const j = JSON.parse(
       exportJSON({

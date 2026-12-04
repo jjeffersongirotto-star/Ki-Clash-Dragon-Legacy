@@ -94,9 +94,9 @@ describe('v0.30.0 — habilidades novas', () => {
     const before = t.hp;
     resolveSide(s, new Ctx(), 'enemy');
     expect(t.hp).toBeLessThan(before - 3);
-    // Veneno de Épico: 2 por turno
+    // v0.75.0: Veneno de Lendário: 2 por turno
     const s2 = empty();
-    const e = unit(s2, 'player', 0, 3, ['veneno'], { stars: 4 });
+    const e = unit(s2, 'player', 0, 3, ['veneno'], { stars: 5 });
     const t2 = unit(s2, 'enemy', 0, 4);
     attack(s2, new Ctx(), e, t2);
     expect(effectOf(t2, 'veneno')?.amount).toBe(2);
@@ -111,10 +111,10 @@ describe('v0.30.0 — habilidades novas', () => {
     act(s, new Ctx(), t);
     expect(a.hp).toBe(aHp);
   });
-  it('Maldição: +25% de dano de todas as fontes', () => {
+  it('Maldição: +X de dano em cada golpe (v0.75.0: número fixo)', () => {
     const s = empty();
     const t = unit(s, 'enemy', 0, 4, [], { hp: 30 });
-    addEffect(s, new Ctx(), t, 'maldicao', 25, 2);
+    addEffect(s, new Ctx(), t, 'maldicao', 1, 2);
     applyDamage(s, new Ctx(), t, 4, 'fisico', { side: 'player' });
     expect(t.hp).toBe(25);
   });
@@ -192,13 +192,13 @@ describe('v0.30.0 — habilidades novas', () => {
     expect(effectiveAtk(s, a)).toBe(4);
     expect(effectiveAtk(s, b)).toBe(3);
   });
-  it('Protetor: recebe 30% do dano dos aliados vizinhos', () => {
+  it('Protetor: recebe até X do dano de cada golpe nos aliados vizinhos (v0.75.0)', () => {
     const s = empty();
     const g = unit(s, 'player', 1, 2, ['protetor'], { hp: 30 });
     const a = unit(s, 'player', 0, 2, [], { hp: 20 });
     applyDamage(s, new Ctx(), a, 10, 'fisico', { side: 'enemy' });
-    expect(a.hp).toBe(13);
-    expect(g.hp).toBe(27);
+    expect(a.hp).toBe(10 + abilityPower('protetor', g.stars));
+    expect(g.hp).toBe(30 - abilityPower('protetor', g.stars));
   });
   it('Perfurar: ignora escudo e toda a resistência', () => {
     const s = empty();
@@ -226,7 +226,7 @@ describe('v0.30.0 — habilidades novas', () => {
     a.hp = 10;
     const t = unit(s, 'enemy', 0, 4, [], { hp: 30 });
     attack(s, new Ctx(), a, t);
-    expect(a.hp).toBe(12);
+    expect(a.hp).toBe(10 + abilityPower('vampirismo', a.stars)); // v0.75.0: cura X por golpe
   });
   it('Investida: na primeira ação anda 2 casas a mais e bate com +1', () => {
     const s = empty();
@@ -294,7 +294,7 @@ describe('v0.30.0 — habilidades novas', () => {
     attack(s, new Ctx(), att, 'hero');
     expect(near.hp).toBe(16);
   });
-  it('Raio em Cadeia: salta para 2 inimigos vizinhos (60% e 30%)', () => {
+  it('Raio em Cadeia: salta para 2 inimigos vizinhos (v0.75.0: 2 e 1 de dano)', () => {
     const s = empty();
     const a = unit(s, 'player', 0, 3, ['raioCadeia', 'longoAlcance'], { atk: 10 });
     const t = unit(s, 'enemy', 0, 6, [], { hp: 30 });
@@ -302,8 +302,8 @@ describe('v0.30.0 — habilidades novas', () => {
     const n2 = unit(s, 'enemy', 1, 7, [], { hp: 30 });
     act(s, new Ctx(), a);
     expect(t.hp).toBe(20);
-    expect(n1.hp).toBe(24);
-    expect(n2.hp).toBe(27);
+    expect(n1.hp).toBe(28);
+    expect(n2.hp).toBe(29);
   });
   it('Couraça Adaptativa: cada golpe físico cura 1 e soma resistência (até 4 desde a v0.64.3)', () => {
     const s = empty();
@@ -334,7 +334,7 @@ describe('v0.30.0 — habilidades novas', () => {
     attack(s, new Ctx(), v, weak);
     expect(ally.abilities).toContain('marcaSede');
   });
-  it('Ressurreição: traz o último aliado derrotado com 50% da vida (rodada 3 em diante)', () => {
+  it('Ressurreição: traz o último aliado derrotado com X de vida (rodada 3 em diante; v0.75.0)', () => {
     const s = empty();
     const r = unit(s, 'player', 1, 0, ['ressurreicao']);
     const ally = placeUnit(s, { charId: 'daichi', stars: 1 }, 'player', 0, 3);
@@ -346,6 +346,6 @@ describe('v0.30.0 — habilidades novas', () => {
     act(s, new Ctx(), r);
     const back = s.units.find((u) => u.charId === 'daichi')!;
     expect(back).toBeTruthy();
-    expect(back.hp).toBe(Math.ceil(back.maxHp / 2));
+    expect(back.hp).toBe(Math.min(back.maxHp, abilityPower('ressurreicao', r.stars)));
   });
 });

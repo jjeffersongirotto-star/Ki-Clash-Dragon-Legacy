@@ -16,7 +16,7 @@
  *   personagens daquela raridade. Feitiço repetido vira mais 1 cópia; as que sobram são desmanchadas em Orbes.
  */
 import { PLAYABLE } from './characters';
-import { isSpell, spellsAt } from './spells';
+import { SPELL_EPICO_COPIES, isSpell, spellsAt } from './spells';
 import { XP_ITEMS, feedXp, newOwned, orbXp, type OrbBag, type OwnedCard, type XpItemId } from './progression';
 
 export interface Banner {
@@ -73,7 +73,8 @@ export function rollRarity(odds: Record<number, number>, rng: () => number, min 
 export const poolFor = (r: number) => PLAYABLE.filter((c) => c.minStars <= r && r <= c.maxStars).map((c) => c.id);
 
 /** v0.41.0: cartas que podem sair numa raridade: personagens e os feitiços dessa raridade. */
-export const cardPoolFor = (r: number) => [...poolFor(r), ...spellsAt(r)];
+// v0.75.0: todo feitiço nasce Incomum (evolui juntando cópias) — no Banner, só sai na raridade Incomum
+export const cardPoolFor = (r: number) => [...poolFor(r), ...(r === 2 ? spellsAt(r) : [])];
 
 /** Uma carta do banner na raridade `r` (personagem ou, v0.41.0, feitiço). */
 export function drawAt(b: Banner, r: number, rng: () => number): PulledCard {
@@ -233,7 +234,8 @@ export type GrantResult = { charId: string; stars: number; isNew: true } | { cha
 /** v0.41.0: cópias de cada feitiço que o jogador tem (0 = ainda não obtido). */
 export type SpellBag = Record<string, number>;
 /** Cópias de feitiço que dá para desmanchar: a 1ª e as que o baralho usa ficam. */
-export const spareSpells = (bag: SpellBag | undefined, id: string, deckCopies: number) => Math.max(0, (bag?.[id] ?? 0) - Math.max(1, deckCopies));
+// v0.75.0: as cópias fazem o feitiço evoluir (7 = Épico); só as que passam disso (e do baralho) podem ser desmanchadas
+export const spareSpells = (bag: SpellBag | undefined, id: string, deckCopies: number) => Math.max(0, (bag?.[id] ?? 0) - Math.max(1, deckCopies, SPELL_EPICO_COPIES));
 
 /**
  * Entrega uma carta (banner ou pacote): personagem novo entra na coleção na raridade da carta (1 cópia);

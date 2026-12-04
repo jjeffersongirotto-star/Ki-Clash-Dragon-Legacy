@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BANNERS, cardPoolFor, drawAt, grantCard, pull, spareSpells, type Dupes } from '../../src/core/banner';
-import { SPELLS, getSpell, isSpell, spellsAt } from '../../src/core/spells';
+import { SPELLS, getSpell, isSpell, spellsAt, spellStars } from '../../src/core/spells';
 import { getChar } from '../../src/core/characters';
 import { SPELL_REWARD_STAGES, spellRewardFor, spellRewardRarity } from '../../src/core/adventure';
 import { autoDeck } from '../../src/core/deckbuild';
@@ -29,18 +29,18 @@ describe('v0.41.0 — feitiços colecionáveis', () => {
     setSaveKey('kicdl-save-v1');
   });
 
-  it('cada feitiço tem uma raridade de Comum a Épico (3 Comuns, 3 Incomuns, 4 Raros, 4 Épicos)', () => {
-    for (const s of SPELLS) expect([1, 2, 3, 4]).toContain(s.rarity);
-    expect(spellsAt(1)).toEqual(['f-muralha', 'f-flecha-veneno', 'f-cura']);
-    expect(spellsAt(2).sort()).toEqual(['f-chuva', 'f-investida', 'f-veneno']);
-    expect(spellsAt(3).sort()).toEqual(['f-bola-fogo', 'f-giratoria', 'f-raio', 'f-tremor']);
-    expect(spellsAt(4).sort()).toEqual(['f-anjo', 'f-explosao-ki', 'f-necropolis', 'f-sombras']); // v0.67.0: + Explosão de Ki
+  it('v0.75.0: todo feitiço nasce Incomum e evolui até o Épico juntando cópias (4 = Raro, 7 = Épico)', () => {
+    for (const s of SPELLS) expect([s.rarity, s.maxRarity]).toEqual([2, 4]);
+    expect(SPELLS.length).toBe(19);
+    expect(spellsAt(1)).toEqual([]);
+    for (const r of [2, 3, 4]) expect(spellsAt(r).length).toBe(SPELLS.length);
     expect(spellsAt(5)).toEqual([]);
+    expect([1, 3, 4, 6, 7, 9].map(spellStars)).toEqual([2, 2, 3, 3, 4, 4]);
   });
 
   it('o Banner sorteia feitiços junto com os personagens da mesma raridade (nada de feitiço no Lendário/Mítico)', () => {
-    for (let r = 1; r <= 4; r++) for (const id of spellsAt(r)) expect(cardPoolFor(r)).toContain(id);
-    expect(cardPoolFor(5).some(isSpell)).toBe(false);
+    for (const id of spellsAt(2)) expect(cardPoolFor(2)).toContain(id); // v0.75.0: feitiço sai sempre Incomum
+    for (const r of [1, 3, 4, 5]) expect(cardPoolFor(r).some(isSpell)).toBe(false);
     const rng = lcg(11);
     const got = pull(BANNERS[0], 10, rng).concat(...Array.from({ length: 30 }, () => pull(BANNERS[0], 10, rng)));
     expect(got.some((c) => isSpell(c.charId))).toBe(true);
@@ -58,8 +58,9 @@ describe('v0.41.0 — feitiços colecionáveis', () => {
     expect(Object.keys(cards)).toEqual(['riku']);
     expect(dupes).toEqual({});
     // desmanchar: a 1ª cópia e as do baralho ficam
-    expect(spareSpells({ 'f-cura': 5 }, 'f-cura', 0)).toBe(4);
-    expect(spareSpells({ 'f-cura': 5 }, 'f-cura', 3)).toBe(2);
+    // v0.75.0: as 7 primeiras cópias ficam (é com elas que o feitiço vira Épico)
+    expect(spareSpells({ 'f-cura': 5 }, 'f-cura', 0)).toBe(0);
+    expect(spareSpells({ 'f-cura': 10 }, 'f-cura', 3)).toBe(3);
     expect(spareSpells({ 'f-cura': 1 }, 'f-cura', 0)).toBe(0);
   });
 
@@ -105,23 +106,24 @@ describe('v0.41.0 — feitiços colecionáveis', () => {
 
   it('fases 2, 5 e 8 de cada região dão um feitiço na 1ª vitória; a raridade sobe com a região e a dificuldade', () => {
     expect(SPELL_REWARD_STAGES).toEqual([2, 5, 8]);
-    expect([2, 5, 8].map((id) => spellRewardFor(id, 'facil'))).toEqual(['f-muralha', 'f-flecha-veneno', 'f-cura']);
     for (const id of [1, 3, 4, 6, 7, 9, 10, 13, 100]) expect(spellRewardFor(id, 'facil')).toBeUndefined();
-    expect(spellRewardRarity(2, 'facil')).toBe(1);
-    expect(spellRewardRarity(32, 'facil')).toBe(2);
+    // v0.75.0: a recompensa vem entre Incomum e Épico
+    expect(spellRewardRarity(2, 'facil')).toBe(2);
     expect(spellRewardRarity(62, 'facil')).toBe(3);
     expect(spellRewardRarity(92, 'facil')).toBe(4);
-    expect(spellRewardRarity(2, 'normal')).toBe(2);
     expect(spellRewardRarity(2, 'dificil')).toBe(3);
     expect(spellRewardRarity(98, 'dificil')).toBe(4);
     for (let id = 1; id <= 100; id++)
       for (const diff of ['facil', 'normal', 'dificil'] as const) {
+        const r = spellRewardRarity(id, diff);
+        expect(r).toBeGreaterThanOrEqual(2);
+        expect(r).toBeLessThanOrEqual(4);
         const sp = spellRewardFor(id, diff);
-        if (sp) expect(getSpell(sp).rarity).toBe(spellRewardRarity(id, diff));
+        if (sp) expect(spellsAt(r)).toContain(sp);
       }
-    // nas regiões 1–3 do Fácil, os 3 feitiços Comuns saem 3 vezes cada (3 cópias = o máximo do baralho)
+    // nas regiões 1–3 do Fácil, 9 feitiços diferentes
     const easy = Array.from({ length: 30 }, (_, k) => spellRewardFor(k + 1, 'facil')).filter(Boolean);
-    for (const id of spellsAt(1)) expect(easy.filter((x) => x === id)).toHaveLength(3);
+    expect(new Set(easy).size).toBe(9);
   });
 
   it('autoDeck do jogador simulado só usa os feitiços que ele tem', () => {

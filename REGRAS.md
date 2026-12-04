@@ -1928,3 +1928,31 @@ A **Pressão no Comandante** era forte demais numa carta Incomum. Ela virou habi
   - Quando ele sai de campo, as cartas inimigas vivas recuperam 1 de vida, a atual e a máxima.
   - **v0.74.1: cópias somam** — 2 Oculus em campo tiram 2 de vida (atual e máxima) de cada carta inimiga; quando um sai, volta o 1 dele.
 - **Lamenta Viúva-Vingativa:** perde a Pressão e ganha a **Vingança** (+1 de ataque a cada aliado derrotado). Os números dela não mudam.
+
+## ⚖️ Balanceamento v3 (v0.75.0)
+Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balanceamento-v3-<raça>.md`, habilidades em `docs/balanceamento-v3-habilidades.md` e feitiços em `docs/balanceamento-v3-magias.md`.
+- **Status:** `ATK_MULT = 1` e `statsFor` devolve a tabela (`BALANCE_V2`), sem +1 de vida nos tanques. `HERO_HP_MULT = 1`: Comandante do jogador 20 → 64 pelo nível; rivais com a vida da fase. Vida de carta no máximo 25.
+- **Alcance:** lutadores (DPS) alcance 2; assassinos e tanques corpo a corpo; arqueiros e magos de longe.
+- **Habilidades com números fixos** pela raridade (`V65_TABLE` em `abilities.ts`, valores Comum · Incomum · Raro · Épico · Lendário · Mítico):
+  - Dano por golpe: Feixe Perfurante (1,1,1,2,2,3 atrás do alvo), Brasas (queimadura 1–2 por 2 rodadas no inimigo da outra fileira), Raio em Cadeia (X e X−1).
+  - Defesa e cura: Protetor (até X do dano do vizinho), Reflexo (devolve até X; reflexo não é refletido), Vampirismo (cura X por golpe).
+  - Golpes que decidem: Maldição (+X de dano recebido), Execução (derrota quem tem X de vida ou menos), Renascer e Ressurreição (voltam com X de vida).
+  - Limites: Vingança até +2/+2/+3/+4/+5 (Mítico sem limite); Disparo Instável −1, 0, +1 ou +2.
+- **Área:** Golpe Amplo, Golpe Atravessado e Onda de Choque acertam também o inimigo da outra fileira na mesma coluna e/ou o de trás, com dano fixo.
+- **Raça:**
+  - Contagem (Disciplina, Constelação, Sincronia, Ressonância Arcana, Rei da Matilha, Legião): +1 de ataque a cada X outros aliados vivos da raça. X é 2 até o Épico e 1 no Lendário/Mítico.
+  - "−espera" (Treinamento, Preparação Estelar, Linha de Montagem, Estudo Arcano, Chamado da Matilha, Chamado Sombrio): ao entrar, as cartas da raça na mão esperam X rodadas a menos.
+- **Pilares:**
+  - Dobra Espacial: a cada 3 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre à frente dos aliados da fileira dele.
+  - Rede de Reparos: no começo do turno, os Androides aliados recuperam X.
+  - Tempestade Arcana: a cada 3 rodadas, dano mágico X em todos os inimigos.
+- **Feitiços:**
+  - Raridade pelas cópias (`spellStars`): Incomum com 1–3, Raro com 4, Épico com 7. Os números estão em `SPELL_NUM` e `SPELL_UP`.
+  - Raça favorita (`fav`): bônus quando quem lança é dessa raça. Os feitiços de raça (`race`) podem ser lançados por qualquer carta da raça.
+  - O Banner sorteia feitiço só como Incomum. A recompensa de feitiço das fases vai de Incomum a Épico. Os rivais usam feitiços com a raridade da fase (`enemySpellStars`).
+- **Fases do Fácil 11–100:** a forma do baralho rival segue a fase dentro da região. 1ª, 4ª, 7ª e 10ª: só a raça do Comandante. 2ª, 5ª e 8ª: predominante, até 7 da raça. As outras: mistas, até 2 por raça.
+- **Normal e Difícil:** `HARD_DECKS` gerado de novo com baralhos de uma raça, predominantes e mistos. `LADDER_STEPS` recalibrado.
+- **Raridades misturadas no rival** (`spreadStep` em `campaign.ts`), da região 2 do Fácil em diante e no Normal/Difícil: a carta k de n fica no degrau `round(s + 1 − 2·(k + 0,5)/n)`. O Comandante e as primeiras cartas ficam acima e as últimas abaixo, com a média no degrau da fase.
+- **Recompensa da 1ª vitória** (`firstClearOffer`): carta nascida Lendária ou Mítica só entra se o jogador já a tem; com 1% de chance (`NEW_LEGEND_CHANCE`) uma que ele não tem entra numa vaga. Se o rival só tem cartas assim, oferece Épicas que chegam ao Lendário (das raças do rival), entregues como Épicas.
+- **Cria:** uma cria derrotada não gera outra cria.
+

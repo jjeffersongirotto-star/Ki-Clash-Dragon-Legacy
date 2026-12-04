@@ -90,8 +90,8 @@ export function statusList(state: BattleState, u: Unit): { icon: string; img: st
   if (buff > 0) out.push({ icon: '🥁', img: 'ab-tambor', label: `aura +${buff} ATQ`, key: `b${buff}` });
   if (pen > 0) out.push({ icon: '🌀', img: 'ab-sifao', label: `drenado −${pen} ATQ`, key: `p${pen}` });
   // v0.42.0: ícone desenhado de cada efeito (src/assets/icons)
-  const IMG = { veneno: 'ab-veneno', queimadura: 'ab-queimadura', atordoado: 'ab-atordoar', escudo: 'escudo-temp', anjo: 'ab-anjo', sangramento: 'ab-sangramento', lento: 'ab-lentidao', congelado: 'ab-congelar', maldicao: 'ab-maldicao', imune: 'ab-ultimaResistencia' } as const;
-  const ICON = { veneno: '🧪', queimadura: '🔥', atordoado: '💫', escudo: '🛡', anjo: '👼', sangramento: '🩸', lento: '🐌', congelado: '❄️', maldicao: '🕯️', imune: '⏳' } as const;
+  const IMG = { veneno: 'ab-veneno', queimadura: 'ab-queimadura', atordoado: 'ab-atordoar', escudo: 'escudo-temp', anjo: 'ab-anjo', sangramento: 'ab-sangramento', lento: 'ab-lentidao', congelado: 'ab-congelar', maldicao: 'ab-maldicao', imune: 'ab-ultimaResistencia', forca: 'ab-furia', frenesi: 'ab-vampirismo' } as const;
+  const ICON = { veneno: '🧪', queimadura: '🔥', atordoado: '💫', escudo: '🛡', anjo: '👼', sangramento: '🩸', lento: '🐌', congelado: '❄️', maldicao: '🕯️', imune: '⏳', forca: '💪', frenesi: '🩸' } as const;
   if (u.atkMod) out.push({ icon: u.atkMod > 0 ? '📈' : '🌀', img: u.atkMod > 0 ? 'ab-furia' : 'ab-dominio', label: `${u.atkMod > 0 ? '+' : '−'}${Math.abs(u.atkMod)} ATQ (habilidade)`, key: `m${u.atkMod}` });
   for (const e of u.effects ?? []) {
     if (e.turns <= 0) continue;
@@ -102,8 +102,10 @@ export function statusList(state: BattleState, u: Unit): { icon: string; img: st
       : e.kind === 'atordoado' ? 'atordoado'
       : e.kind === 'congelado' ? 'congelado (não ataca)'
       : e.kind === 'lento' ? `lento (${e.turns})`
-      : e.kind === 'maldicao' ? `amaldiçoado +25% de dano (${e.turns})`
+      : e.kind === 'maldicao' ? `amaldiçoado +${e.amount} de dano (${e.turns})`
       : e.kind === 'imune' ? 'imune até o fim do turno'
+      : e.kind === 'forca' ? `+${e.amount} de ataque (${e.turns})`
+      : e.kind === 'frenesi' ? `frenesi: cura ${e.amount} por golpe (${e.turns})`
       : e.kind === 'escudo' ? (e.turns >= 99 ? `escudo ${e.amount}` : `escudo ${e.amount} (${e.turns})`)
       : 'Anjo da Guarda';
     out.push({ icon: ICON[e.kind], img: IMG[e.kind], label, key: `${e.kind}${e.amount}` });

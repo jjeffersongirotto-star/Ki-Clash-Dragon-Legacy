@@ -115,11 +115,11 @@ describe('habilidades dos novos personagens', () => {
     expect(effectiveAtk(s, a)).toBe(4);
     placeUnit(s, c('tobi', 1, 4), 'player', 1, 1);
     placeUnit(s, c('tobi', 1, 4), 'player', 1, 2);
-    expect(effectiveAtk(s, a)).toBe(5);
+    expect(effectiveAtk(s, a)).toBe(4); // v0.75.0: Tambor 1 até o Épico; cópias não somam
     const farA = placeUnit(s, c('riku'), 'player', 0, 5, { atk: 3 });
     expect(effectiveAtk(s, farA)).toBe(3);
   });
-  it('Explosão de Brasas (Kael): atinge também o inimigo da mesma coluna na outra fileira', () => {
+  it('Explosão de Brasas (Pira): queima o inimigo da mesma coluna na outra fileira (v0.75.0)', () => {
     const s = empty();
     const k = placeUnit(s, c('pira', 1, 5), 'player', 0, 1, { atk: 3 }); // v0.63.0: Kael virou lutador; Pira tem as Brasas
     const t = placeUnit(s, c('toru'), 'enemy', 0, 3, { hp: 30 });
@@ -127,7 +127,7 @@ describe('habilidades dos novos personagens', () => {
     const n = placeUnit(s, c('toru'), 'enemy', 1, 4, { hp: 30 });
     act(s, new Ctx(), k);
     expect(t.hp).toBe(27);
-    expect(o.hp).toBe(27); // v0.65.0: Brasas 3 no Lendário
+    expect(o.effects?.find((e) => e.kind === 'queimadura')?.amount).toBe(2); // v0.75.0: 2 de queimadura no Lendário
     expect(n.hp).toBe(30);
   });
   it('Maré Implacável (Suri): dano extra no herói', () => {

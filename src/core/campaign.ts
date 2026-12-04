@@ -180,6 +180,17 @@ export function poolAtRarity(i: number, pool: string[], r: number): string[] {
   return pool.map((id, k) => (k === 0 || getChar(id).maxStars >= r ? id : (cand.shift() ?? id)));
 }
 
+/**
+ * v0.75.0 (pedido do jogador): as cartas do rival não sobem de raridade todas juntas. Em volta do degrau da fase, as
+ * primeiras cartas (o Comandante à frente) ficam até 1 degrau acima e as últimas até 1 abaixo; a média continua sendo o
+ * degrau da fase. Assim a troca de raridade (Incomum → Raro…) chega aos poucos, ao longo de várias fases.
+ */
+export const ENEMY_STEP_SPREAD = 1;
+export const spreadStep = (s: number, k: number, n: number) => Math.round(s + ENEMY_STEP_SPREAD - (2 * ENEMY_STEP_SPREAD * (k + 0.5)) / Math.max(1, n));
+
+/** v0.75.0: raridade dos feitiços do rival pelo degrau da fase (Incomum até o Raro; Raro no Épico; Épico no Lendário+). */
+export const enemySpellStars = (step: number) => Math.max(2, Math.min(4, Math.floor(step / 3)));
+
 /** Baralho da IA na fase `i`: os personagens da fase (v0.33.0: 3 a 10) com 3 cópias (no degrau da fase + `bonus`) e os feitiços da fase com 2 cópias. */
 export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORLD_SPELLS[i], bonus = 0, poolOverride?: string[]): CardInstance[] {
   // v0.39.0: fases 11–100 (regiões 2–10) com os baralhos gerados em `worldPlan`
@@ -188,12 +199,13 @@ export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORL
   if (new Set(pool).size !== pool.length || pool.length > DECK_SLOTS) throw new Error(`Fase ${i + 1}: a IA precisa de até ${DECK_SLOTS} personagens diferentes`);
   const frac = target - Math.floor(target);
   // degrau quebrado: espalha o degrau a mais entre as cartas (k-ésima carta sobe quando a conta "vira")
-  const deck = pool.map((charId, k) => enemyCard(charId, Math.floor(target) + (Math.floor((k + 1) * frac) > Math.floor(k * frac) ? 1 : 0), bonus));
+  // v0.75.0: da região 2 em diante, degraus espalhados em volta do da fase (região 1 ajustada à mão)
+  const deck = pool.map((charId, k) => enemyCard(charId, i >= POOLS.length ? spreadStep(target, k, pool.length) : Math.floor(target) + (Math.floor((k + 1) * frac) > Math.floor(k * frac) ? 1 : 0), bonus));
   // v0.67.1: no Normal/Difícil a troca de personagens pode tirar o conjurador — o feitiço sai do baralho
   const castable = (sid: string) => getSpell(sid).categories.some((k) => pool.some((id) => getChar(id).category === k));
   const spells = spellIds.filter((sid) => bonus <= 0 || castable(sid)).map((sid) => {
     if (!getSpell(sid).categories.some((k) => pool.some((id) => getChar(id).category === k))) throw new Error(`Fase ${i + 1}: ${sid} sem conjurador`);
-    return { charId: sid, stars: 1, copies: ENEMY_SPELL_COPIES };
+    return { charId: sid, stars: enemySpellStars(target + Math.max(0, bonus)), copies: ENEMY_SPELL_COPIES };
   });
   return [...deck, ...spells];
 }
@@ -424,9 +436,23 @@ export function worldPlan(): WorldPlan {
     const cmd = shuffle(clean.filter((id) => !inRegion.has(id)), st).sort((a, b) => score(a) - score(b))[0];
     commanders.push(cmd);
     lastUsed.set(cmd, i);
-    // o resto do baralho: quem chega à raridade, raça da região primeiro (no máximo 7 da região, para variar)
+    // o resto do baralho: quem chega à raridade. v0.75.0 (Balanceamento v3) — 3 formas, pela fase da região:
+    // fases 1, 4, 7 e 10 = uma raça só (a do Comandante, completando com outras se faltar); 2, 5 e 8 = raça predominante
+    // (até 7 da região); 3, 6 e 9 = misto (no máximo 2 de cada raça)
     const others = shuffle(all.filter((id) => id !== cmd && fits(id, r)), st);
-    const mine = others.filter((id) => races.includes(getChar(id).race)).slice(0, 7);
+    const form = local % 3 === 1 ? 'pura' : local % 3 === 2 ? 'predominante' : 'mista';
+    let mine: string[];
+    if (form === 'pura') mine = others.filter((id) => getChar(id).race === getChar(cmd).race);
+    else if (form === 'predominante') mine = others.filter((id) => races.includes(getChar(id).race)).slice(0, 7);
+    else {
+      const per = new Map<string, number>([[getChar(cmd).race, 1]]);
+      mine = others.filter((id) => {
+        const k = getChar(id).race;
+        const n = per.get(k) ?? 0;
+        per.set(k, n + 1);
+        return n < 2;
+      });
+    }
     const rest = others.filter((id) => !mine.includes(id));
     const pool = [cmd, ...mine, ...rest].slice(0, DECK_SLOTS);
     if (pool.length < DECK_SLOTS) pool.push(...shuffle(all.filter((id) => !pool.includes(id)), st).slice(0, DECK_SLOTS - pool.length));

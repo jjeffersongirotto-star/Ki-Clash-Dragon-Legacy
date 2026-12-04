@@ -4,7 +4,7 @@
  */
 import { BALANCE_V2, hasTweak } from './balanceV2';
 import { CHAR_BY_ID } from './characters';
-import { ABILITIES, abilityPower, has } from './abilities';
+import { ABILITIES, RACE_COUNT, abilityPower, has } from './abilities';
 import { dir } from './battle';
 import type { AbilityId, BattleState, Unit } from './types';
 export function rangeOf(u: Unit): number {
@@ -48,7 +48,20 @@ export function allyBuff(state: BattleState, u: Unit): number {
   let g = 0;
   for (const a of state.units)
     if (a !== u && a.hp > 0 && a.side === u.side && a.row === u.row && a.abilities.includes('gritoGuerra')) g = Math.max(g, pw(a, 'gritoGuerra'));
-  return b + g + raceAuraAtk(state, u);
+  return b + g + raceAuraAtk(state, u) + raceCountAtk(state, u);
+}
+
+/** v0.75.0: habilidades que contam a raça (Disciplina, Constelação…) — +1 de ataque a cada `power` outros aliados da raça. */
+export function raceCountAtk(state: BattleState, u: Unit): number {
+  let t = 0;
+  for (const id of u.abilities) {
+    const race = RACE_COUNT[id];
+    if (!race) continue;
+    const per = pw(u, id);
+    const n = state.units.filter((a) => a !== u && a.hp > 0 && a.side === u.side && !a.isMinion && CHAR_BY_ID[a.charId]?.race === race).length;
+    if (per > 0) t += Math.floor(n / per);
+  }
+  return t;
 }
 
 /** v0.66.0: Aura de raça — soma o bônus de cada carta-chave diferente em campo (cópias da mesma carta não somam). */
@@ -68,7 +81,9 @@ export function raceAuraAtk(state: BattleState, u: Unit): number {
 
 export function effectiveAtk(state: BattleState, u: Unit): number {
   // v0.65.0: com redução, o ataque pode chegar a 0
-  return Math.max(0, u.atk + (u.atkMod ?? 0) - auraPenalty(state, u)) + allyBuff(state, u) + (state.fury ? furyBonus(state.turn) : 0);
+  // v0.75.0: efeito 'forca' (Grito de Guerra e Frenesi dos feitiços de raça)
+  const forca = u.effects?.find((e) => e.kind === 'forca' && e.turns > 0)?.amount ?? 0;
+  return Math.max(0, u.atk + (u.atkMod ?? 0) - auraPenalty(state, u)) + allyBuff(state, u) + forca + (state.fury ? furyBonus(state.turn) : 0);
 }
 
 /** Dano após resistência. Resistência física 1 contra 3 de dano físico = 2. v0.65.0: pode ser 0 (resistência ≥ ataque). `pierce` ignora parte da resistência. */

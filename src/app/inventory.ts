@@ -15,7 +15,7 @@ import { TIER_NAMES, XP_ITEMS, type OrbBag } from '../core/progression';
 import { GEAR_CATEGORIES, GEAR_RARITIES, GEAR_SETS, gearCount } from '../core/gear';
 import { CATEGORY_INFO } from '../core/characters';
 import { bankXp, feedCopy, generalXp, spareSpells, takeDupe, dupBaseXp, type CopyXp } from '../core/banner';
-import { SPELLS, getSpell, isSpell } from '../core/spells';
+import { SPELLS, getSpell, isSpell, spellStars } from '../core/spells';
 import { cardHTML, catIcon, esc, orbBagHTML, orbHTML, spellCardHTML, starStyle, essIcon } from '../ui/components';
 import { ico } from '../ui/icons';
 import { leaveBattleMode } from '../ui/orientation';
@@ -140,7 +140,7 @@ function spellDupesHTML(): string {
         <div class="dupe-card">${spellCardHTML(sp.id, { compact: true, extraClass: 'grid-card' })}</div>
         <div class="dupe-info">
           <b>${sp.icon} ${esc(sp.name)}</b>
-          <small>Você tem <b>${have}</b> cópias · no baralho: <b>${use}</b> · dá para desmanchar: <b>${spare}</b></small>
+          <small>Você tem <b>${have}</b> cópias (${TIER_NAMES[spellStars(have)]}: 4 cópias = Raro, 7 = Épico) · no baralho: <b>${use}</b> · dá para desmanchar: <b>${spare}</b></small>
           <div class="dupe-line"><span class="tier-tag" style="${starStyle(sp.rarity)}">${TIER_NAMES[sp.rarity]}</span>
             <span class="dupe-xp">🔮 ${fmt(generalXp(sp.rarity))} XP cada</span>
             <button class="btn small ${spare ? 'primary' : ''}" data-dis="${sp.id}" data-r="${sp.rarity}" data-n="1" ${spare ? '' : 'disabled'}>Desmanchar 1</button>

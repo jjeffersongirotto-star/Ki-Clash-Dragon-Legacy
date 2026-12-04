@@ -42,7 +42,7 @@ describe('longo alcance = 4 casas (v0.16.0), alvo mais próximo', () => {
     for (const d of PLAYABLE) {
       const u = makeUnit(s, c(d.id, 1, d.minStars), 'player', 0, 0);
       const ranged = d.category === 'mago' || d.category === 'arqueiro' || d.abilities.includes('longoAlcance');
-      expect(rangeOf(u)).toBe(ranged ? 4 : d.range); // v0.64.5: Hayato (2), Zarek e Kael (4) têm alcance próprio
+      expect(rangeOf(u)).toBe(ranged ? 4 : d.range); // v0.75.0: lutadores com alcance 2 (Balanceamento v3) // v0.64.5: Hayato (2), Zarek e Kael (4) têm alcance próprio
     }
   });
   it('atinge até 4 casas, não 5', () => {
@@ -132,7 +132,7 @@ describe('só a própria fileira (exceto diagonais)', () => {
     const far = placeUnit(s, c('gorath'), 'enemy', 0, 6, { hp: 50 });
     act(s, new Ctx(), l);
     expect(a.hp).toBe(46);
-    expect(b.hp).toBe(48); // 50% (2★)
+    expect(b.hp).toBe(49); // v0.75.0: 1 de dano nos de trás (Incomum)
     expect(other.hp).toBe(50);
     expect(far.hp).toBe(50); // fora do alcance 4
   });
@@ -157,26 +157,27 @@ describe('só a própria fileira (exceto diagonais)', () => {
 
 describe('habilidades por estrela/nível (com teto)', () => {
   it('v0.65.0: valores do Mítico (crescem até o fim, sem teto padrão)', () => {
-    expect(abilityPower('salto', 6, 99)).toBe(4);
-    expect(abilityPower('flechaDupla', 6, 99)).toBe(4);
-    expect(abilityPower('retaguarda', 6, 99)).toBe(4);
-    expect(abilityPower('menorVida', 6, 99)).toBe(4);
-    expect(abilityPower('lotus', 6, 99)).toBe(4);
+    // v0.75.0: escala nova (Balanceamento v3)
+    expect(abilityPower('salto', 6, 99)).toBe(2);
+    expect(abilityPower('flechaDupla', 6, 99)).toBe(2);
+    expect(abilityPower('retaguarda', 6, 99)).toBe(2);
+    expect(abilityPower('menorVida', 6, 99)).toBe(2);
+    expect(abilityPower('lotus', 6, 99)).toBe(2);
     expect(abilityPower('contraGolpe', 6, 99)).toBe(2.5);
     expect(abilityPower('sifao', 6, 99)).toBe(2);
   });
   it('habilidades crescem com estrelas', () => {
-    expect(abilityPower('flechaDupla', 3, 0)).toBeGreaterThan(abilityPower('flechaDupla', 2, 0));
+    expect(abilityPower('flechaDupla', 4, 0)).toBeGreaterThan(abilityPower('flechaDupla', 2, 0));
     expect(abilityPower('contraGolpe', 6, 0)).toBeGreaterThan(abilityPower('contraGolpe', 4, 0));
     expect(abilityPower('perfurante', 5, 0)).toBeGreaterThan(abilityPower('perfurante', 2, 0));
-    expect(abilityPower('lotus', 4, 0)).toBeGreaterThan(abilityPower('lotus', 2, 0));
+    expect(abilityPower('lotus', 5, 0)).toBeGreaterThan(abilityPower('lotus', 2, 0));
   });
-  it('v0.65.0: resistência sem teto (Inabalável 4 no Lendário)', () => {
+  it('v0.65.0: resistência sem teto (v0.75.0: Inabalável 2 no Lendário)', () => {
     const s = empty();
     const g = makeUnit(s, c('gorm', 50, 5), 'player', 0, 0); // v0.67.0: Inabalável no Gorm, Guarda no Aegis
-    expect(g.physRes).toBe(4);
+    expect(g.physRes).toBe(2);
     const t = makeUnit(s, c('aegis', 50, 5), 'player', 0, 0);
-    expect(t.physRes).toBe(3);
+    expect(t.physRes).toBe(2);
   });
   it('Sifão: −1 por Nyx (Épico/Lendário); v0.65.0: vários Nyx somam, sem teto', () => {
     const s = empty();
@@ -194,10 +195,10 @@ describe('habilidades por estrela/nível (com teto)', () => {
     e.physRes = 0;
     act(s, new Ctx(), a);
     expect(e.hp).toBe(50 - 3 - abilityPower('flechaDupla', 4, 0));
-    // v0.65.0: 1 · 1 · 2 · 2 · 3 · 4
+    // v0.75.0: 1 · 1 · 1 · 2 · 2 · 2
     expect(abilityPower('flechaDupla', 2, 0)).toBe(1);
     expect(abilityPower('flechaDupla', 2, 2)).toBe(1);
-    expect(abilityPower('flechaDupla', 3, 0)).toBe(2);
+    expect(abilityPower('flechaDupla', 3, 0)).toBe(1);
     expect(abilityPower('flechaDupla', 4, 0)).toBe(2);
   });
   it('Bênção do Lótus cura aliados vizinhos (inclusive outra fileira)', () => {
@@ -208,13 +209,14 @@ describe('habilidades por estrela/nível (com teto)', () => {
     const far = placeUnit(s, c('gorath'), 'player', 1, 4, { hp: 10 });
     far.hp = 5;
     act(s, new Ctx(), m);
-    expect(a.hp).toBe(7);
+    expect(a.hp).toBe(6); // v0.75.0: Lótus 1 no Incomum
     expect(far.hp).toBe(5);
   });
   it('Punho Espelhado ×2 em 4★: contra-ataca e empurra', () => {
     const s = empty();
     const k = placeUnit(s, c('kenji', 1, 4), 'enemy', 1, 5, { atk: 3, hp: 50 });
     k.physRes = 0; // v0.67.0: Kenji virou tanque com Guarda; aqui só o Punho Espelhado
+    k.abilities = ['contraGolpe']; // v0.75.0: o Kenji trocou o Punho Espelhado pelo Contra-ataque Crescente
     const a = placeUnit(s, c('nara'), 'player', 1, 4, { atk: 2, hp: 20 });
     act(s, new Ctx(), a);
     expect(a.hp).toBe(20 - 6);
@@ -271,8 +273,9 @@ describe('habilidades por estrela/nível (com teto)', () => {
   it('unidade totalmente evoluída não é invencível: 6★ nv60 ainda morre para dano mínimo acumulado', () => {
     const s = empty();
     const k = placeUnit(s, c('kenji', 60, 6), 'player', 0, 3);
+    k.abilities = ['guarda']; // v0.75.0: sem o Contra-ataque Crescente (golpeia antes e empurra)
     expect(k.physRes).toBeLessThanOrEqual(4);
-    const weakest = placeUnit(s, c('riku'), 'enemy', 0, 4, { atk: 5 }); // v0.67.0: Guarda 4 do Kenji Mítico (ataque 1 tiraria 0)
+    const weakest = placeUnit(s, c('riku'), 'enemy', 0, 4, { atk: 5 }); // v0.67.0: Guarda do Kenji Mítico (ataque 1 tiraria 0)
     const before = k.hp;
     attack(s, new Ctx(), weakest, k);
     expect(k.hp).toBeLessThan(before);

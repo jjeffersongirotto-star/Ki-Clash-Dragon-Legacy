@@ -29,6 +29,6 @@ describe('v0.20.1 — Reflexo de Magia só de quem continua de pé', () => {
     n.abilities = ['sifao', 'reflexo']; // v0.67.0: o Reflexo ficou só na Morgause
     const k = placeUnit(s, c('kael'), 'player', 0, 5, { atk: 10, hp: 30 });
     applyDamage(s, new Ctx(), n, 10, 'magico', { side: 'player', unit: k });
-    expect(k.hp).toBe(27);
+    expect(k.hp).toBe(29); // v0.75.0: o Reflexo devolve 1 (Épico)
   });
 });

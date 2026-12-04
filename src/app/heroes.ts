@@ -7,9 +7,9 @@ import { bindCardEditor, TEMP_CARD_BALANCE_EDITOR } from './tempCardBalanceEdito
 import { openSpellEditor } from './tempSpellEditor'; // TEMP spell editor
 import { onLongPress } from '../ui/battleModals';
 import { CATEGORY_INFO, CHAR_BY_ID, RACE_INFO } from '../core/characters';
-import { SPELLS, getSpell } from '../core/spells';
+import { SPELLS, getSpell, spellStars } from '../core/spells';
 import { addProfileXp } from '../core/profile';
-import { statsFor, type XpItemId } from '../core/progression';
+import { TIER_NAMES, statsFor, type XpItemId } from '../core/progression';
 import { filterHeroes, showSpellsFor, heroCells, ATK_RANGES, HP_RANGES, WAIT_VALUES, type HeroFilter, RACE_ORDER, CAT_ORDER, claimAll, claimableCount, claimGoal, claimVariant, goalClaimed, hasRarity, heroGoals, heroGroups, spellOwned, syncSeen, variantClaimable, VARIANT_REWARD, type Goal, type Reward } from '../core/heroes';
 import { abilityListHTML, reachLabel, cardHTML, catIcon, esc, gemHTML, goldHTML, orbHTML, raceIcon, spellCardHTML, spellInfoHTML } from '../ui/components';
 import { showDialog } from '../ui/dialog';
@@ -76,7 +76,7 @@ export function heroes() {
       ${g.types.map((t) => `<div class="hr-type"><h4>${catIcon(t.cat)} ${CATEGORY_INFO[t.cat as keyof typeof CATEGORY_INFO].label}${goalHTML(goals[`t:${g.race}:${t.cat}`])}</h4><div class="hr-rows">${t.chars.map((c) => row(c.id)).join('')}</div></div>`).join('')}
     </section>`).join('')}
     ${showSpellsFor(F) ? `<section class="hr-group"><h3 class="sec-title">✦ Feitiços${goalHTML(sp)}</h3>
-      <div class="card-grid spell-grid">${[...SPELLS].filter((s) => !F.rarity || (F.rarity >= s.rarity && F.rarity <= (s.maxRarity ?? s.rarity))).sort((a, b) => a.rarity - b.rarity).map((s) => spellCardHTML(s.id, { locked: false, attrs: `data-spell="${s.id}"`, extraClass: `grid-card${spellOwned(save, s.id) ? '' : ' hr-dark'}` })).join('')}</div>
+      <div class="card-grid spell-grid">${[...SPELLS].filter((s) => !F.rarity || (F.rarity >= s.rarity && F.rarity <= (s.maxRarity ?? s.rarity))).sort((a, b) => a.rarity - b.rarity).map((s) => spellCardHTML(s.id, { locked: false, attrs: `data-spell="${s.id}"`, extraClass: `grid-card${spellOwned(save, s.id) ? '' : ' hr-dark'}`, ...(spellOwned(save, s.id) ? { badge: `${TIER_NAMES[spellStars((save.spells?.[s.id] ?? 0))]} · ${(save.spells?.[s.id] ?? 0)} cóp.` } : {}) })).join('')}</div>
       <div class="hr-info hr-spell-info" id="hrSpellInfo" hidden></div>
     </section>` : ''}
   </div>`;

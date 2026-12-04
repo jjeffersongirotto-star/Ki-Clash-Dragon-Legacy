@@ -11,7 +11,7 @@ const c = (id: string, stars = getChar(id).minStars): CardInstance => ({ charId:
 const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
 
 describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
-  it('Aura de Ataque do Hayato: +2 nos outros Humanos aliados, em qualquer casa; não nele, nem em outra raça, nem no inimigo', () => {
+  it('Aura de Ataque do Hayato: +1 (v0.75.0) nos outros Humanos aliados, em qualquer casa; não nele, nem em outra raça, nem no inimigo', () => {
     const s = empty();
     const riku = placeUnit(s, c('riku'), 'player', 0, 0);
     const outra = PLAYABLE.find((d) => d.race !== 'humano')!;
@@ -19,13 +19,13 @@ describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
     const inimigo = placeUnit(s, c('ren'), 'enemy', 1, 11);
     const base = [effectiveAtk(s, riku), effectiveAtk(s, alien), effectiveAtk(s, inimigo)];
     const h = placeUnit(s, c('hayato'), 'player', 1, 5);
-    expect(effectiveAtk(s, riku)).toBe(base[0] + 2);
+    expect(effectiveAtk(s, riku)).toBe(base[0] + 1);
     expect(effectiveAtk(s, alien)).toBe(base[1]);
     expect(effectiveAtk(s, inimigo)).toBe(base[2]);
     expect(effectiveAtk(s, h)).toBe(BALANCE_V2.hayato.stats[5][0] * ATK_MULT); // ele mesmo não ganha a aura
     // duas cópias do Hayato não somam
     placeUnit(s, c('hayato'), 'player', 0, 5);
-    expect(effectiveAtk(s, riku)).toBe(base[0] + 2);
+    expect(effectiveAtk(s, riku)).toBe(base[0] + 1);
     // Hayato derrotado: a aura some
     h.hp = 0;
     s.units.filter((u) => u.charId === 'hayato').forEach((u) => (u.hp = 0));
@@ -33,7 +33,7 @@ describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
   });
 
   it('a carta mostra a descrição da aura', () => {
-    expect(abilityListHTML(getChar('hayato'), 6)).toContain('aliados Humanos ganham +2 de ataque');
+    expect(abilityListHTML(getChar('hayato'), 6)).toContain('aliados Humanos ganham +1 de ataque');
   });
 
   it('v0.67.0: subir de raridade sempre aumenta a força (2 × ataque + vida)', () => {

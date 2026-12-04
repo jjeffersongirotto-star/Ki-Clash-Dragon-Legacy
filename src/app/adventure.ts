@@ -538,7 +538,7 @@ export function finishBattle(stageId: number, diff: Difficulty, winner: string, 
     const nextRegion = first && localOf(stageId) === STAGES_PER_REGION && regionOf(stageId) < REGION_COUNT ? REGIONS[regionOf(stageId)] : undefined;
     const regionOpened = nextRegion ? `<p class="hint">${ico('liberado', '🗺')} Nova região liberada: <b>${regionIcon(nextRegion)} ${esc(nextRegion.name)}</b>!</p>` : '';
     // v0.52.1: primeira vitória — escolha 1 entre 3 cartas do rival
-    const offer = first ? firstClearOffer(sizedFoe(save, stage).enemyDeck) : [];
+    const offer = first ? firstClearOffer(sizedFoe(save, stage).enemyDeck, Math.random, undefined, new Set(Object.keys(save.cards))) : []; // v0.75.0: Lendária nova só com 1% de chance
     const pickLine = offer.length ? `<div class="first-pick" data-pick-box><p class="first-pick-t">Recompensa da primeira vitória: escolha 1 carta do rival</p><p class="hint first-pick-h">Toque para escolher · segure para ver as habilidades · Continuar confirma</p><div class="first-pick-row">${offer.map((id) => { const c = getChar(id); return `<button class="first-pick-opt" data-pick="${id}" style="${starStyle(c.minStars)}">${faceUrl(id) ? `<img src="${faceUrl(id)}" alt="" draggable="false">` : ''}<b>${esc(c.name.split(' ')[0])}</b><small>${tierHTML(c.minStars)}</small></button>`; }).join('')}</div></div>` : '';
     html = `<h2 class="win">${ico('vitoria', '🏆')} Vitória!</h2>${pickLine}${unlocked}<p>${first ? 'Primeira vitória nesta fase!' : `Hoje: <b>${dailyLeft(save.daily, diff, stageId)}/${DAILY_LIMIT}</b> restantes nesta fase.`}</p>
       ${starsLine}${got}${opened ? `<p class="hint">🔓 Fase ${stageLabel(stageId)} liberada no <b>${DIFFICULTY_LABEL[opened]}</b>!</p>` : ''}${regionOpened}`;

@@ -2,7 +2,7 @@ import { CHAR_BY_ID, STARTER_IDS } from '../core/characters';
 import { DECK_MIN, DECK_SLOTS, MAX_COPIES, deckLimitFor, deckMinFor, deckProblem, deckSize } from '../core/deck';
 import { fitDeckSize } from '../core/campaign';
 import { profileLevelFor } from '../core/deckbuild';
-import { SPELLS, isSpell } from '../core/spells';
+import { SPELLS, isSpell, spellStars } from '../core/spells';
 import type { CardInstance } from '../core/types';
 import { DEFAULT_LEADER, LEADERS, reachableLevel } from '../core/leaders';
 import { deckPower } from '../core/power';
@@ -247,7 +247,7 @@ export function deckCards(d: SaveData): CardInstance[] {
   return d.deck
     .filter((id, i, a) => usable(d, id) && a.indexOf(id) === i)
     .map((id) => {
-      if (isSpell(id)) return { charId: id, stars: 1, copies: copiesIn(d, id) };
+      if (isSpell(id)) return { charId: id, stars: spellStars(spellCopies(d, id)), copies: copiesIn(d, id) }; // v0.75.0: evolui juntando cópias
       const cs = deckCopies(d, id);
       const variants = cs.map((c) => ({ stars: c.stars, plus: stepOf(c) }));
       const same = variants.every((v) => v.stars === variants[0].stars && v.plus === variants[0].plus);

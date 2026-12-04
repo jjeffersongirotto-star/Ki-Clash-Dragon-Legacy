@@ -1,3 +1,4 @@
+import { abilityPower } from '../../src/core/abilities';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Ctx, actionOrder, effectiveAtk, addEffect, applyDamage, attack, castSpell, createBattle, effectOf, placeUnit, resolveSide, spellCasters, spellTargets, waitFor } from '../../src/core/battle';
@@ -7,7 +8,7 @@ import { PLAYABLE, STARTER_IDS, getChar } from '../../src/core/characters';
 import { newOwned } from '../../src/core/progression';
 import { DECK_MIN, MAX_COPIES, createDeck, defeatCopy, playFromHand, returnFromNecropolis, drawOpening, queueFor } from '../../src/core/deck';
 import { autoDeck, deckMaxFor, profileLevelFor } from '../../src/core/deckbuild';
-import { SPELLS, SPELL_NUM, getSpell, isSpell } from '../../src/core/spells';
+import { SPELLS, SPELL_NUM, getSpell, isSpell, spellNum } from '../../src/core/spells';
 import { adminSave } from '../../src/ui/accounts';
 import { addToDeck, deckCards, deckCount, deckIssue, deckMax, defaultSave, loadSave, migrateV17, setCopies, setSaveKey, teamReady, writeSave } from '../../src/ui/save';
 import { spellCardHTML } from '../../src/ui/components';
@@ -100,12 +101,12 @@ describe('v0.17.0 — salvamentos (decisões 18 e 21)', () => {
     applyDamage(s, new Ctx(), ally, 9, 'fisico', { side: 'enemy' });
     expect(s.units.includes(ally)).toBe(false);
   });
-  it('Renascer (Zarek Raro): volta uma vez com 30% da vida e não vai para a Necropolis', () => {
+  it('Renascer (Zarek Raro): volta uma vez com X de vida e não vai para a Necropolis (v0.75.0)', () => {
     const s = empty();
     const z = placeUnit(s, c('zarek', 1, 3), 'enemy', 0, 9, { hp: 20 });
     z.abilities = ['renascer']; // v0.67.0: o Renascer do Zarek abre no Mítico
     applyDamage(s, new Ctx(), z, 50, 'fisico', { side: 'player' });
-    expect(z.hp).toBe(Math.ceil(z.maxHp * 0.3));
+    expect(z.hp).toBe(Math.min(z.maxHp, abilityPower('renascer', 3)));
     expect(z.revived).toBe(true);
     applyDamage(s, new Ctx(), z, 50, 'fisico', { side: 'player' });
     expect(s.units.includes(z)).toBe(false);
@@ -113,7 +114,7 @@ describe('v0.17.0 — salvamentos (decisões 18 e 21)', () => {
   it('v0.67.5: Vorax segue a referência do "Cell" — Prole e Explosão, sem Necromancia nem Vingança', () => {
     expect(BALANCE_V2.vorax.ab).toEqual(['prole', 'explosao']);
     expect(BALANCE_V2.vorax.wait).toBe(9);
-    expect(BALANCE_V2.vorax.stats[5]).toEqual([4, 22]);
+    expect(BALANCE_V2.vorax.stats[5]).toEqual([2, 18]); // v0.75.0: Balanceamento v3 (luta de perto)
   });
   it('returnFromNecropolis com a mão cheia devolve a carta ao baralho', () => {
     const rng = { seed: 1 };
@@ -152,14 +153,14 @@ describe('v0.17.0 — Vigia, empurrão, reflexo, resistência por habilidade', (
     attack(s, new Ctx(), g1, g2);
     expect(g2.col).toBe(5);
   });
-  it('Reflexo de Magia (Nyx Épico 30%): reduz o dano mágico e devolve a parte refletida', () => {
+  it('Reflexo de Magia (Nyx Épico): reduz o dano mágico e devolve a parte refletida (v0.75.0: X fixo)', () => {
     const s = empty();
     const n = placeUnit(s, c('nyx', 1, 4), 'enemy', 0, 8, { hp: 50 });
     n.abilities = ['sifao', 'reflexo']; // v0.67.0: o Reflexo de Magia ficou só na Morgause
     const k = placeUnit(s, c('fen'), 'player', 0, 5, { atk: 10, hp: 30 });
     const atk = effectiveAtk(s, k); // o Sifão da Nyx drena o ataque do Kael
     attack(s, new Ctx(), k, n);
-    const refl = Math.floor((atk * 30) / 100);
+    const refl = Math.min(atk, abilityPower('reflexo', 4));
     expect(n.hp).toBe(50 - (atk - refl));
     expect(k.hp).toBe(30 - refl);
     // dano físico não é refletido
@@ -171,8 +172,8 @@ describe('v0.17.0 — Vigia, empurrão, reflexo, resistência por habilidade', (
     expect(PLAYABLE.every((d) => d.physRes === 0 && d.magRes === 0)).toBe(true);
     const s = empty();
     expect(placeUnit(s, c('riku'), 'player', 0, 0).physRes).toBe(0);
-    expect(placeUnit(s, c('aegis', 1, 5), 'player', 0, 1).physRes).toBe(3); // v0.67.0: Guarda do Aegis
-    expect(placeUnit(s, c('morgause', 1, 6), 'player', 1, 0).magRes).toBe(3); // Barreira da Morgause (Mítico)
+    expect(placeUnit(s, c('aegis', 1, 5), 'player', 0, 1).physRes).toBe(2); // v0.67.0: Guarda do Aegis (v0.75.0: 2 no Lendário)
+    expect(placeUnit(s, c('morgause', 1, 6), 'player', 1, 0).magRes).toBe(2); // Barreira da Morgause (Mítico; v0.75.0: 2)
     expect(placeUnit(s, c('kael'), 'player', 1, 1).magRes).toBe(0);
     for (const id of ['vigia', 'renascer', 'anjo', 'reflexo', 'ombrada', 'necromancia', 'barreira'] as const) expect(ABILITIES[id]).toBeTruthy();
   });
@@ -223,8 +224,9 @@ describe('v0.17.0 — feitiços (decisões 4, 20 e 22)', () => {
     const hp0 = s.heroes.player.hp;
     const atk = effectiveAtk(s, s.units.find((u) => u.charId === 'shin')!);
     expect(castSpell(s, 'player', 0, 0, 10).ok).toBe(true);
-    const dmg = Math.ceil((atk * SPELL_NUM.sombras) / 100);
-    const refl = Math.floor((dmg * 30) / 100);
+    void atk;
+    const dmg = spellNum('sombras', 2); // v0.75.0: número fixo pela raridade do feitiço (Incomum)
+    const refl = Math.min(dmg, abilityPower('reflexo', 4));
     expect(n.hp).toBe(99 - (dmg - refl));
     expect(s.heroes.player.hp).toBe(hp0 - refl);
   });
@@ -241,7 +243,7 @@ describe('v0.17.0 — feitiços (decisões 4, 20 e 22)', () => {
     expect(castSpell(s, 'player', 0, 0, 2).ok).toBe(true);
     applyDamage(s, new Ctx(), a, 50, 'fisico', { side: 'enemy' });
     expect(a.hp).toBe(1);
-    const healed = Math.ceil((a.maxHp * SPELL_NUM.cura) / 100);
+    const healed = spellNum('cura', 2); // v0.75.0: número fixo (Incomum)
     expect(castSpell(s, 'player', 0, 0, 7).ok).toBe(true);
     expect(a.hp).toBe(Math.min(a.maxHp, 1 + healed));
   });
@@ -249,12 +251,13 @@ describe('v0.17.0 — feitiços (decisões 4, 20 e 22)', () => {
     const s = createBattle({ playerDeck: deck10.slice(0, 6).concat([sp('f-chuva', 3)]), enemyDeck: deck10, playerHeroHp: 30, enemyHeroHp: 30, seed: 4 });
     placeUnit(s, c('hana'), 'player', 0, 0);
     placeUnit(s, c('riku'), 'enemy', 1, 10);
+    placeUnit(s, c('riku'), 'enemy', 0, 10); // v0.75.0: a Chuva de Flechas acerta todos os inimigos (a IA espera ter 2+)
     const d = s.decks.player;
     const si = d.slots.find((x) => x.card.charId === 'f-chuva')!;
     d.hand.pop();
     si.inHand++;
     d.hand.push({ ...si.card, slot: si.slot, wait: 0 });
-    expect(pickSpellTarget(s, 'player', 'f-chuva')?.[0]).toBe(1);
+    expect(pickSpellTarget(s, 'player', 'f-chuva')).not.toBeNull();
     const ctx = new Ctx();
     aiDeploy(s, ctx, 'player');
     expect(ctx.events.some((e) => e.type === 'cast')).toBe(true);

@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { abilityPower } from '../../src/core/abilities';
+import { BALANCE_V2 } from '../../src/core/balanceV2';
+import { spreadStep } from '../../src/core/campaign';
+import { Ctx, act, castSpell, createBattle, onEnter, placeUnit } from '../../src/core/battle';
+import { effectiveAtk } from '../../src/core/battleRules';
+import { PLAYABLE, getChar } from '../../src/core/characters';
+import { createDeck } from '../../src/core/deck';
+import { SPELL_EPICO_COPIES, SPELL_RARO_COPIES, spellStars } from '../../src/core/spells';
+import { statsFor } from '../../src/core/progression';
+import type { BattleState, CardInstance } from '../../src/core/types';
+
+const c = (id: string, stars = getChar(id).minStars): CardInstance => ({ charId: id, stars });
+const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
+
+describe('v0.75.0 — Balanceamento v3', () => {
+  it('ataque e vida vêm direto da tabela (sem ataque em dobro); vida no máximo 25', () => {
+    expect(statsFor(getChar('riku'), 1, 0)).toEqual({ atk: 2, hp: 4 });
+    for (const d of PLAYABLE) for (let s = d.minStars; s <= d.maxStars; s++) expect(statsFor(d, s, 0).hp, d.id).toBeLessThanOrEqual(25);
+  });
+
+  it('habilidade de contagem de raça: +1 de ataque a cada X outros aliados da raça', () => {
+    const s = empty();
+    const m = placeUnit(s, c('masao'), 'player', 0, 0);
+    const base = effectiveAtk(s, m);
+    const per = abilityPower('disciplina', m.stars, 0);
+    const humanos = PLAYABLE.filter((d) => d.race === 'humano' && d.id !== 'masao' && !BALANCE_V2[d.id].aura).slice(0, per * 2);
+    humanos.forEach((d, i) => placeUnit(s, c(d.id), 'player', i % 2, 2 + Math.floor(i / 2)));
+    expect(effectiveAtk(s, m)).toBe(base + 2);
+    // outra raça não conta
+    placeUnit(s, c(PLAYABLE.find((d) => d.race === 'monstro' && !BALANCE_V2[d.id].aura)!.id), 'player', 1, 9);
+    expect(effectiveAtk(s, m)).toBe(base + 2);
+  });
+
+  it('habilidade de raça "−espera": ao entrar, as cartas da raça na mão esperam menos', () => {
+    const s = empty();
+    s.decks.player = createDeck(['riku', 'nara', 'toru', 'daichi', 'sora', 'tobi', 'kael', 'suri', 'hana', 'jin'].map((id) => ({ ...c(id), copies: 1 })), { seed: 1 });
+    const hand = s.decks.player.hand;
+    hand.forEach((h) => (h.wait = 3));
+    const g = placeUnit(s, c('goro'), 'player', 0, 0);
+    onEnter(s, new Ctx(), g);
+    const v = abilityPower('treinamento', g.stars, 0);
+    for (const h of hand) expect(h.wait, h.charId).toBe(getChar(h.charId).race === 'humano' ? 3 - v : 3);
+  });
+
+  it('Dobra Espacial: puxa o inimigo de maior ataque para a frente dos aliados; o Zarek fica no lugar', () => {
+    const s = empty();
+    const z = placeUnit(s, c('zarek'), 'player', 0, 0);
+    placeUnit(s, c('toru'), 'player', 0, 1, { hp: 50 });
+    const weak = placeUnit(s, c('riku'), 'enemy', 1, 3, { atk: 1, hp: 99 });
+    const strong = placeUnit(s, c('riku'), 'enemy', 0, 4, { atk: 9, hp: 99 });
+    act(s, new Ctx(), z);
+    expect([z.row, z.col]).toEqual([0, 0]);
+    expect([strong.row, strong.col]).toEqual([0, 2]);
+    expect(weak.col).toBe(3);
+  });
+
+  it('Tempestade Arcana: dano mágico em todos os inimigos, a cada 3 rodadas', () => {
+    const s = empty();
+    const a = placeUnit(s, c('aethra'), 'player', 0, 0);
+    const foes = [placeUnit(s, c('riku'), 'enemy', 0, 10, { hp: 30 }), placeUnit(s, c('riku'), 'enemy', 1, 11, { hp: 30 })];
+    foes.forEach((f) => (f.magRes = 0));
+    act(s, new Ctx(), a);
+    for (const f of foes) expect(f.hp).toBeLessThan(30);
+    const hp = foes.map((f) => f.hp);
+    act(s, new Ctx(), a); // mesma rodada: não repete
+    expect(foes[1].hp).toBe(hp[1]);
+  });
+
+  it('feitiço: evolui pelas cópias e a raça favorita ganha bônus (Chuva de Flechas: Humano 2, outros 1)', () => {
+    expect([1, SPELL_RARO_COPIES - 1, SPELL_RARO_COPIES, SPELL_EPICO_COPIES].map(spellStars)).toEqual([2, 2, 3, 4]);
+    const shot = (archer: string) => {
+      const s = empty();
+      placeUnit(s, c(archer), 'player', 0, 0);
+      const foes = [placeUnit(s, c('riku'), 'enemy', 0, 10, { hp: 30 }), placeUnit(s, c('riku'), 'enemy', 1, 10, { hp: 30 })];
+      foes.forEach((f) => (f.physRes = 0));
+      s.decks.player = createDeck([{ charId: 'f-chuva', stars: 2, copies: 1 }, ...['riku', 'nara', 'toru', 'daichi', 'sora', 'tobi', 'kael'].map((id) => ({ ...c(id), copies: 1 }))], { seed: 1 });
+      const d = s.decks.player;
+      d.slots[0].inHand++;
+      d.hand.unshift({ ...d.slots[0].card, slot: 0, wait: 0 });
+      const [row, col] = s.units.length ? [0, 1] : [0, 0];
+      expect(castSpell(s, 'player', 0, row, col).ok).toBe(true);
+      return 30 - foes[0].hp;
+    };
+    const human = PLAYABLE.find((d) => d.category === 'arqueiro' && d.race === 'humano')!.id;
+    const other = PLAYABLE.find((d) => d.category === 'arqueiro' && d.race !== 'humano')!.id;
+    expect(shot(human)).toBe(2);
+    expect(shot(other)).toBe(1);
+  });
+
+  it('rival com raridades misturadas: em volta do degrau da fase, as primeiras cartas acima e as últimas abaixo', () => {
+    const steps = Array.from({ length: 10 }, (_, k) => spreadStep(5.5, k, 10));
+    expect(steps).toEqual([6, 6, 6, 6, 6, 5, 5, 5, 5, 5]);
+    const at5 = Array.from({ length: 10 }, (_, k) => spreadStep(5, k, 10));
+    expect(Math.max(...at5) - Math.min(...at5)).toBe(2); // já tem cartas Raras (degrau 6) antes da fase "virar" Raro
+    expect(Math.abs(at5.reduce((a, b) => a + b, 0) / 10 - 5)).toBeLessThanOrEqual(0.1);
+  });
+});

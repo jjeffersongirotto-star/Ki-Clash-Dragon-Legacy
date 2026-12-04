@@ -61,7 +61,7 @@ describe('v0.23.0 — carta sem nível: raridade + degrau ("+" / "++")', () => {
       for (let s = d.minStars; s <= d.maxStars; s++)
         for (let p = 0; p <= MAX_STEP; p++) {
           const [atk, hp] = b.stats[s];
-          expect(statsFor(d, s, p), `${d.id} ${s}/${p}`).toEqual({ atk: (atk + (p === MAX_STEP && s === d.maxStars ? 1 : 0)) * (b.atkFinal ? 1 : ATK_MULT), hp: hp + (p >= 1 ? 1 : 0) + (d.category === 'tanque' ? 1 : 0) }); // v0.73.0: ataque em dobro, tanques +1 de vida
+          expect(statsFor(d, s, p), `${d.id} ${s}/${p}`).toEqual({ atk: (atk + (p === MAX_STEP && s === d.maxStars ? 1 : 0)) * ATK_MULT, hp: hp + (p >= 1 ? 1 : 0) }); // v0.75.0: valores da tabela (sem ataque em dobro nem +1 dos tanques)
         }
     }
     const c = newOwned('riku');
@@ -107,13 +107,13 @@ describe('v0.23.0 — carta sem nível: raridade + degrau ("+" / "++")', () => {
 
   it('habilidades que melhoravam por nível melhoram no degrau equivalente', () => {
     // v0.65.0: valores só pela raridade (o degrau não muda habilidade)
-    expect(abilityPower('lotus', 2, 0)).toBe(2);
-    expect(abilityPower('lotus', 2, 1)).toBe(2);
-    expect(abilityPower('salto', 3, 0)).toBe(2);
-    expect(abilityPower('salto', 3, 1)).toBe(2);
-    // Flecha Dupla (antes +1 no nível 25): junto com o Raro
+    expect(abilityPower('lotus', 5, 0)).toBe(2); // v0.75.0: Lótus 1 até o Épico, 2 do Lendário
+    expect(abilityPower('lotus', 5, 1)).toBe(2);
+    expect(abilityPower('salto', 4, 0)).toBe(2); // v0.75.0: Salto 1 até o Raro, 2 do Épico
+    expect(abilityPower('salto', 4, 1)).toBe(2);
+    // Flecha Dupla (antes +1 no nível 25): sobe no Épico (v0.75.0)
     expect(abilityPower('flechaDupla', 2, 2)).toBe(1);
-    expect(abilityPower('flechaDupla', 3, 0)).toBe(2);
+    expect(abilityPower('flechaDupla', 4, 0)).toBe(2); // v0.75.0: a 2ª flecha passa a 2 no Épico
     // a unidade em campo usa o degrau da carta
     const s = createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
     const u = placeUnit(s, { charId: 'mei', stars: 2, plus: 1 }, 'player', 0, 0);

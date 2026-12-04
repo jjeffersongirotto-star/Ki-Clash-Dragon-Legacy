@@ -49,14 +49,12 @@ export function statMultiplier(stars: number, step = 0): number {
 }
 
 /**
- * v0.73.0 (pedido do jogador: muitas cartas com ataque 1 e a frente travava, ninguém morria) — o ataque de todas as
- * cartas (as suas e as do rival) é o dobro do valor da tabela. A vida não muda.
+ * v0.73.0 dobrou o ataque de todas as cartas; v0.75.0 (Balanceamento v3) acabou com o ataque em dobro: a tabela já tem
+ * os números que aparecem na carta (ataque e vida, inclusive o +1 de vida dos tanques).
  */
-export const ATK_MULT = 2;
+export const ATK_MULT = 1;
 export function statsFor(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {
-  const s = statsBase(def, stars, step);
-  // v0.73.0: tanques com +1 de vida (o ataque dobrou; eles seguram um pouco mais)
-  return { atk: BALANCE_V2[def.id]?.atkFinal ? s.atk : s.atk * ATK_MULT, hp: s.hp + (def.category === 'tanque' ? 1 : 0) };
+  return statsBase(def, stars, step);
 }
 /** valores da tabela (antes do ATK_MULT) */
 export function statsBase(def: CharacterDef, stars: number, step = 0): { atk: number; hp: number } {

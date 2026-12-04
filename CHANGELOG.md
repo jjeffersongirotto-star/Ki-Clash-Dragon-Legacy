@@ -2,6 +2,52 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.0] — 04/12/2026 · Balanceamento v3
+O que faz uma carta especial agora é a **habilidade**, não o tamanho do ataque e da vida. Tudo o que combinamos em `docs/balanceamento-v3*.md` entrou no jogo.
+
+**Cartas (as 120)**
+- Ataque, vida, espera e alcance novos para todas as cartas, carta por carta. **Vida no máximo 25**, ataques quase sempre até 6.
+- **Fim do ataque em dobro:** o número da carta é o que vale na batalha. Os tanques não ganham mais +1 de vida. A vida dos Comandantes também volta à da tabela: a sua vai de 20 a 64 pelo nível.
+- **Lutadores com alcance 2**, para lutar atrás de um tanque. Os assassinos continuam corpo a corpo.
+- **Vorax corpo a corpo** (tanque), com explosão de 5 ao cair.
+- **Thessa e Ghul** ganharam o **Salto Vendaval**.
+
+**Habilidades**
+- Todas com **números fixos** por raridade, em vez de porcentagens. Exemplos: Feixe Perfurante causa 1 a 3 de dano em quem está atrás; Reflexo devolve 1 ou 2; Maldição soma +1 ou +2 ao dano recebido; Execução derrota quem tem 3 ou 4 de vida.
+- **Vingança com limite** pela raridade: +2 no Comum até +5 no Lendário; o Mítico não tem limite.
+- **Novas, de área:** Golpe Amplo (Ryuji), Golpe Atravessado (Nhyra) e Onda de Choque.
+- **Novas, de raça:** cada raça ganhou uma carta que fica mais forte com aliados da raça e outra que, ao entrar, deixa as cartas da raça na mão prontas mais cedo.
+
+  | Raça | Fica mais forte com a raça | Adianta as cartas da raça |
+  |---|---|---|
+  | Humano | Disciplina (Masao) | Treinamento (Goro) |
+  | Extraterrestre | Constelação (Kryx) | Preparação Estelar (Pip) |
+  | Androide | Sincronia (Jin) | Linha de Montagem (Bolt) |
+  | Mago | Ressonância Arcana (Fen) | Estudo Arcano (Celina) |
+  | Monstro | Rei da Matilha (Rhazor) | Chamado da Matilha (Grub) |
+  | Necromante | Legião (Drakon) | Chamado Sombrio (Mira) |
+- **Pilares:**
+  - **Dobra Espacial** (Zarek): a cada 3 rodadas, puxa o inimigo mais perigoso para a frente dos seus aliados.
+  - **Rede de Reparos** (Aegis-Ω): conserta os Androides aliados a cada turno.
+  - **Tempestade Arcana** (Aethra): a cada 3 rodadas, causa dano mágico em todos os inimigos.
+- 18 ícones novos para as habilidades novas.
+
+**Feitiços**
+- Todo feitiço nasce **Incomum** e evolui juntando cópias: **4 cópias = Raro**, **7 = Épico**. Os números sobem a cada raridade.
+- **Raça favorita:** quem lança sendo da raça favorita ganha bônus. Exemplo: a Chuva de Flechas causa 2 de dano lançada por um Humano e 1 pelas outras raças.
+- **5 feitiços novos de raça**, lançados por qualquer carta da raça: Grito de Guerra (Humano), Teleporte (Extraterrestre), Reinicialização (Androide), Fluxo de Mana (Mago) e Frenesi (Monstro). Cada raça fica com 4 feitiços favoritos ou exclusivos.
+- A Coleção mostra a raridade de cada feitiço e quantas cópias faltam para subir. Desmanchar guarda as 7 primeiras cópias.
+
+**Fases**
+- **Baralhos inimigos variados:** fases com uma raça só, com uma raça predominante e mistas. No Normal e no Difícil, cada fase usa os baralhos mais fortes para o nível dela, seja qual for a forma.
+- **Rival com raridades misturadas** (pedido do jogador): as cartas do rival não sobem de raridade todas juntas. O Comandante e as primeiras cartas ficam até 1 degrau acima da força da fase e as últimas até 1 abaixo. As cartas Raras, Épicas e assim por diante começam a aparecer aos poucos, sem salto de uma fase para a outra.
+- **Recompensa da 1ª vitória** (pedido do jogador):
+  - Carta que nasce **Lendária ou Mítica** só aparece para escolher se você **já a tem nos Heróis** (vem mais uma cópia).
+  - Uma Lendária que você ainda não tem aparece com só **1% de chance**.
+  - Se o rival só tem cartas assim, a escolha mostra cartas **Épicas que viram Lendárias**, entregues como Épicas.
+- **Fases recalibradas** com a simulação para as mesmas metas de vitória ao chegar: Fácil 97% → 45%, Normal 55% → 30%, Difícil 50% → 20%.
+- **Correção:** uma cria derrotada não vira outra cria. Com o Olhar Medonho, isso travava a batalha num ciclo sem fim.
+
 ## [0.74.1] — 03/12/2026 · Cópias do Oculus somam
 - **Olhar Medonho:** duas cópias do Oculus em campo agora **somam**. Cada carta inimiga perde 2 de vida (atual e máxima). Quando um Oculus sai, volta o 1 de vida dele.
 - **Olhar Venenoso:** o veneno de Oculus diferentes **soma** (2 Oculus = 4 por rodada). O mesmo Oculus acertando de novo continua só renovando as 2 rodadas.

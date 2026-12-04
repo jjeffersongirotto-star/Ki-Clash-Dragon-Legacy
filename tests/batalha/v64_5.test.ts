@@ -13,15 +13,15 @@ describe('v0.64.5 — ajustes do jogador no editor', () => {
     const v = (id: string) => [getChar(id).wait, getChar(id).range, getChar(id).damageType];
     expect(v('hayato')).toEqual([5, 2, 'fisico']); // v0.67.4: rodadas ajustadas pela força medida
     expect(v('zarek')).toEqual([7, 4, 'magico']); // v0.67.4: espera 7 (v0.65.2: 5)
-    expect(v('kael')).toEqual([8, 4, 'magico']);
+    expect(v('kael')).toEqual([7, 4, 'magico']); // v0.75.0: Balanceamento v3
     expect(getChar('hayato').abilities).not.toContain('critico');
     expect(getChar('zarek').abilities).not.toContain('critico');
     expect(getChar('mimic').abilities).toEqual(['copiador', 'anular', 'investida']); // v0.67.0: Investida abre no Mítico
-    expect([getChar('titanx').wait, getChar('aethra').wait, getChar('mimic').wait]).toEqual([5, 8, 5]); // v0.67.4
+    expect([getChar('titanx').wait, getChar('aethra').wait, getChar('mimic').wait]).toEqual([5, 8, 6]); // v0.75.0
     expect(abilityListHTML(getChar('vharga'), 6)).toContain('totalmente');
   });
 
-  it('Zarek (v0.64.6): sem aliado à frente ataca o mais próximo; com aliado à frente, o mais distante até 4 casas', () => {
+  it('Zarek (v0.75.0): alcance 4, ataca o mais próximo (a mira de longe saiu; agora tem Dobra Espacial)', () => {
     const s = empty();
     const z = placeUnit(s, c('zarek'), 'player', 0, 1);
     expect(rangeOf(z)).toBe(4);
@@ -29,7 +29,8 @@ describe('v0.64.5 — ajustes do jogador no editor', () => {
     const far = placeUnit(s, c('riku'), 'enemy', 0, 5);
     expect(findTarget(s, z)).toBe(near);
     placeUnit(s, c('taro'), 'player', 0, 2);
-    expect(findTarget(s, z)).toBe(far);
+    expect(findTarget(s, z)).toBe(near);
+    expect(far.hp).toBeGreaterThan(0);
   });
 
   it('Kael: Fúria sem limite', () => {

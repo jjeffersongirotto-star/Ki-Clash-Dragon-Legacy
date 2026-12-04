@@ -99,12 +99,33 @@ export type AbilityId =
   | 'impeto'
   // v0.74.0: Oculus (habilidades extremas)
   | 'venenoRapido'
-  | 'praga';
+  | 'praga'
+  // v0.75.0: Balanceamento v3 — ataques em área, habilidades de raça e pilares
+  | 'golpeAmplo'
+  | 'golpeAtravessado'
+  | 'ondaChoque'
+  | 'disciplina'
+  | 'constelacao'
+  | 'sincronia'
+  | 'ressonancia'
+  | 'reiMatilha'
+  | 'legiao'
+  | 'treinamento'
+  | 'prepEstelar'
+  | 'linhaMontagem'
+  | 'estudoArcano'
+  | 'chamadoMatilha'
+  | 'chamadoSombrio'
+  | 'dobraEspacial'
+  | 'redeReparos'
+  | 'tempestadeArcana';
 
 /** v0.17.0: efeitos com duração (contador de rodadas) */
 export type EffectKind = 'veneno' | 'queimadura' | 'atordoado' | 'escudo' | 'anjo'
   // v0.30.0
-  | 'sangramento' | 'lento' | 'congelado' | 'maldicao' | 'imune';
+  | 'sangramento' | 'lento' | 'congelado' | 'maldicao' | 'imune'
+  // v0.75.0: feitiços de raça (Grito de Guerra, Frenesi)
+  | 'forca' | 'frenesi';
 export interface Effect {
   kind: EffectKind;
   /** dano por rodada (veneno/queimadura) ou pontos de escudo que restam */
@@ -214,7 +235,7 @@ export interface Unit {
   auraHp?: number;
   /** v0.74.0: vida tirada pela Praga do Oculus inimigo (volta quando ele sai de campo) */
   pragaHp?: number;
-  used?: { rebuilt?: boolean; dashed?: boolean; teleport?: boolean; copied?: boolean; lastStand?: boolean; charged?: boolean; resTurn?: number; frozenTurn?: number; stunTurn?: number; furia?: number; vinganca?: number; drained?: number };
+  used?: { rebuilt?: boolean; dashed?: boolean; teleport?: boolean; copied?: boolean; lastStand?: boolean; charged?: boolean; resTurn?: number; frozenTurn?: number; stunTurn?: number; furia?: number; vinganca?: number; drained?: number; stormTurn?: number; foldTurn?: number };
 }
 
 export interface Hero {

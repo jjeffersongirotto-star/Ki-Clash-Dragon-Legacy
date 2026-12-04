@@ -30,10 +30,11 @@ describe('v0.67.0 — tabela das 6 raças', () => {
     expect(getChar('kael').range).toBe(4);
   });
   it('cerca de 1/3 das cartas de cada tipo sem habilidade', () => {
-    for (const cat of ['tanque', 'dps', 'arqueiro', 'mago'] as const) {
+    // v0.75.0: os lutadores sem habilidade ganharam habilidades de raça ou o Salto Vendaval (Balanceamento v3)
+    for (const cat of ['tanque', 'arqueiro', 'mago'] as const) {
       const all = PLAYABLE.filter((d) => d.category === cat);
       const none = all.filter((d) => d.abilities.length === 0).length;
-      expect(none / all.length, cat).toBeGreaterThan(0.25);
+      expect(none / all.length, cat).toBeGreaterThan(0.2);
       expect(none / all.length, cat).toBeLessThanOrEqual(0.5); // v0.67.9: o Daisuke saiu dos arqueiros (virou assassino)
     }
   });
@@ -109,7 +110,7 @@ describe('v0.67.0 — habilidades novas', () => {
       expect(s.units.includes(b)).toBe(false);
     }
   });
-  it('Disparo Instável: dano 50%, 100%, 150% ou 200%', () => {
+  it('Disparo Instável: dano 1 a menos, normal, 1 a mais ou 2 a mais (v0.75.0)', () => {
     const seen = new Set<number>();
     for (let seed = 1; seed <= 40; seed++) {
       const s = createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed });
@@ -118,7 +119,7 @@ describe('v0.67.0 — habilidades novas', () => {
       attack(s, new Ctx(), u, t);
       seen.add(50 - t.hp);
     }
-    expect([...seen].sort((a, b) => a - b)).toEqual([2, 4, 6, 8]);
+    expect([...seen].sort((a, b) => a - b)).toEqual([3, 4, 5, 6]);
   });
   it('Arrancada: anda mais na primeira ação', () => {
     const s = empty();
@@ -159,7 +160,7 @@ describe('v0.67.0 — habilidades novas', () => {
     const t = placeUnit(s, c('riku'), 'enemy', 0, 4, { hp: 50 });
     attack(s, new Ctx(), b, t);
     attack(s, new Ctx(), b, t);
-    expect(b.atkMod).toBe(4); // Lendário: +2 por golpe
+    expect(b.atkMod).toBe(2); // v0.75.0: +1 por golpe em todas as raridades
   });
   it('Vorax "Cell": qualquer inimigo derrotado (por qualquer aliado) vira cria, sem limite', () => {
     const s = empty();
@@ -171,14 +172,14 @@ describe('v0.67.0 — habilidades novas', () => {
     }
     expect(s.units.filter((u) => u.charId === 'cria' && u.side === 'player').length).toBe(5);
   });
-  it('v0.67.5: Vorax explode ao morrer com 8 de dano em quem está ao redor', () => {
+  it('v0.67.5: Vorax explode ao morrer com dano extra em quem está ao redor (v0.75.0: 5)', () => {
     const s = empty();
     const v = placeUnit(s, c('vorax'), 'player', 0, 2);
     const e = placeUnit(s, c('riku'), 'enemy', 1, 3, { hp: 20 });
     applyDamage(s, new Ctx(), v, 999, 'fisico', { side: 'enemy' });
-    expect(e.hp).toBe(e.maxHp - 8);
+    expect(e.hp).toBe(e.maxHp - 5);
   });
-  it('Explosão de Ki: aliados +5 de ataque e queimadura', () => {
+  it('Explosão de Ki: aliados ganham ataque e queimadura (v0.75.0: +2 no Épico)', () => {
     const s = empty();
     const k = placeUnit(s, c('riku'), 'player', 0, 0, { atk: 2 });
     s.decks.player = createDeck([{ charId: 'f-explosao-ki', stars: 4, copies: 1 }, ...deck10.slice(0, 7)], { seed: 1 });
@@ -187,7 +188,7 @@ describe('v0.67.0 — habilidades novas', () => {
     d.hand.push({ ...d.slots[0].card, slot: 0, wait: 0 });
     const [row, col] = spellTargets(s, 'player', 'f-explosao-ki')[0];
     expect(castSpell(s, 'player', d.hand.length - 1, row, col).ok).toBe(true);
-    expect(effectiveAtk(s, k)).toBe(7);
+    expect(effectiveAtk(s, k)).toBe(4);
     expect(k.effects?.some((e) => e.kind === 'queimadura')).toBe(true);
   });
   it('anel de aura: verde para quem ajuda aliados, roxo para quem enfraquece inimigos', () => {
