@@ -22,5 +22,10 @@
 12. **A espera é parte do balanceamento** de cada carta.
 13. **Comandantes por último:** a vida deles é ajustada no final, de acordo com as mudanças.
 
+## Decisões sobre cartas e habilidades
+- **"Reduzir em 2 terços" descartado:** as regras acima já baixam os ataques de forma mais equilibrada.
+- **Contra-ataque Crescente** (estilo Goten) só em cartas que **já nascem Lendárias**. Ryuji e Nhyra nascem Épicas e perdem a habilidade; ela vai para cartas Lendárias, a escolher no rebalanceamento.
+- **Vingança com limite pela raridade:** até +2 no Incomum, +1 a cada raridade acima (Raro +3, Épico +4, Lendário +5) e **sem limite no Mítico**. Vale para a Lamenta (Incomum a Épico) e para as outras cartas com Vingança.
+
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
