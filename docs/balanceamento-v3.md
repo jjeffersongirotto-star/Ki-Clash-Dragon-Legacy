@@ -116,5 +116,9 @@ Toda célula tem pelo menos 2 valores: dentro da mesma função e raridade, as c
 - Mago ou arqueiro (5) contra tanque (23): 5 golpes. Contra mago ou arqueiro (6): 2.
 - Assassino (7) contra mago ou arqueiro (6): 1 golpe.
 
+## Cartas mágicas
+
+Ver [balanceamento-v3-magias.md](balanceamento-v3-magias.md).
+
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
