@@ -1,4 +1,4 @@
-import { getChar } from './characters';
+import { PLAYABLE, getChar } from './characters';
 import { BANNERS, BANNER_EXCLUSIVE, rollRarity } from './banner';
 import { isSpell } from './spells';
 import { stepOf } from './progression';
@@ -16,12 +16,32 @@ export const FIRST_PICK_ODDS = BANNERS[0].odds;
 
 export const foePower = (c: FoeEntry) => c.stars * 3 + stepOf(c);
 
-export function firstClearOffer(deck: FoeEntry[], rng: () => number = Math.random, odds: Record<number, number> = FIRST_PICK_ODDS): string[] {
+/**
+ * v0.75.0 (pedido do jogador): carta que nasce Lendária ou Mítica só entra na escolha se o jogador já a tem nos Heróis
+ * (vem mais uma cópia). Com 1% de chance, uma Lendária/Mítica do rival que ele ainda não tem entra numa das vagas.
+ * Se o rival só tem cartas assim, a escolha mostra cartas Épicas que viram Lendárias (entregues como Épicas).
+ */
+export const NEW_LEGEND_CHANCE = 0.01;
+const bornLegend = (id: string) => getChar(id).minStars >= 5;
+
+export function firstClearOffer(deck: FoeEntry[], rng: () => number = Math.random, odds: Record<number, number> = FIRST_PICK_ODDS, owned?: ReadonlySet<string>): string[] {
   // a força de cada personagem = a cópia mais forte dele no baralho do rival
   const best = new Map<string, number>();
+  const newLegends: string[] = [];
   for (const c of deck) {
     if (isSpell(c.charId) || BANNER_EXCLUSIVE.includes(c.charId)) continue;
+    if (owned && bornLegend(c.charId) && !owned.has(c.charId)) {
+      if (!newLegends.includes(c.charId)) newLegends.push(c.charId);
+      continue;
+    }
     best.set(c.charId, Math.max(best.get(c.charId) ?? -1, foePower(c)));
+  }
+  if (!best.size && newLegends.length) {
+    // só Lendárias/Míticas que o jogador não tem: Épicas que chegam ao Lendário, das raças do rival
+    const races = new Set(newLegends.map((id) => getChar(id).race));
+    const epic = PLAYABLE.filter((d) => d.minStars === 4 && d.maxStars >= 5 && !BANNER_EXCLUSIVE.includes(d.id));
+    const same = epic.filter((d) => races.has(d.race));
+    for (const d of same.length >= FIRST_PICK_COUNT ? same : epic) best.set(d.id, 4 * 3);
   }
   const pool = [...best.keys()];
   const out: string[] = [];
@@ -36,6 +56,11 @@ export function firstClearOffer(deck: FoeEntry[], rng: () => number = Math.rando
     let pick = group[group.length - 1];
     for (let i = 0; i < group.length; i++) if ((x -= w[i]) < 0) { pick = group[i]; break; }
     out.push(pick);
+  }
+  if (newLegends.length && rng() < NEW_LEGEND_CHANCE) {
+    const leg = newLegends[Math.floor(rng() * newLegends.length)];
+    if (out.length < FIRST_PICK_COUNT) out.push(leg);
+    else out[out.length - 1] = leg;
   }
   return out;
 }
