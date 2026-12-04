@@ -1952,5 +1952,7 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - O Banner sorteia feitiço só como Incomum. A recompensa de feitiço das fases vai de Incomum a Épico. Os rivais usam feitiços com a raridade da fase (`enemySpellStars`).
 - **Fases do Fácil 11–100:** a forma do baralho rival segue a fase dentro da região. 1ª, 4ª, 7ª e 10ª: só a raça do Comandante. 2ª, 5ª e 8ª: predominante, até 7 da raça. As outras: mistas, até 2 por raça.
 - **Normal e Difícil:** `HARD_DECKS` gerado de novo com baralhos de uma raça, predominantes e mistos. `LADDER_STEPS` recalibrado.
+- **Raridades misturadas no rival** (`spreadStep` em `campaign.ts`), da região 2 do Fácil em diante e no Normal/Difícil: a carta k de n fica no degrau `round(s + 1 − 2·(k + 0,5)/n)`. O Comandante e as primeiras cartas ficam acima e as últimas abaixo, com a média no degrau da fase.
+- **Recompensa da 1ª vitória** (`firstClearOffer`): carta nascida Lendária ou Mítica só entra se o jogador já a tem; com 1% de chance (`NEW_LEGEND_CHANCE`) uma que ele não tem entra numa vaga. Se o rival só tem cartas assim, oferece Épicas que chegam ao Lendário (das raças do rival), entregues como Épicas.
 - **Cria:** uma cria derrotada não gera outra cria.
 

@@ -40,6 +40,11 @@ O que faz uma carta especial agora é a **habilidade**, não o tamanho do ataque
 
 **Fases**
 - **Baralhos inimigos variados:** fases com uma raça só, com uma raça predominante e mistas. No Normal e no Difícil, cada fase usa os baralhos mais fortes para o nível dela, seja qual for a forma.
+- **Rival com raridades misturadas** (pedido do jogador): as cartas do rival não sobem de raridade todas juntas. O Comandante e as primeiras cartas ficam até 1 degrau acima da força da fase e as últimas até 1 abaixo. As cartas Raras, Épicas e assim por diante começam a aparecer aos poucos, sem salto de uma fase para a outra.
+- **Recompensa da 1ª vitória** (pedido do jogador):
+  - Carta que nasce **Lendária ou Mítica** só aparece para escolher se você **já a tem nos Heróis** (vem mais uma cópia).
+  - Uma Lendária que você ainda não tem aparece com só **1% de chance**.
+  - Se o rival só tem cartas assim, a escolha mostra cartas **Épicas que viram Lendárias**, entregues como Épicas.
 - **Fases recalibradas** com a simulação para as mesmas metas de vitória ao chegar: Fácil 97% → 45%, Normal 55% → 30%, Difícil 50% → 20%.
 - **Correção:** uma cria derrotada não vira outra cria. Com o Olhar Medonho, isso travava a batalha num ciclo sem fim.
 
