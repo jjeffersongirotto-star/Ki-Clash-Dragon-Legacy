@@ -1,5 +1,7 @@
 # Balanceamento v3: cartas mágicas (combinado com o jogador em 04/12/2026)
 
+> **Implementado na v0.75.0.** O feitiço evolui juntando cópias: Incomum com 1 a 3, **Raro com 4** e **Épico com 7**.
+
 ## Regras
 * Toda mágica começa **Incomum**, evolui para **Raro** e termina no **Épico**.
 * Quem pode lançar continua sendo definido pelo **papel** (tanque, lutador, assassino, arqueiro, mago, suporte).
@@ -26,7 +28,7 @@
 | Explosão de Ki | Monstro | +1 · +2 · +2 de ataque para todos os aliados e queimadura de 1 por rodada (3 rodadas) | Monstros não sofrem a queimadura |
 | Veneno Mortal | Necromante, Monstro | veneno de 1 · 2 · 2 por rodada (3 rodadas), ignora resistência | +1 por rodada |
 | Golpe nas Sombras | Necromante | 3 · 4 · 5 de dano, ignora resistência | +1 de dano |
-| Chamado da Necropolis | Necromante | traz de volta a última carta derrotada; ela espera 2 rodadas na mão | se a carta for Necromante, volta pronta para jogar |
+| Chamado da Necropolis | Necromante | traz de volta a última carta derrotada; ela espera 2 rodadas na mão | lançado por um Necromante, a carta volta pronta para jogar |
 
 ## Mágicas de raça (só com uma carta da raça em campo)
 

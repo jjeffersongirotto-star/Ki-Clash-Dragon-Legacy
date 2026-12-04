@@ -716,7 +716,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   estudoArcano: { id: 'estudoArcano', name: 'Estudo Arcano', description: 'Ao entrar em campo, as cartas Magos Arcanos da mão perdem espera.', icon: '⏩' },
   chamadoMatilha: { id: 'chamadoMatilha', name: 'Chamado da Matilha', description: 'Ao entrar em campo, as cartas Monstros da mão perdem espera.', icon: '⏩' },
   chamadoSombrio: { id: 'chamadoSombrio', name: 'Chamado Sombrio', description: 'Ao entrar em campo, as cartas Necromantes da mão perdem espera.', icon: '⏩' },
-  dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 3 rodadas, troca de lugar com o inimigo de maior ataque no alcance, puxando-o para perto dos seus aliados.', icon: '🌌' },
+  dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 3 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
   redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
   tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
   pulsoVital: {
@@ -819,7 +819,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   estudoArcano: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Magos Arcanos da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   chamadoMatilha: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Monstros da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   chamadoSombrio: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Necromantes da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
-  dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 3 rodadas (a primeira ao agir pela 1ª vez), troca de lugar com o inimigo de maior ataque no seu alcance, puxando-o para perto dos seus aliados; depois ataca normalmente.' },
+  dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 3 rodadas (a primeira ao agir pela 1ª vez), puxa o inimigo de maior ataque no seu alcance para a casa livre logo à frente dos seus aliados daquela fileira; depois ataca normalmente.' },
   redeReparos: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno, todos os Androides aliados em campo (inclusive ele) recuperam ${v} de vida.` },
   tempestadeArcana: { v: [1, 1, 1, 1, 1, 2], text: (v) => `A cada 3 rodadas (a primeira ao agir pela 1ª vez), causa ${v} de dano mágico em todos os inimigos em campo.` },
 };

@@ -1144,16 +1144,20 @@ function pillarActions(state: BattleState, ctx: Ctx, u: Unit) {
     const foe = state.units
       .filter((e) => e.side !== u.side && e.hp > 0 && !e.isMinion && (e.col - u.col) * d >= 1 && (e.col - u.col) * d <= r && !has(e.abilities, (a) => a.unpushable))
       .sort((a, b) => effectiveAtk(state, b) - effectiveAtk(state, a) || (a.col - b.col) * d || a.uid - b.uid)[0];
+    // v0.75.0: puxa o inimigo para a casa livre logo à frente do aliado mais avançado da fileira dele (perto dos seus
+    // tanques). O Zarek fica onde está (trocar de lugar o deixava no meio dos inimigos e piorava a carta na simulação).
     if (foe) {
-      uu.foldTurn = state.turn;
-      const from: [number, number] = [u.row, u.col];
-      const to: [number, number] = [foe.row, foe.col];
-      foe.row = from[0];
-      foe.col = from[1];
-      u.row = to[0];
-      u.col = to[1];
-      ctx.emit(state, { type: 'move', uid: u.uid, from, to, jumped: true, through: [], text: `🌌 ${nameOf(u)} dobra o espaço e troca de lugar com ${nameOf(foe)}!` });
-      ctx.emit(state, { type: 'move', uid: foe.uid, from: to, to: from, jumped: true, through: [], text: `  ${nameOf(foe)} é puxado para perto dos aliados de ${nameOf(u)}.` });
+      const allies = state.units.filter((a) => a.side === u.side && a.hp > 0 && a.row === foe.row);
+      const front = allies.length ? Math.max(...allies.map((a) => a.col * d)) * d : u.col;
+      let col = front + d;
+      while ((foe.col - col) * d > 0 && unitAt(state, foe.row, col)) col += d;
+      if ((foe.col - col) * d > 0 && inBoard(state, foe.row, col)) {
+        uu.foldTurn = state.turn;
+        const from: [number, number] = [foe.row, foe.col];
+        foe.col = col;
+        ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `🌌 ${nameOf(u)} dobra o espaço!` });
+        ctx.emit(state, { type: 'move', uid: foe.uid, from, to: [foe.row, col], jumped: true, through: [], text: `  ${nameOf(foe)} é puxado para perto dos aliados de ${nameOf(u)}.` });
+      }
     }
   }
 }

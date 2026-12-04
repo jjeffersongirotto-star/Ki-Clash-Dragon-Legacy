@@ -1,6 +1,6 @@
 # Balanceamento v3: diretrizes (combinadas com o jogador em 04/12/2026)
 
-> Ainda não aplicado. Serve de base para o rebalanceamento das 120 cartas.
+> **Implementado na v0.75.0.**
 
 ## Ideia central
 - Hoje o **ataque e a vida decidem mais que as habilidades**. Tem que ser o contrário: o que faz uma carta especial é a **habilidade**.
