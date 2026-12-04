@@ -92,7 +92,7 @@ Valores **como aparecem na carta** (sem o ataque em dobro), na raridade indicada
 | Assassino | 2–3 | 2–4 | 3–4 | 4–5 | 5–7 | 6–8 |
 | Mago (longe) | 1–2 | 1–3 | 2–3 | 3–4 | 3–5 | 4–6 |
 | Arqueiro (longe) | 1–2 | 1–3 | 2–3 | 3–4 | 3–5 | 4–6 |
-| Suporte | 1–2 | 1–2 | 1–2 | 1–3 | 1–3 | 1–3 |
+| Suporte (de longe ou de perto) | 1–2 | 1–2 | 1–2 | 1–3 | 1–3 | 1–3 |
 
 **Vida**
 | Função | C | I | R | É | L | M |
@@ -100,26 +100,21 @@ Valores **como aparecem na carta** (sem o ataque em dobro), na raridade indicada
 | Tanque | 6–8 | 8–10 | 10–13 | 13–17 | 17–21 | 20–25 |
 | Lutador | 3–5 | 4–6 | 5–8 | 7–10 | 9–12 | 11–14 |
 | Assassino | 2–3 | 2–5 | 4–6 | 5–8 | 7–10 | 9–12 |
-| Mago | 2–4 | 3–5 | 4–6 | 5–7 | 6–8 | 7–9 |
-| Arqueiro | 2–4 | 3–5 | 4–6 | 5–7 | 6–8 | 7–9 |
-| Suporte | 3–5 | 4–6 | 5–7 | 6–9 | 7–11 | 8–13 |
+| Mago | 2–3 | 2–4 | 3–5 | 4–5 | 4–6 | 5–7 |
+| Arqueiro | 2–3 | 2–4 | 3–5 | 4–5 | 4–6 | 5–7 |
+| Suporte de longe | 2–3 | 2–4 | 3–5 | 4–5 | 4–6 | 5–7 |
+| Suporte de perto | 3–5 | 4–6 | 5–7 | 6–9 | 7–11 | 8–13 |
 
-**Espera** (pela raridade em que a carta nasce)
-| Função | C | I | R | É | L |
-|---|---|---|---|---|---|
-| Tanque | 1–2 | 1–2 | 2–3 | 3–4 | 4–6 |
-| Lutador | 1–2 | 1–2 | 2–3 | 2–4 | 3–6 |
-| Assassino | 1–2 | 1–2 | 2–3 | 2–3 | 3–5 |
-| Mago | 1–3 | 2–3 | 2–3 | 3–4 | 5–7 |
-| Arqueiro | 1–3 | 2–3 | 2–3 | 3–4 | 4–6 |
-| Suporte | 1–2 | 1–2 | 1–3 | 2–4 | 3–5 |
+**Espera:** não depende da raridade. Sai da **soma de tudo**: ataque, vida e habilidades. Carta fraca ou sem habilidade entra cedo; carta forte ou com habilidade muito boa entra mais tarde, em qualquer raridade.
+
+**Quem ataca de longe** (magos, arqueiros e suportes de longe) tem pouca vida: **6, no máximo 7**.
 
 Toda célula tem pelo menos 2 valores: dentro da mesma função e raridade, as cartas se espalham pela faixa conforme as habilidades e o papel, para não ficarem iguais.
 
 **Golpes para derrubar (Mítico, conferência das faixas)**
 - Lutador (6) contra tanque (23): 4 golpes. Contra lutador (12): 2.
-- Mago ou arqueiro (5) contra tanque (23): 5 golpes. Contra mago ou arqueiro (8): 2.
-- Assassino (7) contra mago ou arqueiro (8): 1 a 2 golpes.
+- Mago ou arqueiro (5) contra tanque (23): 5 golpes. Contra mago ou arqueiro (6): 2.
+- Assassino (7) contra mago ou arqueiro (6): 1 golpe.
 
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
