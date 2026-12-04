@@ -22,6 +22,7 @@
     - São 121 personagens, de 0,5 a 1,5 MB cada, o que soma 60 a 180 MB. Melhor baixar os modelos quando forem usados, em vez de colocar todos no APK.
   - **Licenças:** o Tripo grátis é só para uso não comercial. Antes de usar o Hunyuan3D, ler a licença da Tencent. O Mixamo é grátis e permite uso comercial.
   - O resumo completo da pesquisa (ferramentas, preços e fontes) foi enviado pelo jogador em 03/12/2026, no arquivo "Ki-Clash: modelos 3D na arena".
+- **Balanceamento v3 das 120 cartas** (combinado em 04/12/2026): as diretrizes estão em [docs/balanceamento-v3.md](docs/balanceamento-v3.md). Os grupos (raças) ainda vão ser debatidos.
 
 ## ❓ Para decidir
 - **Quem não faz as Missões diárias nem a Torre trava bem mais** (v0.72.0). A dificuldade foi recalibrada contando com elas. Sem elas, no simulador, a vitória ao chegar cai para 7 a 15% no fim do Fácil, e zerar o Difícil leva cerca de 430 dias, contra cerca de 114 dias para quem faz.
