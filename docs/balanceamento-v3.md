@@ -55,5 +55,31 @@
 - A 1ª e a 2ª têm a mesma força; a 3ª é mais forte.
 - Outras habilidades podem ser criadas.
 
+- **Aprovadas (04/12/2026):** Golpe Amplo (ao lado), Golpe Atravessado (atrás) e Onda de Choque (ao lado e atrás, mais forte). A Brasa e o Feixe Perfurante são revistos para não repetir essas habilidades.
+- **Cartas-pilar:** definidas na revisão de cada raça.
+
+## Habilidades com números concretos (sem porcentagem de quantidade)
+O jogador precisa ver o número: "+30% de ataque" num ataque 8 não diz quanto é. Toda habilidade que mexe em **quantidade** (dano, vida, cura) passa a mostrar **um número por raridade**. A **chance** (crítico, congelar, atordoar, reconstruir) continua em %, porque é probabilidade. Os valores saem na revisão de cada raça, já na escala nova de ataque.
+
+| Habilidade | Hoje (%) | Passa a ser |
+|---|---|---|
+| Golpe Amplo / Atravessado / Onda de Choque | — | X de dano em cada alvo extra |
+| Feixe Perfurante | 50–100% do dano nos de trás | X de dano nos de trás |
+| Raio em Cadeia | 60% e 30% do dano | X e Y de dano |
+| Maldição | +25–50% de dano recebido | +X de dano em cada golpe recebido |
+| Reflexo de Magia | −30–50% do dano mágico, devolve | −X de dano mágico, devolve X |
+| Protetor | recebe 30–50% do dano dos vizinhos | recebe até X do dano de cada golpe nos vizinhos |
+| Vampirismo | cura 25–40% do dano causado | cura X a cada golpe que causa dano |
+| Renascer | volta com 30–60% da vida | volta com X de vida |
+| Ressurreição | traz de volta com 50% da vida | traz de volta com X de vida |
+| Execução | derrota com 25–30% da vida ou menos | derrota com X de vida ou menos |
+| Disparo Instável | 50/100/150/200% do dano | dano a mais ou a menos, em números (ex.: −2, 0, +2, +4) |
+
+## Cartas de apoio ao grupo
+Cada raça tem cartas que fortalecem **o próprio grupo**:
+- **+vida** para a raça (como a Aura de Vida de hoje);
+- **+ataque** para a raça (como a Aura de Ataque);
+- **−espera:** diminui as rodadas de espera das cartas da raça que estão na mão (nova, versão de raça da Preparação).
+
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
