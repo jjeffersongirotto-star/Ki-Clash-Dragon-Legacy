@@ -13,7 +13,7 @@
  * cada região e pelo pacote do tutorial. O baralho usa até 3 cópias, mas só as que você tem; as que sobram ficam
  * no 🎒 Inventário e podem ser desmanchadas (em Orbes, como o Desmanchar geral dos personagens).
  */
-import type { Category } from './types';
+import type { Category, Race } from './types';
 
 export type SpellTarget = 'enemy' | 'ally' | 'row' | 'none';
 
@@ -30,8 +30,12 @@ export interface SpellDef {
   description: string;
   /** v0.41.0: raridade da carta de feitiço (1 Comum … 4 Épico): em que raridade ela sai no Banner */
   rarity: number;
-  /** v0.67.8: raridade final (máxima) definida no editor TEMP; sem ela, = rarity. Ainda sem efeito na batalha. */
+  /** raridade final (máxima). v0.75.0: o feitiço evolui juntando cópias (ver spellStars) */
   maxRarity?: number;
+  /** v0.75.0: raças favoritas — o efeito ganha bônus quando quem lança é de uma delas */
+  fav?: Race[];
+  /** v0.75.0: feitiço de raça — só com uma carta dessa raça em campo (qualquer tipo); ela conjura */
+  race?: Race;
 }
 
 export type SpellNumKey =
@@ -42,31 +46,39 @@ export type SpellNumKey =
 export const SPELL_PREFIX = 'f-';
 
 export const SPELLS: SpellDef[] = [
+  // v0.75.0 (Balanceamento v3): números fixos por raridade (Incomum · Raro · Épico) e raça favorita (bônus quando quem
+  // lança é dessa raça). Todo feitiço nasce Incomum e evolui juntando cópias (4 → Raro, 7 → Épico).
   // ---- DPS ----
-  { id: 'f-investida', name: 'Investida de Ki', icon: '💨', categories: ['dps'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo qualquer sofre 250% do ataque do conjurador (físico) e é empurrado 1 casa para trás.', rarity: 2 },
-  { id: 'f-giratoria', name: 'Lâmina Giratória', icon: '🌪', categories: ['dps', 'assassino'], cost: 3, target: 'row', damageType: 'fisico', description: 'Todos os inimigos da fileira escolhida sofrem 120% do ataque do conjurador (físico).', rarity: 3 },
+  { id: 'f-investida', name: 'Investida de Ki', icon: '💨', categories: ['dps'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo qualquer sofre 3 · 4 · 5 de dano (físico) e é empurrado 1 casa para trás. Humano: +1 de dano.', rarity: 2, maxRarity: 4, fav: ['humano'] },
+  { id: 'f-giratoria', name: 'Lâmina Giratória', icon: '🌪', categories: ['dps', 'assassino'], cost: 3, target: 'row', damageType: 'fisico', description: 'Todos os inimigos da fileira escolhida sofrem 1 · 2 · 2 de dano (físico). Extraterrestre ou Androide: +1 de dano.', rarity: 2, maxRarity: 4, fav: ['extraterrestre', 'androide'] },
   // ---- Tanque ----
-  { id: 'f-muralha', name: 'Muralha', icon: '🧱', categories: ['tanque'], cost: 2, target: 'ally', description: 'Um aliado ganha escudo temporário igual a 80% da vida máxima do conjurador, por 2 rodadas.', rarity: 1 },
-  { id: 'f-tremor', name: 'Tremor', icon: '🌋', categories: ['tanque', 'dps'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 100% do ataque do conjurador, fica atordoado (perde a próxima ação) e é empurrado 1 casa.', rarity: 3 },
+  { id: 'f-muralha', name: 'Muralha', icon: '🧱', categories: ['tanque'], cost: 2, target: 'ally', description: 'Um aliado ganha um escudo de 3 · 4 · 5 por 2 rodadas. Androide: +2 de escudo.', rarity: 2, maxRarity: 4, fav: ['androide'] },
+  { id: 'f-tremor', name: 'Tremor', icon: '🌋', categories: ['tanque', 'dps'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 1 · 2 · 2 de dano, fica atordoado (perde a próxima ação) e é empurrado 1 casa. Monstro: +1 de dano.', rarity: 2, maxRarity: 4, fav: ['monstro'] },
   // ---- Arqueiro ----
-  { id: 'f-chuva', name: 'Chuva de Flechas', icon: '🏹', categories: ['arqueiro'], cost: 3, target: 'row', damageType: 'fisico', description: 'Todos os inimigos da fileira escolhida sofrem 100% do ataque do conjurador (físico).', rarity: 2 },
-  { id: 'f-flecha-veneno', name: 'Flecha Envenenada', icon: '🧪', categories: ['arqueiro', 'assassino'], cost: 2, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 80% do ataque do conjurador e fica envenenado: 60% do ataque por rodada, por 3 rodadas.', rarity: 1 },
+  { id: 'f-chuva', name: 'Chuva de Flechas', icon: '🏹', categories: ['arqueiro'], cost: 3, target: 'none', damageType: 'fisico', description: 'Todos os inimigos em campo sofrem 1 · 1 · 2 de dano (físico). Humano: +1 de dano.', rarity: 2, maxRarity: 4, fav: ['humano'] },
+  { id: 'f-flecha-veneno', name: 'Flecha Envenenada', icon: '🧪', categories: ['arqueiro', 'assassino'], cost: 2, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 1 de dano e fica envenenado: 1 · 1 · 2 por rodada, por 3 rodadas. Mago Arcano ou Necromante: +1 de veneno.', rarity: 2, maxRarity: 4, fav: ['mago', 'necromante'] },
   // ---- Mago ----
-  { id: 'f-bola-fogo', name: 'Bola de Fogo', icon: '☄️', categories: ['mago'], cost: 3, target: 'enemy', damageType: 'magico', description: 'Um inimigo sofre 200% do ataque do conjurador (mágico) e queima: 50% por rodada, por 2 rodadas.', rarity: 3 },
-  { id: 'f-raio', name: 'Raio Paralisante', icon: '⚡', categories: ['mago', 'suporte'], cost: 3, target: 'enemy', damageType: 'magico', description: 'Um inimigo sofre 130% do ataque do conjurador (mágico) e fica atordoado (perde a próxima ação).', rarity: 3 },
+  { id: 'f-bola-fogo', name: 'Bola de Fogo', icon: '☄️', categories: ['mago'], cost: 3, target: 'enemy', damageType: 'magico', description: 'Um inimigo sofre 3 · 4 · 4 de dano (mágico) e pega fogo: 1 por rodada, por 2 rodadas. Mago Arcano: queimadura de 2.', rarity: 2, maxRarity: 4, fav: ['mago'] },
+  { id: 'f-raio', name: 'Raio Paralisante', icon: '⚡', categories: ['mago', 'suporte'], cost: 3, target: 'enemy', damageType: 'magico', description: 'Um inimigo sofre 1 · 2 · 2 de dano (mágico) e fica atordoado (perde a próxima ação). Extraterrestre ou Mago Arcano: atordoa por 2 rodadas.', rarity: 2, maxRarity: 4, fav: ['extraterrestre', 'mago'] },
   // ---- Assassino ----
-  { id: 'f-veneno', name: 'Veneno Mortal', icon: '☠️', categories: ['assassino'], cost: 2, target: 'enemy', description: 'Um inimigo fica envenenado: 100% do ataque do conjurador por rodada, por 3 rodadas (o veneno ignora resistência).', rarity: 2 },
-  { id: 'f-sombras', name: 'Golpe nas Sombras', icon: '🗡️', categories: ['assassino'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 250% do ataque do conjurador, ignorando toda a resistência.', rarity: 4 },
+  { id: 'f-veneno', name: 'Veneno Mortal', icon: '☠️', categories: ['assassino'], cost: 2, target: 'enemy', description: 'Um inimigo fica envenenado: 1 · 2 · 2 por rodada, por 3 rodadas (o veneno ignora resistência). Necromante ou Monstro: +1 por rodada.', rarity: 2, maxRarity: 4, fav: ['necromante', 'monstro'] },
+  { id: 'f-sombras', name: 'Golpe nas Sombras', icon: '🗡️', categories: ['assassino'], cost: 3, target: 'enemy', damageType: 'fisico', description: 'Um inimigo sofre 3 · 4 · 5 de dano, ignorando toda a resistência. Necromante: +1 de dano.', rarity: 2, maxRarity: 4, fav: ['necromante'] },
   // ---- Suporte ----
-  { id: 'f-cura', name: 'Cura em Massa', icon: '💖', categories: ['suporte'], cost: 2, target: 'row', description: 'Cura os aliados da fileira escolhida em 50% da vida máxima de cada um.', rarity: 1 },
-  { id: 'f-anjo', name: 'Anjo da Guarda', icon: '👼', categories: ['suporte'], cost: 3, target: 'ally', description: 'Protege um aliado: na próxima vez que ele cairia, fica com 1 de vida (uma vez; dura até ser usado).', rarity: 4 },
-  // ---- v0.67.0 ----
-  { id: 'f-explosao-ki', name: 'Explosão de Ki', icon: '🔥', categories: ['dps', 'assassino'], cost: 4, target: 'none', description: 'Todos os aliados em campo ganham +5 de ataque até o fim da batalha, mas queimam: 2 de dano por rodada, por 3 rodadas.', rarity: 4 },
-  { id: 'f-necropolis', name: 'Chamado da Necropolis', icon: '⚰️', categories: ['suporte', 'mago'], cost: 3, target: 'none', description: 'Traz de volta da Necropolis a última carta aliada derrotada: volta para a mão já pronta (ou para o baralho, com a mão cheia).', rarity: 4 },
+  { id: 'f-cura', name: 'Cura em Massa', icon: '💖', categories: ['suporte'], cost: 2, target: 'row', description: 'Cura 2 · 3 · 4 de vida de cada aliado da fileira escolhida. Androide: +1 de cura.', rarity: 2, maxRarity: 4, fav: ['androide'] },
+  { id: 'f-anjo', name: 'Anjo da Guarda', icon: '👼', categories: ['suporte'], cost: 3, target: 'ally', description: 'Protege um aliado: na próxima vez que ele cairia, fica com 1 de vida (uma vez; dura até ser usado). Extraterrestre ou Humano: fica com 3 de vida.', rarity: 2, maxRarity: 4, fav: ['extraterrestre', 'humano'] },
+  // ---- Cruzados raros ----
+  { id: 'f-explosao-ki', name: 'Explosão de Ki', icon: '🔥', categories: ['dps', 'assassino'], cost: 4, target: 'none', description: 'Todos os aliados em campo ganham +1 · +2 · +2 de ataque até o fim da batalha, mas queimam: 1 de dano por rodada, por 3 rodadas. Monstro: os Monstros aliados não queimam.', rarity: 2, maxRarity: 4, fav: ['monstro'] },
+  { id: 'f-necropolis', name: 'Chamado da Necropolis', icon: '⚰️', categories: ['suporte', 'mago'], cost: 3, target: 'none', description: 'Traz de volta da Necropolis a última carta aliada derrotada: volta para a mão com 2 rodadas de espera (ou para o baralho, com a mão cheia). Necromante: volta pronta para jogar.', rarity: 2, maxRarity: 4, fav: ['necromante'] },
+  // ---- v0.75.0: feitiços de raça (precisam de uma carta da raça em campo, de qualquer tipo) ----
+  { id: 'f-grito', name: 'Grito de Guerra', icon: '📣', categories: [], race: 'humano', cost: 3, target: 'none', description: 'Os Humanos aliados em campo ganham +1 · +1 · +2 de ataque por 2 rodadas.', rarity: 2, maxRarity: 4 },
+  { id: 'f-teleporte', name: 'Teleporte', icon: '🌀', categories: [], race: 'extraterrestre', cost: 2, target: 'ally', description: 'Teleporta um aliado: ferido (metade da vida ou menos), vai para a casa livre mais recuada da fileira dele; senão, para a casa livre logo à frente do inimigo mais próximo da fileira. No Raro também cura 2, no Épico 3.', rarity: 2, maxRarity: 4 },
+  { id: 'f-reinicializacao', name: 'Reinicialização', icon: '🔄', categories: [], race: 'androide', cost: 2, target: 'ally', description: 'Um Androide aliado recupera 3 · 4 · 6 de vida e perde todos os efeitos ruins (veneno, queimadura, atordoamento…).', rarity: 2, maxRarity: 4 },
+  { id: 'f-fluxo-mana', name: 'Fluxo de Mana', icon: '🌀', categories: [], race: 'mago', cost: 2, target: 'none', description: 'Cartas da sua mão esperam 1 rodada a menos: 1 carta (a de maior espera) no Incomum, 2 no Raro e a mão toda no Épico.', rarity: 2, maxRarity: 4 },
+  { id: 'f-frenesi', name: 'Frenesi', icon: '🩸', categories: [], race: 'monstro', cost: 3, target: 'ally', description: 'Um Monstro aliado ganha +1 · +2 · +2 de ataque por 2 rodadas e recupera 1 · 1 · 2 de vida a cada golpe que acerta nesse tempo.', rarity: 2, maxRarity: 4 },
 ];
 
 /** v0.41.0: feitiços que saem no Banner numa raridade */
-export const spellsAt = (r: number) => SPELLS.filter((s) => s.rarity === r).map((s) => s.id);
+export const spellsAt = (r: number) => SPELLS.filter((s) => r >= s.rarity && r <= (s.maxRarity ?? s.rarity)).map((s) => s.id); // v0.75.0: Incomum a Épico
 
 export const SPELL_BY_ID: Record<string, SpellDef> = Object.fromEntries(SPELLS.map((s) => [s.id, s]));
 export const isSpell = (id: string) => id.startsWith(SPELL_PREFIX) && !!SPELL_BY_ID[id];
@@ -75,9 +87,37 @@ export const getSpell = (id: string) => {
   if (!s) throw new Error(`Feitiço desconhecido: ${id}`);
   return s;
 };
-/** percentuais usados pelos feitiços (um lugar só para o REGRAS e os testes). v0.67.8: mutável — o editor TEMP dos feitiços troca os valores. */
+/**
+ * v0.75.0: números dos feitiços no Incomum (o editor TEMP troca estes); `SPELL_UP` soma no Raro e no Épico.
+ * Os nomes antigos (porcentagens) continuam como chaves: agora são números fixos.
+ */
 export const SPELL_NUM: Record<SpellNumKey, number> = {
-  investida: 250, giratoria: 120, muralhaHp: 80, muralhaTurns: 2, tremor: 100, chuva: 100,
-  flechaHit: 80, flechaDot: 60, flechaTurns: 3, bolaHit: 200, bolaDot: 50, bolaTurns: 2,
-  raio: 130, veneno: 100, venenoTurns: 3, sombras: 250, cura: 50, kiAtk: 5, kiBurn: 2, kiTurns: 3,
+  investida: 3, giratoria: 1, muralhaHp: 3, muralhaTurns: 2, tremor: 1, chuva: 1,
+  flechaHit: 1, flechaDot: 1, flechaTurns: 3, bolaHit: 3, bolaDot: 1, bolaTurns: 2,
+  raio: 1, veneno: 1, venenoTurns: 3, sombras: 3, cura: 2, kiAtk: 1, kiBurn: 1, kiTurns: 3,
 };
+/** v0.75.0: quanto soma no Raro e no Épico (sobre o Incomum) */
+export const SPELL_UP: Partial<Record<SpellNumKey, [number, number]>> = {
+  investida: [1, 2], giratoria: [1, 1], muralhaHp: [1, 2], tremor: [1, 1], chuva: [0, 1], flechaDot: [0, 1],
+  bolaHit: [1, 1], raio: [1, 1], veneno: [1, 1], sombras: [1, 2], cura: [1, 2], kiAtk: [1, 1],
+};
+/** Número do feitiço na raridade (2 Incomum · 3 Raro · 4 Épico). */
+export function spellNum(k: SpellNumKey, stars: number): number {
+  const up = SPELL_UP[k];
+  const r = Math.max(2, Math.min(4, stars));
+  return SPELL_NUM[k] + (up && r >= 3 ? up[r - 3] : 0);
+}
+/** v0.75.0: números dos feitiços de raça (Incomum · Raro · Épico) */
+export const RACE_SPELL_VALS = {
+  grito: [1, 1, 2],
+  teleporteCura: [0, 2, 3],
+  reinicializacao: [3, 4, 6],
+  fluxo: [1, 2, 99],
+  frenesiAtk: [1, 2, 2],
+  frenesiCura: [1, 1, 2],
+};
+export const raceSpellVal = (k: keyof typeof RACE_SPELL_VALS, stars: number) => RACE_SPELL_VALS[k][Math.max(2, Math.min(4, stars)) - 2];
+/** v0.75.0: o feitiço evolui juntando cópias — Incomum, Raro com 4 cópias, Épico com 7. */
+export const SPELL_RARO_COPIES = 4;
+export const SPELL_EPICO_COPIES = 7;
+export const spellStars = (copies: number) => (copies >= SPELL_EPICO_COPIES ? 4 : copies >= SPELL_RARO_COPIES ? 3 : 2);

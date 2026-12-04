@@ -95,6 +95,25 @@ export const ABILITY_INFO: Record<AbilityId, { g: AbilityGroup; b: string }> = {
   impeto: { g: H, b: 'Ganha ataque a cada golpe que acerta' },
   venenoRapido: { g: L, b: 'Envenena por duas rodadas quem acerta' },
   praga: { g: L, b: 'Tira vida de todos os inimigos enquanto está em campo' },
+  // v0.75.0: Balanceamento v3
+  golpeAmplo: { g: P, b: 'O golpe também acerta o inimigo da outra fileira na mesma coluna' },
+  golpeAtravessado: { g: P, b: 'O golpe também acerta quem está logo atrás do alvo' },
+  ondaChoque: { g: P, b: 'O golpe acerta também o inimigo de cima ou de baixo e o de trás' },
+  disciplina: { g: H, b: 'Ganha ataque conforme o número de Humanos aliados em campo' },
+  constelacao: { g: H, b: 'Ganha ataque conforme o número de Extraterrestres aliados em campo' },
+  sincronia: { g: H, b: 'Ganha ataque conforme o número de Androides aliados em campo' },
+  ressonancia: { g: H, b: 'Ganha ataque conforme o número de Magos aliados em campo' },
+  reiMatilha: { g: H, b: 'Ganha ataque conforme o número de Monstros aliados em campo' },
+  legiao: { g: H, b: 'Ganha ataque conforme o número de Necromantes aliados em campo' },
+  treinamento: { g: H, b: 'Ao entrar, as cartas Humanas da mão ficam prontas mais cedo' },
+  prepEstelar: { g: H, b: 'Ao entrar, as cartas Extraterrestres da mão ficam prontas mais cedo' },
+  linhaMontagem: { g: H, b: 'Ao entrar, as cartas Androides da mão ficam prontas mais cedo' },
+  estudoArcano: { g: H, b: 'Ao entrar, as cartas de Mago da mão ficam prontas mais cedo' },
+  chamadoMatilha: { g: H, b: 'Ao entrar, as cartas de Monstro da mão ficam prontas mais cedo' },
+  chamadoSombrio: { g: H, b: 'Ao entrar, as cartas Necromantes da mão ficam prontas mais cedo' },
+  dobraEspacial: { g: L, b: 'De tempos em tempos troca de lugar com o inimigo mais forte ao alcance' },
+  redeReparos: { g: H, b: 'Conserta um pouco da vida dos Androides aliados a cada turno' },
+  tempestadeArcana: { g: L, b: 'De tempos em tempos causa dano mágico em todos os inimigos' },
 } as Record<AbilityId, { g: AbilityGroup; b: string }>;
 export const groupOf = (id: string): AbilityGroup => ABILITY_INFO[id as AbilityId]?.g ?? 'hibrido';
 export const blurbOf = (id: string): string => ABILITY_INFO[id as AbilityId]?.b ?? '';

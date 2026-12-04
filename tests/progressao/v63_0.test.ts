@@ -61,13 +61,14 @@ describe('v0.63.0 — trocas de raridade, Regra de Origem, Espera e habilidades 
   });
 
   it('habilidades: Épico/Lendário ganham +1 ao subir; Mítico tem 3', () => {
-    expect(abilitiesAt(getChar('ryuji'), 4)).not.toContain('contraCrescente');
-    expect(abilitiesAt(getChar('ryuji'), 5)).toContain('contraCrescente');
+    // v0.75.0: o Ryuji abre o Golpe Amplo no Lendário (o Contra-ataque Crescente foi para o Kenji, que nasce Lendário)
+    expect(abilitiesAt(getChar('ryuji'), 4)).not.toContain('golpeAmplo');
+    expect(abilitiesAt(getChar('ryuji'), 5)).toContain('golpeAmplo');
     for (const d of PLAYABLE.filter((x) => x.minStars >= 6 && !BALANCE_V2[x.id].manual)) expect(d.abilities.filter((a) => a !== 'longoAlcance').length, d.id).toBeGreaterThanOrEqual(3);
     // a unidade em campo só tem o que já foi desbloqueado
     const s = empty();
-    expect(placeUnit(s, c('ryuji', 4), 'player', 0, 0).abilities).not.toContain('contraCrescente');
-    expect(placeUnit(s, c('ryuji', 6), 'player', 1, 0).abilities).toContain('contraCrescente');
+    expect(placeUnit(s, c('ryuji', 4), 'player', 0, 0).abilities).not.toContain('golpeAmplo');
+    expect(placeUnit(s, c('ryuji', 6), 'player', 1, 0).abilities).toContain('golpeAmplo');
     // a carta mostra a habilidade bloqueada apagada
     expect(cardHTML(c('ryuji', 4))).toContain('ck-ab lk');
     expect(cardHTML(c('ryuji', 5))).not.toContain('ck-ab lk');
@@ -76,16 +77,17 @@ describe('v0.63.0 — trocas de raridade, Regra de Origem, Espera e habilidades 
   it('v0.67.0: Contra-ataque Crescente (estilo Goten): golpeia antes, ganha ataque e empurra; o agressor só bate se ainda alcançar', () => {
     const s = empty();
     const d = placeUnit(s, c('ryuji', 5), 'enemy', 0, 6, { atk: 3, hp: 50 });
+    d.abilities = ['contraCrescente', 'furia']; // v0.75.0: o Contra-ataque Crescente ficou no Kenji
     const a = placeUnit(s, c('riku'), 'player', 0, 5, { atk: 2, hp: 3 });
     attack(s, new Ctx(), a, d);
     // golpe antes: Riku (3 de vida) cai e não chega a bater
     expect(a.hp).toBeLessThanOrEqual(0);
     expect(d.hp).toBe(50);
-    expect(d.atkMod).toBe(2 + 1); // +2 do contra-ataque (Lendário) e +1 da Fúria (derrubou o Riku)
+    expect(d.atkMod).toBe(1 + 1); // v0.75.0: +1 do contra-ataque (Lendário) e +1 da Fúria (derrubou o Riku)
     // empurrado 2 casas e fora do alcance: não bate
     const b = placeUnit(s, c('toru'), 'player', 0, 5, { atk: 2, hp: 40 });
     attack(s, new Ctx(), b, d);
-    expect(d.atkMod).toBe(5);
+    expect(d.atkMod).toBe(3);
     expect(b.col).toBe(3);
     expect(d.hp).toBe(50);
     // preso por quem está atrás: não é empurrado e completa o ataque

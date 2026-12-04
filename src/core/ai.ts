@@ -1,5 +1,5 @@
 import { getChar } from './characters';
-import { castSpell, Ctx, deploy, DEPLOY_DEPTH, effectOf, enemyOf, spellTargets, unitAt, waitOf } from './battle';
+import { BAD_EFFECTS, castSpell, Ctx, deploy, DEPLOY_DEPTH, effectOf, enemyOf, spellTargets, unitAt, waitOf } from './battle';
 import { getSpell, isSpell } from './spells';
 import { has } from './abilities';
 import { nextRandom } from './rng';
@@ -88,6 +88,17 @@ export function pickSpellTarget(state: BattleState, side: Side, spellId: string)
     const mine = cells.map(([r, c]) => at(r, c));
     const pool = spellId === 'f-anjo' ? mine.filter((u) => !effectOf(u, 'anjo')) : mine;
     if (!pool.length) return null;
+    // v0.75.0: feitiços de raça — Reinicialização no mais ferido (ou afetado); Frenesi no de maior ataque; Teleporte no mais ferido ou no mais avançado
+    if (spellId === 'f-reinicializacao' || spellId === 'f-teleporte') {
+      const need = (u: Unit) => u.maxHp - u.hp + (u.effects ?? []).filter((e) => e.turns > 0 && BAD_EFFECTS.includes(e.kind)).length * 2;
+      const best = pool.sort((a, b) => need(b) - need(a) || adv(b) - adv(a))[0];
+      if (spellId === 'f-reinicializacao' && need(best) < 2) return null;
+      return [best.row, best.col];
+    }
+    if (spellId === 'f-frenesi') {
+      const best = pool.sort((a, b) => b.atk - a.atk || adv(b) - adv(a))[0];
+      return [best.row, best.col];
+    }
     const best = pool.sort((a, b) => (spellId === 'f-anjo' ? b.atk + b.maxHp / 4 - (a.atk + a.maxHp / 4) : adv(b) - adv(a) || a.hp - b.hp))[0];
     return [best.row, best.col];
   }
@@ -107,6 +118,10 @@ export function pickSpellTarget(state: BattleState, side: Side, spellId: string)
     if (bestRow < 0 || (spellId === 'f-cura' && bestScore < 3)) return null;
     return [bestRow, 0];
   }
+  // v0.75.0: sem alvo — só vale a pena com alvos suficientes
+  if (spellId === 'f-chuva' && state.units.filter((u) => u.side === foe && u.hp > 0).length < 2) return null;
+  if (spellId === 'f-grito' && state.units.filter((u) => u.side === side && u.hp > 0 && !u.isMinion && getChar(u.charId).race === 'humano').length < 2) return null;
+  if (spellId === 'f-fluxo-mana' && !state.decks[side].hand.some((h) => waitOf(h) > 0 && h.charId !== spellId)) return null;
   // sem alvo (Necropolis): toca em qualquer casa da própria zona
   return cells[0];
 }

@@ -83,7 +83,7 @@ describe('movimento', () => {
     const u = placeUnit(s, c('grub'), 'player', 0, 1);
     const e = placeUnit(s, c('riku'), 'enemy', 0, 4, { hp: 99 }); // v0.65.0: sem resistência (o golpe pode tirar 0)
     act(s, new Ctx(), u);
-    expect(u.col).toBe(3);
+    expect(u.col).toBe(2); // v0.75.0: os lutadores têm alcance 2
     expect(e.hp).toBeLessThan(99);
   });
   it('salto pula por cima de uma unidade e anda até 3 casas (v0.15.0)', () => {
@@ -178,7 +178,7 @@ describe('herói como alvo (coluna virtual após a arena)', () => {
   it('vale para o inimigo também (herói do jogador à esquerda)', () => {
     const s = emptyBattle();
     const z = placeUnit(s, c('zarek', 1, 3), 'enemy', 0, 1);
-    const n = placeUnit(s, c('grub'), 'enemy', 1, 1);
+    const n = placeUnit(s, c('gorath'), 'enemy', 1, 1); // v0.75.0: corpo a corpo (os lutadores ganharam alcance 2)
     expect(findTarget(s, z)).toBe('hero');
     expect(findTarget(s, n)).toBeNull();
   });

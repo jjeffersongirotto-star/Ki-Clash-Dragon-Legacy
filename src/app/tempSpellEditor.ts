@@ -22,20 +22,26 @@ const CATS: Category[] = ['tanque', 'dps', 'assassino', 'arqueiro', 'mago', 'sup
 
 /** Números de cada feitiço (SPELL_NUM) com o rótulo que aparece no editor. */
 export const SPELL_FIELDS: Record<string, [SpellNumKey, string][]> = {
-  'f-investida': [['investida', 'Dano (% do ataque)']],
-  'f-giratoria': [['giratoria', 'Dano na fileira (% do ataque)']],
-  'f-muralha': [['muralhaHp', 'Escudo (% da vida máx. do conjurador)'], ['muralhaTurns', 'Rodadas do escudo']],
-  'f-tremor': [['tremor', 'Dano (% do ataque)']],
-  'f-chuva': [['chuva', 'Dano na fileira (% do ataque)']],
-  'f-flecha-veneno': [['flechaHit', 'Dano (% do ataque)'], ['flechaDot', 'Veneno por rodada (% do ataque)'], ['flechaTurns', 'Rodadas de veneno']],
-  'f-bola-fogo': [['bolaHit', 'Dano (% do ataque)'], ['bolaDot', 'Queimadura por rodada (% do ataque)'], ['bolaTurns', 'Rodadas de queimadura']],
-  'f-raio': [['raio', 'Dano (% do ataque)']],
-  'f-veneno': [['veneno', 'Veneno por rodada (% do ataque)'], ['venenoTurns', 'Rodadas de veneno']],
-  'f-sombras': [['sombras', 'Dano (% do ataque, ignora resistência)']],
-  'f-cura': [['cura', 'Cura (% da vida máx. de cada um)']],
+  // v0.75.0: números fixos no Incomum (o Raro e o Épico somam por cima)
+  'f-investida': [['investida', 'Dano']],
+  'f-giratoria': [['giratoria', 'Dano em cada inimigo ao redor']],
+  'f-muralha': [['muralhaHp', 'Escudo'], ['muralhaTurns', 'Rodadas do escudo']],
+  'f-tremor': [['tremor', 'Dano em cada inimigo']],
+  'f-chuva': [['chuva', 'Dano em cada inimigo']],
+  'f-flecha-veneno': [['flechaHit', 'Dano'], ['flechaDot', 'Veneno por rodada'], ['flechaTurns', 'Rodadas de veneno']],
+  'f-bola-fogo': [['bolaHit', 'Dano'], ['bolaDot', 'Queimadura por rodada'], ['bolaTurns', 'Rodadas de queimadura']],
+  'f-raio': [['raio', 'Dano']],
+  'f-veneno': [['veneno', 'Veneno por rodada'], ['venenoTurns', 'Rodadas de veneno']],
+  'f-sombras': [['sombras', 'Dano (ignora resistência)']],
+  'f-cura': [['cura', 'Cura em cada aliado']],
   'f-anjo': [],
   'f-explosao-ki': [['kiAtk', 'Ataque ganho'], ['kiBurn', 'Queimadura por rodada'], ['kiTurns', 'Rodadas de queimadura']],
   'f-necropolis': [],
+  'f-grito': [],
+  'f-teleporte': [],
+  'f-reinicializacao': [],
+  'f-fluxo-mana': [],
+  'f-frenesi': [],
 };
 
 export interface SpellEdit {

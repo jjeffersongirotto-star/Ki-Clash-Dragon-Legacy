@@ -15,6 +15,7 @@ import { Ctx, createBattle, endPlayerTurn } from '../../src/core/battle';
 import { aiDeploy } from '../../src/core/ai';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { PLAYABLE } from '../../src/core/characters';
+import { RACE_COUNT, RACE_PREP } from '../../src/core/abilities';
 import { enemyCard } from '../../src/core/campaign';
 import { cardPower } from '../../src/core/power';
 import { shuffle } from '../../src/core/rng';
@@ -71,11 +72,22 @@ function band(s: number): DeckResult[] {
     if (ids.length === 10 && !cands.some((c) => [...c.ids].sort().join(',') === key)) cands.push({ ids, score: -1, arche });
   };
   let k = 0;
+  // v0.75.0 (Balanceamento v3): baralhos de uma raça só, com uma raça predominante (7 + 3 de fora) e mistos
+  const synergy = (d: CharacterDef, race: string) =>
+    BALANCE_V2[d.id]?.aura?.race === race || d.abilities.some((a) => RACE_COUNT[a] === race || RACE_PREP[a] === race);
   for (const race of RACES) {
     const mine = pool.filter((d) => d.race === race);
-    const aura = mine.filter((d) => BALANCE_V2[d.id]?.aura).map((d) => d.id);
-    const cross = pool.filter((d) => BALANCE_V2[d.id]?.aura?.race === race).map((d) => d.id);
-    add(fill([...new Set([...aura, ...cross])], mine), `raça ${race}`);
+    const syn = mine.filter((d) => synergy(d, race)).map((d) => d.id);
+    const cross = pool.filter((d) => d.race !== race && BALANCE_V2[d.id]?.aura?.race === race).map((d) => d.id);
+    const pure = [...new Set([...syn, ...top(mine, 20).map((d) => d.id)])].slice(0, 10);
+    add(fill(pure, mine), `raça ${race}`);
+    const main = [...new Set([...syn, ...top(mine, 20).map((d) => d.id)])].slice(0, 7);
+    add(fill([...new Set([...main, ...cross])], pool.filter((d) => d.race !== race)), `predominante ${race}`);
+  }
+  for (let m = 0; m < 3; m++) {
+    const ids: string[] = [];
+    for (const race of shuffle([...RACES], { seed: 31 * s + m })) ids.push(...top(pool.filter((d) => d.race === race), 2 + (m % 2)).map((d) => d.id));
+    add(ids.slice(0, 10), 'misto');
   }
   add(fill([...top(pool.filter((d) => d.category === 'tanque' && d.abilities.some((a) => WALL.has(a))), 3), ...top(pool.filter((d) => d.range >= 3), 4)].map((d) => d.id), []), 'muralha');
   add(fill(top(pool.filter((d) => (d.wait ?? 3) <= 2), 10).map((d) => d.id), []), 'pressão');

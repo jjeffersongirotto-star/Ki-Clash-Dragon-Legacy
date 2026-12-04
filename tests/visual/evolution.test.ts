@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NEW_IDS, PLAYABLE } from '../../src/core/characters';
-import { abilityPower, ABILITIES } from '../../src/core/abilities';
+import { abilityPower, ABILITIES, RACE_COUNT } from '../../src/core/abilities';
 import { portraitSVG } from '../../src/ui/art';
 
 describe('evolução visual por estrela', () => {
@@ -35,7 +35,7 @@ describe('habilidades escalam dentro da faixa de estrelas de cada personagem', (
   it('poder nunca diminui ao subir estrelas', () => {
     for (const d of PLAYABLE) {
       for (const ab of d.abilities) {
-        if (!ABILITIES[ab].power) continue;
+        if (!ABILITIES[ab].power || RACE_COUNT[ab]) continue; // v0.75.0: nas de contagem de raça, número menor = mais forte (+1 a cada X aliados)
         const vals: number[] = [];
         for (let s = d.minStars; s <= d.maxStars; s++) vals.push(abilityPower(ab, s, 0));
         for (let i = 1; i < vals.length; i++) expect(vals[i]).toBeGreaterThanOrEqual(vals[i - 1]);

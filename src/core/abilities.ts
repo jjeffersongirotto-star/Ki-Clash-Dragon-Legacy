@@ -1,4 +1,4 @@
-import type { AbilityId } from './types';
+import type { AbilityId, Race } from './types';
 
 /**
  * v0.23.0 — habilidades que antes melhoravam num NÍVEL agora melhoram num DEGRAU global (raridade − 1) × 3 + degrau:
@@ -700,6 +700,25 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
       'Ao sofrer ataque físico corpo a corpo de frente, golpeia PRIMEIRO (antes de receber o dano) e ganha +1 de ataque a cada contra-ataque, sem limite. Depois do golpe, empurra o agressor 2 casas para trás.',
     icon: '🔄',
   },
+  // v0.75.0: Balanceamento v3 — ataques em área (gerais), habilidades de raça e pilares
+  golpeAmplo: { id: 'golpeAmplo', name: 'Golpe Amplo', description: 'Ao acertar, também causa dano no inimigo ao lado do alvo (mesma coluna, na outra fileira).', icon: '↕️' },
+  golpeAtravessado: { id: 'golpeAtravessado', name: 'Golpe Atravessado', description: 'Ao acertar, também causa dano no inimigo logo atrás do alvo.', icon: '⇉' },
+  ondaChoque: { id: 'ondaChoque', name: 'Onda de Choque', description: 'Ao acertar, também causa dano no inimigo ao lado e no inimigo logo atrás do alvo.', icon: '💢' },
+  disciplina: { id: 'disciplina', name: 'Disciplina', description: 'Ganha ataque conforme os aliados Humanos em campo.', icon: '🥋' },
+  constelacao: { id: 'constelacao', name: 'Constelação', description: 'Ganha ataque conforme os aliados Extraterrestres em campo.', icon: '✨' },
+  sincronia: { id: 'sincronia', name: 'Sincronia', description: 'Ganha ataque conforme os aliados Androides em campo.', icon: '🔗' },
+  ressonancia: { id: 'ressonancia', name: 'Ressonância Arcana', description: 'Ganha ataque conforme os aliados Magos Arcanos em campo.', icon: '🔮' },
+  reiMatilha: { id: 'reiMatilha', name: 'Rei da Matilha', description: 'Ganha ataque conforme os aliados Monstros em campo.', icon: '👑' },
+  legiao: { id: 'legiao', name: 'Legião', description: 'Ganha ataque conforme os aliados Necromantes em campo.', icon: '💀' },
+  treinamento: { id: 'treinamento', name: 'Treinamento', description: 'Ao entrar em campo, as cartas Humanas da mão perdem espera.', icon: '⏩' },
+  prepEstelar: { id: 'prepEstelar', name: 'Preparação Estelar', description: 'Ao entrar em campo, as cartas Extraterrestres da mão perdem espera.', icon: '⏩' },
+  linhaMontagem: { id: 'linhaMontagem', name: 'Linha de Montagem', description: 'Ao entrar em campo, as cartas Androides da mão perdem espera.', icon: '⏩' },
+  estudoArcano: { id: 'estudoArcano', name: 'Estudo Arcano', description: 'Ao entrar em campo, as cartas Magos Arcanos da mão perdem espera.', icon: '⏩' },
+  chamadoMatilha: { id: 'chamadoMatilha', name: 'Chamado da Matilha', description: 'Ao entrar em campo, as cartas Monstros da mão perdem espera.', icon: '⏩' },
+  chamadoSombrio: { id: 'chamadoSombrio', name: 'Chamado Sombrio', description: 'Ao entrar em campo, as cartas Necromantes da mão perdem espera.', icon: '⏩' },
+  dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 3 rodadas, troca de lugar com o inimigo de maior ataque no alcance, puxando-o para perto dos seus aliados.', icon: '🌌' },
+  redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
+  tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
   pulsoVital: {
     id: 'pulsoVital',
     name: 'Pulso Vital',
@@ -720,48 +739,48 @@ const at = (vals: number[], s: number) => vals[Math.max(1, Math.min(6, s)) - 1];
 const n = (v: number) => String(v).replace('.', ',');
 type V65 = { v?: number[]; text: (v: number, s: number) => string; unit?: string };
 const V65_TABLE: Partial<Record<AbilityId, V65>> = {
-  guarda: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Reduz em ${v} o dano de cada golpe físico recebido.` },
-  barreira: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Reduz em ${v} o dano de cada golpe mágico recebido.` },
-  inabalavel: { v: [2, 2, 3, 3, 4, 4], text: (v, s) => { const m = at([0, 0, 0, 1, 1, 2], s); return `Não pode ser empurrado. Reduz em ${v} o dano físico${m ? ` e em ${m} o dano mágico` : ''} de cada golpe recebido.`; } },
-  espinhos: { v: [1, 1, 2, 3, 3, 4], text: (v) => `Reduz em 1 o dano físico recebido. Quem o ataca corpo a corpo de frente sofre ${v} de dano de volta.` },
-  escudoInicial: { v: [2, 3, 3, 4, 5, 6], text: (v) => `Entra em campo com um escudo que absorve ${v} de dano. O escudo não some com o tempo: só acaba quando absorver esse dano.` },
-  sopro: { v: [1, 1, 2, 3, 3, 4], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido da própria fileira (qualquer distância).` },
-  lotus: { v: [1, 2, 2, 3, 3, 4], text: (v) => `No início da sua ação, cura ${v} de vida dos 2 aliados vizinhos mais feridos (inclusive diagonais e a outra fileira).` },
-  regeneracao: { v: [1, 1, 1, 2, 2, 3], text: (v) => `No fim de cada turno dele, recupera ${v} de vida.` },
-  tambor: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Os aliados vizinhos (inclusive diagonais e a outra fileira) ganham +${v} de ataque. Dois tambores não se somam.` },
-  gritoGuerra: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Enquanto estiver vivo, os aliados da mesma fileira ganham +${v} de ataque (soma com o Tambor de Guerra).` },
+  guarda: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Reduz em ${v} o dano de cada golpe físico recebido.` },
+  barreira: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Reduz em ${v} o dano de cada golpe mágico recebido.` },
+  inabalavel: { v: [1, 1, 1, 2, 2, 2], text: (v, s) => { const m = at([0, 0, 0, 1, 1, 1], s); return `Não pode ser empurrado. Reduz em ${v} o dano físico${m ? ` e em ${m} o dano mágico` : ''} de cada golpe recebido.`; } },
+  espinhos: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Reduz em 1 o dano físico recebido. Quem o ataca corpo a corpo de frente sofre ${v} de dano de volta.` },
+  escudoInicial: { v: [2, 2, 2, 3, 3, 4], text: (v) => `Entra em campo com um escudo que absorve ${v} de dano. O escudo não some com o tempo: só acaba quando absorver esse dano.` },
+  sopro: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido da própria fileira (qualquer distância).` },
+  lotus: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida dos 2 aliados vizinhos mais feridos (inclusive diagonais e a outra fileira).` },
+  regeneracao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No fim de cada turno dele, recupera ${v} de vida.` },
+  tambor: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Os aliados vizinhos (inclusive diagonais e a outra fileira) ganham +${v} de ataque. Dois tambores não se somam.` },
+  gritoGuerra: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Enquanto estiver vivo, os aliados da mesma fileira ganham +${v} de ataque (soma com o Tambor de Guerra).` },
   sifao: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Enquanto estiver em campo, todos os inimigos perdem ${v} de ataque.` },
   dominio: { v: [1, 1, 1, 1, 1, 1], text: () => 'Enquanto estiver em campo, todos os inimigos perdem 1 de ataque, e cada golpe dele tira mais 1 de ataque do alvo (sem limite).' },
-  protetor: { v: [30, 30, 30, 40, 40, 50], text: (v) => `Recebe ${v}% do dano que os aliados vizinhos sofreriam.` },
-  salto: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
-  investida: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
-  ataqueCostas: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
-  teleporte: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
-  retaguarda: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
-  menorVida: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
-  cacaMagos: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Prioriza inimigos que atacam de longe, até 2 casas à frente na sua fileira, causando +${v} de dano neles.` },
-  surpresa: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Mira o inimigo de maior ataque da sua fileira até 2 casas à frente; se ele estiver com a vida cheia, causa +${v} de dano.` },
-  olhoAguia: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Causa +${v} de dano em alvos a 2 casas ou mais de distância.` },
-  precisao: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Ignora ${v} de resistência física do alvo.` },
-  mare: { v: [1, 1, 2, 3, 3, 4], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
-  flechaDupla: { v: [1, 1, 2, 2, 3, 4], text: (v) => `Dispara uma 2ª flecha de ${v} de dano no mesmo alvo.` },
-  perfurante: { v: [50, 50, 75, 75, 100, 100], text: (v) => `O feixe atravessa a fileira: acerta o inimigo mais próximo e causa ${v}% do dano nos que estão atrás dele, no alcance.` },
-  brasa: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Ao acertar, a explosão causa ${v} de dano mágico no inimigo da mesma coluna na outra fileira.` },
-  raioCadeia: { v: [60, 60, 60, 60, 60, 75], text: (_v, s) => `O ataque salta para até mais 2 inimigos vizinhos do alvo, com ${s >= 6 ? 75 : 60}% e ${s >= 6 ? 50 : 30}% do dano.` },
+  protetor: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Recebe no lugar dos aliados vizinhos até ${v} do dano de cada golpe que eles sofreriam.` },
+  salto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
+  investida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
+  ataqueCostas: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
+  teleporte: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
+  retaguarda: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
+  menorVida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
+  cacaMagos: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Prioriza inimigos que atacam de longe, até 2 casas à frente na sua fileira, causando +${v} de dano neles.` },
+  surpresa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Mira o inimigo de maior ataque da sua fileira até 2 casas à frente; se ele estiver com a vida cheia, causa +${v} de dano.` },
+  olhoAguia: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Causa +${v} de dano em alvos a 2 casas ou mais de distância.` },
+  precisao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ignora ${v} de resistência física do alvo.` },
+  mare: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
+  flechaDupla: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Dispara uma 2ª flecha de ${v} de dano no mesmo alvo.` },
+  perfurante: { v: [1, 1, 1, 2, 2, 3], text: (v) => `O feixe atravessa a fileira: acerta o inimigo mais próximo e causa ${v} de dano em cada inimigo atrás dele, no alcance.` },
+  brasa: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, a explosão põe fogo no inimigo ao lado do alvo (mesma coluna, outra fileira): ${v} queimadura${v > 1 ? 's' : ''} de 1 de dano mágico por turno, por 2 turnos.` },
+  raioCadeia: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O ataque salta para até mais 2 inimigos vizinhos do alvo, com ${v} e ${v - 1} de dano.` },
   critico: { v: [20, 20, 25, 25, 30, 35], text: (v) => `Cada golpe principal tem ${v}% de chance de causar o dobro de dano.` },
   atordoar: { v: [60, 60, 60, 60, 60, 60], text: (v) => `Ao acertar, ${v}% de chance de atordoar: no próximo turno o alvo não age (não anda, não ataca, não usa habilidade).` },
   provocar: { text: () => 'Os inimigos que podem atingi-lo são obrigados a atacá-lo (na fileira dele, no alcance deles, ou na diagonal para quem corta na diagonal). Se um aliado ao redor dele for atingido, ele recebe o dano no lugar.' },
   congelar: { v: [40, 40, 50, 50, 55, 60], text: (v) => `Ao acertar, ${v}% de chance de congelar: no próximo turno o alvo não ataca (ainda anda). Não congela o mesmo alvo duas vezes seguidas.` },
-  veneno: { v: [1, 1, 1, 2, 2, 3], text: (v) => `O alvo perde ${v} de vida no começo de cada turno dele, por 3 turnos (ignora resistência; um novo golpe renova).` },
-  queimadura: { v: [2, 2, 2, 3, 3, 4], text: (v) => `O alvo pega fogo: cada queimadura causa 1 de dano mágico no começo de cada turno dele, por ${v} turnos. Cada golpe soma mais uma queimadura (sem limite).` },
-  sangramento: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Golpes físicos abrem feridas: o alvo perde ${v} de vida por turno, por 3 turnos, e mais 1 em cada turno em que andar.` },
-  maldicao: { v: [25, 25, 25, 35, 35, 50], text: (v) => `O alvo recebe +${v}% de dano de todas as fontes por 2 turnos.` },
-  vampirismo: { v: [25, 25, 30, 30, 35, 40], text: (v) => `Cura a si mesmo ${v}% do dano que causa.` },
+  veneno: { v: [1, 1, 1, 1, 2, 2], text: (v) => `O alvo perde ${v} de vida no começo de cada turno dele, por 3 turnos (ignora resistência; um novo golpe renova).` },
+  queimadura: { v: [2, 2, 2, 3, 3, 3], text: (v) => `O alvo pega fogo: cada queimadura causa 1 de dano mágico no começo de cada turno dele, por ${v} turnos. Cada golpe soma mais uma queimadura (sem limite).` },
+  sangramento: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Golpes físicos abrem feridas: o alvo perde ${v} de vida por turno, por 3 turnos, e mais 1 em cada turno em que andar.` },
+  maldicao: { v: [1, 1, 1, 1, 1, 2], text: (v) => `O alvo recebe +${v} de dano em cada golpe ou dano que sofrer, por 2 turnos.` },
+  vampirismo: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Cura ${v} de vida a cada golpe que causa dano.` },
   furia: { text: () => 'Ganha +1 de ataque a cada inimigo derrotado (por qualquer aliado), sem limite.' },
-  vinganca: { text: () => 'Ganha +1 de ataque a cada aliado derrotado, sem limite.' },
-  execucao: { v: [25, 25, 25, 25, 25, 30], text: (v) => `Derrota na hora o inimigo atingido (não o Comandante) se ele ficar com ${v}% da vida ou menos.` },
-  renascer: { v: [30, 30, 30, 40, 50, 60], text: (v) => `Na primeira vez que cai, renasce na mesma casa com ${v}% da vida (uma vez por partida). Não vai para a Necropolis.` },
-  reflexo: { v: [30, 30, 30, 30, 40, 50], text: (v) => `Reduz em ${v}% o dano mágico recebido (ataques e feitiços) e devolve essa parte a quem atacou (feitiço: ao Comandante de quem lançou).` },
+  vinganca: { v: [2, 2, 3, 4, 5, 99], text: (v) => v >= 99 ? 'Ganha +1 de ataque a cada aliado derrotado, sem limite.' : `Ganha +1 de ataque a cada aliado derrotado, até +${v}.` },
+  execucao: { v: [3, 3, 3, 3, 3, 4], text: (v) => `Derrota na hora o inimigo atingido (não o Comandante) se ele ficar com ${v} de vida ou menos.` },
+  renascer: { v: [2, 2, 2, 3, 3, 4], text: (v) => `Na primeira vez que cai, renasce na mesma casa com ${v} de vida (uma vez por partida). Não vai para a Necropolis.` },
+  reflexo: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Reduz em ${v} o dano mágico de cada golpe recebido (ataques e feitiços) e devolve ${v} a quem atacou (feitiço: ao Comandante de quem lançou).` },
   contraGolpe: { v: [2, 2, 2, 2, 2, 2.5], text: (v) => `Ao sofrer ataque físico corpo a corpo de frente, contra-ataca com ${n(v)}× o próprio ataque e empurra o agressor 1 casa para trás.` },
   retaliacao: { text: () => 'Enquanto estiver em campo, quando o seu Comandante sofrer dano, o inimigo mais próximo dele sofre o mesmo dano.' },
   explosao: { v: [2, 2, 2, 3, 3, 4], text: (v) => `Ao morrer, causa ${v} de dano em todos os inimigos vizinhos (inclusive diagonais e a outra fileira).` },
@@ -770,19 +789,39 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   auraVida: { text: () => 'Enquanto estiver em campo, os outros aliados da raça indicada ganham vida (atual e máxima). Cópias da mesma carta não somam.' },
   pressao: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno dele, causa ${v} de dano direto no Comandante inimigo (ignora resistência).` },
   bateRecua: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Depois de atacar, recua ${v} casa${v > 1 ? 's' : ''} para trás (se a casa estiver livre).` },
-  preparacao: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ao entrar em campo, a carta da mão com mais espera perde ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  preparacao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, a carta da mão com mais espera perde ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   reconstrucao: { v: [25, 25, 30, 33, 40, 50], text: (v) => `Uma vez por partida, ao ser derrotado, tem ${v}% de chance de voltar com a vida cheia.` },
-  disparoInstavel: { text: () => 'Cada golpe causa, ao acaso, 50%, 100%, 150% ou 200% do dano.' },
+  disparoInstavel: { text: () => 'Cada golpe causa, ao acaso, 1 de dano a menos, o dano normal, 1 a mais ou 2 a mais.' },
   arrancada: { v: [3, 3, 4, 4, 5, 5], text: (v) => `Na rodada em que entra em campo, anda ${v} casas a mais.` },
-  ondaCurativa: { v: [1, 1, 2, 2, 3, 3], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido do campo inteiro.` },
+  ondaCurativa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido do campo inteiro.` },
   golpeFinal: { text: () => 'O inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.' },
   golpeDuplo: { text: () => 'Ataca duas vezes por turno (o segundo golpe só acontece se ainda houver alvo).' },
   kiOculto: { text: () => 'Não pode ser alvo de feitiços de alvo único do inimigo.' },
   venenoRapido: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O inimigo atingido perde ${v} de vida no começo de cada turno dele, antes de agir, por 2 rodadas (ignora resistência). Um novo golpe do mesmo Oculus só renova as 2 rodadas; o veneno de Oculus diferentes soma.` },
   praga: { v: [1, 1, 1, 1, 1, 1], text: () => 'Ao entrar em campo, todos os inimigos perdem 1 de vida (pode derrotar; não afeta o Comandante). Enquanto ele estiver em campo, a vida máxima deles fica 1 menor e quem entra depois também perde 1. Quando ele sai, os inimigos vivos recuperam essa vida. Cópias somam: 2 Oculus tiram 2.' },
-  impeto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Depois de cada golpe que causa dano, ganha +${v} de ataque (sem limite).` },
-  contraCrescente: { v: [1, 1, 2, 2, 2, 3], text: (v) => `Quando um inimigo o ataca de perto, golpeia ANTES e o empurra 2 casas para trás; se o agressor ainda o alcançar (preso por quem está atrás ou atacando de 2+ casas), o ataque acontece. Ganha +${v} de ataque a cada contra-ataque e a cada ataque no próprio turno (sem limite).` },
+  impeto: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Depois de cada golpe que causa dano, ganha +${v} de ataque (sem limite).` },
+  contraCrescente: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Quando um inimigo o ataca de perto, golpeia ANTES e o empurra 2 casas para trás; se o agressor ainda o alcançar (preso por quem está atrás ou atacando de 2+ casas), o ataque acontece. Ganha +${v} de ataque a cada contra-ataque e a cada ataque no próprio turno (sem limite).` },
   purificar: { text: (_v, s) => `No início da sua ação, tira um efeito ruim (veneno, queimadura, sangramento, congelamento, atordoamento, lentidão ou maldição) ${s >= 6 ? 'de qualquer aliado afetado' : 'do aliado vizinho mais afetado'} (ou dele mesmo).` },
+  ressurreicao: { v: [3, 3, 3, 4, 4, 5], text: (v) => `No início da ação, traz de volta ao campo, na casa livre mais próxima, o último aliado derrotado com ${v} de vida. Uma vez a cada 10 rodadas (a primeira a partir da rodada 3).` },
+  // v0.75.0: Balanceamento v3
+  golpeAmplo: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, também causa ${v} de dano no inimigo ao lado do alvo (mesma coluna, na outra fileira).` },
+  golpeAtravessado: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, também causa ${v} de dano no inimigo logo atrás do alvo.` },
+  ondaChoque: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ao acertar, também causa ${v} de dano no inimigo ao lado do alvo (outra fileira) e no inimigo logo atrás dele.` },
+  disciplina: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Humanos em campo.' : 'Ganha +1 de ataque a cada outro aliado Humanos em campo.' },
+  constelacao: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Extraterrestres em campo.' : 'Ganha +1 de ataque a cada outro aliado Extraterrestres em campo.' },
+  sincronia: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Androides em campo.' : 'Ganha +1 de ataque a cada outro aliado Androides em campo.' },
+  ressonancia: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Magos Arcanos em campo.' : 'Ganha +1 de ataque a cada outro aliado Magos Arcanos em campo.' },
+  reiMatilha: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Monstros em campo.' : 'Ganha +1 de ataque a cada outro aliado Monstros em campo.' },
+  legiao: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Necromantes em campo.' : 'Ganha +1 de ataque a cada outro aliado Necromantes em campo.' },
+  treinamento: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Humanas da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  prepEstelar: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Extraterrestres da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  linhaMontagem: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Androides da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  estudoArcano: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Magos Arcanos da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  chamadoMatilha: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Monstros da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  chamadoSombrio: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Necromantes da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 3 rodadas (a primeira ao agir pela 1ª vez), troca de lugar com o inimigo de maior ataque no seu alcance, puxando-o para perto dos seus aliados; depois ataca normalmente.' },
+  redeReparos: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno, todos os Androides aliados em campo (inclusive ele) recuperam ${v} de vida.` },
+  tempestadeArcana: { v: [1, 1, 1, 1, 1, 2], text: (v) => `A cada 3 rodadas (a primeira ao agir pela 1ª vez), causa ${v} de dano mágico em todos os inimigos em campo.` },
 };
 for (const [id, t] of Object.entries(V65_TABLE) as [AbilityId, V65][]) {
   const a = ABILITIES[id];
@@ -805,9 +844,9 @@ ABILITIES.sedeEterna.text = (v) =>
 ABILITIES.diagFrente.legacyDescription = 'Também ataca o inimigo na diagonal logo à frente (outra fileira, 1 coluna adiante).';
 /** v0.72.3: textos antigos que não valem mais (podem estar salvos no editor do aparelho) */
 export const STALE_DESC = new Set(['Também ataca o inimigo na diagonal logo à frente (outra fileira, 1 coluna adiante).']);
-ABILITIES.guarda.resBonus = (s) => ({ phys: at([1, 1, 2, 2, 3, 4], s), mag: 0 });
-ABILITIES.barreira.resBonus = (s) => ({ phys: 0, mag: at([1, 1, 1, 2, 2, 3], s) });
-ABILITIES.inabalavel.resBonus = (s) => ({ phys: at([2, 2, 3, 3, 4, 4], s), mag: at([0, 0, 0, 1, 1, 2], s) });
+ABILITIES.guarda.resBonus = (s) => ({ phys: at([1, 1, 1, 1, 2, 2], s), mag: 0 });
+ABILITIES.barreira.resBonus = (s) => ({ phys: 0, mag: at([1, 1, 1, 1, 2, 2], s) });
+ABILITIES.inabalavel.resBonus = (s) => ({ phys: at([1, 1, 1, 2, 2, 2], s), mag: at([0, 0, 0, 1, 1, 1], s) });
 
 export function has(abilities: AbilityId[], pred: (a: AbilityDef) => unknown): AbilityDef | undefined {
   for (const id of abilities) {
@@ -818,6 +857,11 @@ export function has(abilities: AbilityId[], pred: (a: AbilityDef) => unknown): A
 }
 
 /** Força da habilidade na raridade e no degrau (0, 1, 2) da carta. */
+/** v0.75.0: habilidades que contam aliados da raça (+1 de ataque a cada `power` aliados) */
+export const RACE_COUNT: Partial<Record<AbilityId, Race>> = { disciplina: 'humano', constelacao: 'extraterrestre', sincronia: 'androide', ressonancia: 'mago', reiMatilha: 'monstro', legiao: 'necromante' };
+/** v0.75.0: habilidades de raça que tiram espera das cartas da raça na mão ao entrar em campo */
+export const RACE_PREP: Partial<Record<AbilityId, Race>> = { treinamento: 'humano', prepEstelar: 'extraterrestre', linhaMontagem: 'androide', estudoArcano: 'mago', chamadoMatilha: 'monstro', chamadoSombrio: 'necromante' };
+
 export function abilityPower(id: AbilityId, stars: number, step = 0): number {
   return ABILITIES[id].power?.(stars, (stars - 1) * 3 + step) ?? 0;
 }

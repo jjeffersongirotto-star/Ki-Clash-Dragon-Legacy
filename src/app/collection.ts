@@ -13,7 +13,7 @@ import { DECK_NAME_MAX, DECK_SLOT_COUNT, cleanDeckName, normalizeDeckSlots, slot
 import { canEvolve, leaderHp, leaderMaxLevel, nextRequirement, reachableLevel } from '../core/leaders';
 import { abilityListHTML, cardHTML, raceIcon, catIcon, categoryHTML, dmgLabel, esc, raceHTML, reachLabel, spellCardHTML, spellCastersLabel, spellInfoHTML, starStyle, tierHTML, gemHTML } from '../ui/components';
 import { ico } from '../ui/icons';
-import { SPELLS, getSpell, isSpell } from '../core/spells';
+import { SPELLS, getSpell, isSpell, spellStars } from '../core/spells';
 import { gameAlert, gameConfirm, showDialog } from '../ui/dialog';
 import { autoDeck } from '../core/deckbuild';
 import { clearSpotlight, spotlight } from '../ui/spotlight';
@@ -182,7 +182,7 @@ export function collection() {
   const entryHTML = (id: string) => {
     const n = copiesIn(save, id);
     const card = isSpell(id)
-      ? spellCardHTML(id, { compact: true, extraClass: 'grid-card', attrs: `data-card="${id}"` })
+      ? spellCardHTML(id, { compact: true, extraClass: 'grid-card', attrs: `data-card="${id}"`, badge: TIER_NAMES[spellStars(spellCopies(save, id))] })
       : cardHTML(deckCopies(save, id)[0], { compact: true, grid: true, attrs: `data-card="${id}"`, power: deckPower(deckCopies(save, id)) });
     // v0.71.0: a cor de cada cópia do baralho
     const dots = isSpell(id) ? '' : `<div class="copy-dots">${deckCopies(save, id).map((c) => `<span style="${starStyle(c.stars)}" title="${tierLabel(c.stars, stepOf(c))}">${'+'.repeat(stepOf(c))}</span>`).join('')}</div>`;

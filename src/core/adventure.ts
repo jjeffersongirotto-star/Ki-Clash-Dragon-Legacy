@@ -10,7 +10,7 @@
  *   fase já vencida. A primeira vitória e as derrotas não gastam. Volta à meia-noite de Brasília (UTC−3).
  */
 import { LADDER_STEPS } from './ladderSteps';
-import { ENEMY_HERO_HP_V62, ENEMY_SPELL_COPIES, STAGE_AI_V37, WORLD_SPELLS, WORLD_STEPS, WORLD_STEPS_V673, enemyCard, enemyDeckFor, getStage, regionOrbTier, type Stage } from './campaign';
+import { ENEMY_HERO_HP_V62, ENEMY_SPELL_COPIES, enemySpellStars, STAGE_AI_V37, WORLD_SPELLS, WORLD_STEPS, WORLD_STEPS_V673, enemyCard, enemyDeckFor, getStage, regionOrbTier, type Stage } from './campaign';
 import { heroHp } from './leaders';
 import { HARD_DECKS } from './hardDecks';
 import { getChar } from './characters';
@@ -117,7 +117,7 @@ export function hardStageAt(stageId: number, diff: 'normal' | 'dificil', s: numb
   const frac = s - Math.floor(s);
   const deck: CardInstance[] = ids.map((id, k) => ({ ...enemyCard(id, Math.floor(s) + (Math.floor((k + 1) * frac) > Math.floor(k * frac) ? 1 : 0)), copies: 3 }));
   const casts = (sid: string) => getSpell(sid).categories.some((c) => ids.some((id) => getChar(id).category === c));
-  for (const sid of WORLD_SPELLS[i].filter(casts)) deck.push({ charId: sid, stars: 1, copies: ENEMY_SPELL_COPIES });
+  for (const sid of WORLD_SPELLS[i].filter(casts)) deck.push({ charId: sid, stars: enemySpellStars(s), copies: ENEMY_SPELL_COPIES });
   for (const [out, inn] of DIFFICULTY_RULES[diff].swaps[i] ?? []) {
     const j = deck.findIndex((c) => c.charId === out);
     if (j >= 0 && !deck.some((c) => c.charId === inn)) deck[j] = { ...deck[j], charId: inn };
@@ -390,7 +390,7 @@ export const gemsFor = (stageId: number) => GEMS_BY_STAGE[localOf(stageId)] ?? 0
 export const SPELL_REWARD_STAGES = [2, 5, 8];
 export const SPELL_REWARD_BASE: Record<Difficulty, number> = { facil: 1, normal: 2, dificil: 3 };
 export function spellRewardRarity(stageId: number, diff: Difficulty): number {
-  return Math.min(4, SPELL_REWARD_BASE[diff] + Math.floor((regionOf(stageId) - 1) / 3));
+  return Math.max(2, Math.min(4, SPELL_REWARD_BASE[diff] + Math.floor((regionOf(stageId) - 1) / 3))); // v0.75.0: feitiços de Incomum a Épico
 }
 export function spellRewardFor(stageId: number, diff: Difficulty): string | undefined {
   const k = SPELL_REWARD_STAGES.indexOf(localOf(stageId));

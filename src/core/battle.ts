@@ -1,5 +1,5 @@
 import { TEMP_WAIT } from './tempOverrides'; // TEMP card balance editor
-import { ABILITIES, COURACA_CAP, has } from './abilities';
+import { ABILITIES, COURACA_CAP, RACE_PREP, has } from './abilities';
 import { abilitiesAt, getChar } from './characters';
 import { BALANCE_V2, hasTweak } from './balanceV2';
 import { statsFor, tierLabel, stepOf } from './progression';
@@ -348,7 +348,7 @@ export interface AttackOpts {
 
 export const effectOf = (u: Unit, kind: EffectKind): Effect | undefined => u.effects?.find((e) => e.kind === kind && e.turns > 0);
 export const isStunned = (u: Unit) => !!effectOf(u, 'atordoado');
-const EFFECT_ICON: Record<EffectKind, string> = { veneno: '🧪', queimadura: '🔥', atordoado: '💫', escudo: '🛡', anjo: '👼', sangramento: '🩸', lento: '🐌', congelado: '❄️', maldicao: '🕯️', imune: '⏳' };
+const EFFECT_ICON: Record<EffectKind, string> = { veneno: '🧪', queimadura: '🔥', atordoado: '💫', escudo: '🛡', anjo: '👼', sangramento: '🩸', lento: '🐌', congelado: '❄️', maldicao: '🕯️', imune: '⏳', forca: '💪', frenesi: '🩸' };
 const EFFECT_NAME: Record<EffectKind, string> = {
   veneno: 'envenenado',
   queimadura: 'em chamas',
@@ -360,6 +360,8 @@ const EFFECT_NAME: Record<EffectKind, string> = {
   congelado: 'congelado',
   maldicao: 'amaldiçoado',
   imune: 'imune até o fim do turno',
+  forca: 'mais forte',
+  frenesi: 'em frenesi',
 };
 /** v0.30.0: efeitos ruins (Purificar tira um deles; Evasão falha com congelado, atordoado ou lento). */
 export const BAD_EFFECTS: EffectKind[] = ['atordoado', 'congelado', 'lento', 'maldicao', 'veneno', 'queimadura', 'sangramento'];
@@ -416,7 +418,7 @@ function tickDots(state: BattleState, ctx: Ctx, side: Side) {
 function tickEnd(state: BattleState, ctx: Ctx, side: Side) {
   for (const u of state.units) {
     for (const e of u.effects ?? []) {
-      if ((e.kind === 'atordoado' || e.kind === 'congelado' || e.kind === 'maldicao') && u.side === side) e.turns--;
+      if ((e.kind === 'atordoado' || e.kind === 'congelado' || e.kind === 'maldicao' || e.kind === 'forca' || e.kind === 'frenesi') && u.side === side) e.turns--;
       // v0.30.0: Lentidão — perde o ataque no 1º turno lento (amount 1) e ataca no 2º (amount 0)
       if (e.kind === 'lento' && u.side === side) {
         e.turns--;
@@ -444,6 +446,8 @@ export interface DamageSource {
   ignoreShield?: boolean;
   /** v0.30.0: já é a parte desviada pelo Protetor (não desvia de novo) */
   noProtect?: boolean;
+  /** v0.75.0: dano devolvido pelo Reflexo (não é refletido de novo) */
+  reflected?: boolean;
 }
 
 /**
@@ -459,7 +463,7 @@ export function applyDamage(state: BattleState, ctx: Ctx, target: Unit, dmg: num
   }
   // v0.30.0: Maldição — +25% de dano de todas as fontes
   const curse = effectOf(target, 'maldicao');
-  if (amount > 0 && curse) amount = Math.round(amount * (1 + curse.amount / 100));
+  if (amount > 0 && curse) amount += curse.amount; // v0.75.0: +X de dano (número fixo)
   // v0.65.2: Provocar — um aliado vizinho com Provocar recebe TODO o dano no lugar (não em dano contínuo)
   if (amount > 0 && !src.dot && !src.noProtect) {
     const taunter = state.units
@@ -475,17 +479,17 @@ export function applyDamage(state: BattleState, ctx: Ctx, target: Unit, dmg: num
     const guard = state.units
       .filter((a) => a !== target && a.side === target.side && a.hp > 0 && a.abilities.includes('protetor') && Math.abs(a.row - target.row) <= 1 && Math.abs(a.col - target.col) <= 1)
       .sort((a, b) => a.uid - b.uid)[0];
-    const share = guard ? Math.floor((amount * pw(guard, 'protetor')) / 100) : 0;
+    const share = guard ? Math.min(amount, pw(guard, 'protetor')) : 0; // v0.75.0: até X de cada golpe
     if (guard && share > 0) {
       amount -= share;
       applyDamage(state, ctx, guard, share, type, { ...src, noProtect: true }, ` 🛡️ (${nameOf(guard)} protege ${nameOf(target)})`);
     }
   }
   // Reflexo de Magia (só contra dano mágico de ataque ou de feitiço; não reflete veneno/queimadura)
-  const refl = !src.dot && (type === 'magico' || src.spell) ? pw(target, 'reflexo') : 0;
+  const refl = !src.dot && !src.reflected && (type === 'magico' || src.spell) ? pw(target, 'reflexo') : 0;
   let reflected = 0;
   if (refl && amount > 0) {
-    reflected = Math.floor((amount * refl) / 100);
+    reflected = Math.min(amount, refl); // v0.75.0: reduz e devolve X
     amount -= reflected;
   }
   const sh = src.ignoreShield ? undefined : effectOf(target, 'escudo');
@@ -534,7 +538,7 @@ export function applyDamage(state: BattleState, ctx: Ctx, target: Unit, dmg: num
   // v0.20.1: só reflete quem continua de pé (derrotada, a Nyx não devolve dano; salva pelo Anjo/Renascer, devolve)
   if (reflected > 0 && !dead) {
     ctx.emit(state, { type: 'effect', uid: target.uid, kind: 'reflexo', text: `  🪞 ${nameOf(target)} reflete ${reflected} de dano mágico!` });
-    if (src.unit && !src.spell && src.unit.hp > 0 && state.units.includes(src.unit)) applyDamage(state, ctx, src.unit, reflected, 'magico', { side: target.side, unit: target, dot: false, spell: false });
+    if (src.unit && !src.spell && src.unit.hp > 0 && state.units.includes(src.unit)) applyDamage(state, ctx, src.unit, reflected, 'magico', { side: target.side, unit: target, dot: false, spell: false, reflected: true });
     else if (src.spell) hitHero(state, ctx, src.side, reflected, `🪞 O reflexo atinge o Comandante ${src.side === 'player' ? 'aliado' : 'inimigo'}`);
   }
   return dead;
@@ -568,8 +572,8 @@ function checkDeath(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit): 
   if (shield) {
     shield.turns = 0;
     dropExpired(victim);
-    victim.hp = 1;
-    ctx.emit(state, { type: 'effect', uid: victim.uid, kind: 'anjo', text: `  👼 O Anjo da Guarda salva ${nameOf(victim)} (fica com 1 de vida)!` });
+    victim.hp = Math.max(1, Math.min(victim.maxHp, shield.amount)); // v0.75.0: o feitiço lançado pela raça favorita deixa com 3
+    ctx.emit(state, { type: 'effect', uid: victim.uid, kind: 'anjo', text: `  👼 O Anjo da Guarda salva ${nameOf(victim)} (fica com ${victim.hp} de vida)!` });
     return false;
   }
   const angel = state.units.find((a) => a.side === victim.side && (a.hp > 0 || a === victim) && !a.angelUsed && a.abilities.includes('anjo') && Math.abs(a.row - victim.row) <= 1 && Math.abs(a.col - victim.col) <= 1);
@@ -602,7 +606,7 @@ function checkDeath(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit): 
   if (!final && victim.abilities.includes('renascer') && !victim.revived && !victim.isMinion) {
     victim.revived = true;
     victim.effects = [];
-    victim.hp = Math.max(1, Math.ceil((victim.maxHp * pw(victim, 'renascer')) / 100));
+    victim.hp = Math.max(1, Math.min(victim.maxHp, pw(victim, 'renascer'))); // v0.75.0: volta com X de vida
     ctx.emit(state, { type: 'effect', uid: victim.uid, kind: 'renascer', text: `  ♻ ${nameOf(victim)} renasce com ${victim.hp} de vida!` });
     return false;
   }
@@ -656,14 +660,16 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
   // v0.67.0: Disparo Instável — 50%, 100%, 150% ou 200% do dano, ao acaso
   let wild = 0;
   if (!opts.counter && !opts.secondary && opts.fixed == null && u.abilities.includes('disparoInstavel')) {
-    wild = [50, 100, 150, 200][Math.min(3, Math.floor(nextRandom(state) * 4))];
-    atk = Math.round((atk * wild) / 100);
+    // v0.75.0: em números — 1 a menos, normal, 1 a mais ou 2 a mais
+    const off = [-1, 0, 1, 2][Math.min(3, Math.floor(nextRandom(state) * 4))];
+    wild = off || 100;
+    atk = Math.max(0, atk + off);
   }
   const piercing = u.abilities.includes('perfurar');
   const pierce = piercing ? 99 : (hasTweak(u.charId, 'retaguardaSemPerfurar') ? 0 : pw(u, 'retaguarda')) + pw(u, 'precisao');
   const ranged = !(u.damageType === 'fisico' && dist <= 1 && !hasRangeBonus(u));
   const dmg = computeDamage(atk, u.damageType, target, pierce);
-  ctx.emit(state, { type: 'attack', uid: u.uid, target: target.uid, targetSide: target.side, ranged, damageType: u.damageType, text: `${nameOf(u)} ${verb} ${nameOf(target)}${crit ? ' — 🎯 CRÍTICO!' : ''}${wild ? ` — 🎲 ${wild}%` : ''}` });
+  ctx.emit(state, { type: 'attack', uid: u.uid, target: target.uid, targetSide: target.side, ranged, damageType: u.damageType, text: `${nameOf(u)} ${verb} ${nameOf(target)}${crit ? ' — 🎯 CRÍTICO!' : ''}${wild ? ` — 🎲 ${wild === 100 ? 'normal' : wild > 0 ? `+${wild}` : wild}` : ''}` });
   // v0.30.0: Evasão — desvia de ataques à distância
   if (ranged && evades(target)) {
     ctx.emit(state, { type: 'effect', uid: target.uid, kind: 'habilidade', text: `  💨 ${nameOf(target)} desvia do ataque à distância!` });
@@ -697,11 +703,18 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
   const vamp = hasTweak(u.charId, 'vampirismoTotal') ? 0 : pw(u, 'vampirismo'); // v0.64.5: o da Vharga cura ao derrotar
   if (vamp && u.hp > 0 && u.hp < u.maxHp && state.units.includes(u)) {
     const dealt = Math.min(dmg, Math.max(0, hpBefore));
-    const h = Math.min(u.maxHp - u.hp, Math.max(dealt >= 2 ? 1 : 0, Math.round((dealt * vamp) / 100)));
+    const h = dealt > 0 ? Math.min(u.maxHp - u.hp, vamp) : 0; // v0.75.0: cura X a cada golpe que causa dano
     if (h > 0) {
       u.hp += h;
       ctx.emit(state, { type: 'heal', uid: u.uid, amount: h, text: `  🧛 ${nameOf(u)} drena ${h} de vida.` });
     }
+  }
+  // v0.75.0: Frenesi (feitiço dos Monstros) — cura a cada golpe que acerta
+  const fren = effectOf(u, 'frenesi');
+  if (fren && dmg > 0 && u.hp > 0 && u.hp < u.maxHp && state.units.includes(u)) {
+    const h = Math.min(fren.amount, u.maxHp - u.hp);
+    u.hp += h;
+    ctx.emit(state, { type: 'heal', uid: u.uid, amount: h, text: `  🩸 ${nameOf(u)} se cura em ${h} (Frenesi).` });
   }
   if (died) return;
   if (state.winner || u.hp <= 0 || !state.units.includes(u)) return;
@@ -792,7 +805,7 @@ function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolea
   }
   // Execução: derrota na hora quem ficar com 25% da vida ou menos
   // v0.65.2: Execução da Vharga — derrota quem ficar com 13 de vida ou menos
-  const exec = hasTweak(u.charId, 'execucao13') ? t.hp <= 13 : t.hp * 100 <= t.maxHp * pw(u, 'execucao');
+  const exec = t.hp <= pw(u, 'execucao'); // v0.75.0: derrota quem ficar com X de vida ou menos
   if (u.abilities.includes('execucao') && t.hp > 0 && state.units.includes(t) && exec) {
     ctx.emit(state, { type: 'effect', uid: t.uid, kind: 'habilidade', text: `  ☠️ ${nameOf(u)} executa ${nameOf(t)}!` });
     t.hp = 0;
@@ -825,14 +838,14 @@ function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
       ctx.emit(state, { type: 'effect', uid: a.uid, kind: 'habilidade', text: `  📈 Fúria: ${nameOf(a)} ganha +1 de ataque.` });
     }
     const av = a.side === victim.side && !victim.isMinion && a.abilities.includes('vinganca') ? usedOf(a) : null;
-    if (av) { // v0.65.0: Vingança sem limite
+    if (av && (av.vinganca ?? 0) < pw(a, 'vinganca')) { // v0.75.0: Vingança com limite pela raridade (Mítico sem limite)
       av.vinganca = (av.vinganca ?? 0) + 1;
       a.atkMod = (a.atkMod ?? 0) + 1;
       ctx.emit(state, { type: 'effect', uid: a.uid, kind: 'habilidade', text: `  🕯️ Vingança: ${nameOf(a)} ganha +1 de ataque.` });
     }
   }
-  // v0.67.5: Vorax (referência do "Cell") explode com 8 de dano
-  const boom = pw(victim, 'explosao') && hasTweak(victim.charId, 'explosaoCell') ? 8 : pw(victim, 'explosao');
+  // v0.67.5: Vorax (referência do "Cell") explode com dano maior (v0.75.0: 5, na escala nova)
+  const boom = pw(victim, 'explosao') && hasTweak(victim.charId, 'explosaoCell') ? 5 : pw(victim, 'explosao');
   if (boom) {
     ctx.emit(state, { type: 'effect', uid: victim.uid, kind: 'habilidade', text: `💥 ${nameOf(victim)} explode!` });
     for (const e of state.units.filter((e) => e.side !== victim.side && e.hp > 0 && Math.abs(e.row - victim.row) <= 1 && Math.abs(e.col - victim.col) <= 1)) {
@@ -841,7 +854,8 @@ function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
     }
   }
   const spawner = state.units.find((a) => a.hp > 0 && a.side !== victim.side && has(a.abilities, (x) => x.onKillSummon));
-  if (spawner && inBoard(state, victim.row, victim.col) && !unitAt(state, victim.row, victim.col)) {
+  // v0.75.0: uma cria derrotada não vira outra cria (evita ciclo sem fim com o Olhar Medonho)
+  if (spawner && !victim.isMinion && inBoard(state, victim.row, victim.col) && !unitAt(state, victim.row, victim.col)) {
     const summon = has(spawner.abilities, (x) => x.onKillSummon)!.onKillSummon!;
     const m = placeUnit(state, { charId: summon, stars: spawner.stars, plus: spawner.plus }, spawner.side, victim.row, victim.col, { minion: true, atk: criaAtk(spawner.stars), hp: pw(spawner, 'prole') || 1 });
     ctx.emit(state, { type: 'spawn', uid: m.uid, text: `🥚 ${nameOf(victim)} vira uma ${getChar(summon).name} de ${nameOf(spawner)}!` });
@@ -928,20 +942,32 @@ function strike(state: BattleState, ctx: Ctx, u: Unit, t: Unit | 'hero', bonus =
   }
   // Feixe Perfurante: atinge os que estão atrás do alvo, na mesma fileira e no alcance
   if (u.abilities.includes('perfurante')) {
-    const pct = pw(u, 'perfurante');
+    const fixed = pw(u, 'perfurante'); // v0.75.0: X de dano em cada um atrás
     const r = rangeOf(u);
     const behind = state.units.filter((e) => e.side !== u.side && e.hp > 0 && e.row === tRow && (e.col - tCol) * d > 0 && (e.col - u.col) * d <= r);
     for (const e of behind) {
-      attack(state, ctx, u, e, { pct, secondary: true, label: 'atravessa e atinge' });
+      attack(state, ctx, u, e, { fixed, secondary: true, label: 'atravessa e atinge' });
       if (state.winner || u.hp <= 0) return;
     }
   }
-  // Explosão de Brasas: atinge o inimigo da mesma coluna na outra fileira
-  const splash = pw(u, 'brasa');
-  if (splash) {
+  // v0.75.0: Golpe Amplo (ao lado), Golpe Atravessado (atrás) e Onda de Choque (os dois)
+  const side = pw(u, 'golpeAmplo') || pw(u, 'ondaChoque');
+  const back = pw(u, 'golpeAtravessado') || pw(u, 'ondaChoque');
+  const extra: [Unit | undefined, number, string][] = [
+    [side ? state.units.find((e) => e.side !== u.side && e.hp > 0 && e.col === tCol && e.row !== tRow) : undefined, side, 'acerta também ao lado'],
+    [back ? state.units.find((e) => e.side !== u.side && e.hp > 0 && e.row === tRow && e.col === tCol + d) : undefined, back, 'acerta também atrás'],
+  ];
+  for (const [e, fixed, label] of extra) {
+    if (!e || !state.units.includes(e) || e.hp <= 0) continue;
+    attack(state, ctx, u, e, { fixed, secondary: true, label });
+    if (state.winner || u.hp <= 0) return;
+  }
+  // Explosão de Brasas (v0.75.0): põe fogo no inimigo da mesma coluna na outra fileira (X queimaduras, 2 turnos)
+  const embers = pw(u, 'brasa');
+  if (embers) {
     for (const e of state.units.filter((e) => e.side !== u.side && e.hp > 0 && e.col === tCol && e.row !== tRow)) {
-      attack(state, ctx, u, e, { fixed: splash, secondary: true, label: 'explode em' });
-      if (state.winner || u.hp <= 0) return;
+      ctx.emit(state, { type: 'effect', uid: e.uid, kind: 'habilidade', text: `  🔥 As brasas de ${nameOf(u)} atingem ${nameOf(e)}.` });
+      for (let i = 0; i < embers; i++) addEffect(state, ctx, e, 'queimadura', 1, 2, 99);
     }
   }
   // Flecha Dupla
@@ -952,14 +978,15 @@ function strike(state: BattleState, ctx: Ctx, u: Unit, t: Unit | 'hero', bonus =
   if (u.abilities.includes('raioCadeia')) {
     const hit = new Set<number>([t.uid]);
     let at: [number, number] = [tRow, tCol];
-    for (const pct of u.stars >= 6 ? [75, 50] : [60, 30]) {
+    const v = pw(u, 'raioCadeia');
+    for (const fixed of [v, v - 1]) { // v0.75.0: X e X − 1 de dano
       const next = state.units
         .filter((e) => e.side !== u.side && e.hp > 0 && !hit.has(e.uid) && Math.abs(e.row - at[0]) <= 1 && Math.abs(e.col - at[1]) <= 1)
         .sort((a, b) => Math.abs(a.col - at[1]) - Math.abs(b.col - at[1]) || a.uid - b.uid)[0];
       if (!next) break;
       hit.add(next.uid);
       at = [next.row, next.col];
-      attack(state, ctx, u, next, { pct, secondary: true, label: '⚡ o raio salta para' });
+      attack(state, ctx, u, next, { fixed, secondary: true, label: '⚡ o raio salta para' });
       if (state.winner || u.hp <= 0) return;
     }
   }
@@ -999,7 +1026,7 @@ function resurrect(state: BattleState, ctx: Ctx, u: Unit) {
   const card = list.pop()!;
   uu.resTurn = state.turn;
   const r = placeUnit(state, card, u.side, spot[0], spot[1]);
-  r.hp = Math.max(1, Math.ceil((r.maxHp * pw(u, 'ressurreicao')) / 100));
+  r.hp = Math.max(1, Math.min(r.maxHp, pw(u, 'ressurreicao'))); // v0.75.0: volta com X de vida
   ctx.emit(state, { type: 'spawn', uid: r.uid, text: `✨ ${nameOf(u)} ressuscita ${nameOf(r)} com ${r.hp} de vida!` });
   refreshPraga(state, ctx);
 }
@@ -1047,6 +1074,8 @@ export function act(state: BattleState, ctx: Ctx, u: Unit) {
   if (u.abilities.includes('ressurreicao')) resurrect(state, ctx, u);
   // v0.67.0: Onda Curativa (aliado mais ferido do campo) e Pressão no Comandante
   if (u.abilities.includes('ondaCurativa')) waveHeal(state, ctx, u);
+  pillarActions(state, ctx, u);
+  if (state.winner || u.hp <= 0 || !state.units.includes(u)) return;
   const press = pw(u, 'pressao');
   if (press) hitHero(state, ctx, enemyOf(u.side), press, `🎯 Pressão de ${nameOf(u)} no Comandante ${u.side === 'player' ? 'inimigo' : 'aliado'}`);
   if (state.winner || u.hp <= 0) return;
@@ -1093,6 +1122,52 @@ export function act(state: BattleState, ctx: Ctx, u: Unit) {
   if (u.hp <= 0 || state.winner || !state.units.includes(u)) return;
   t = findTarget(state, u);
   if (t) strikeTurn(state, ctx, u, t, (jumped ? pw(u, 'salto') : 0) + bonus0);
+}
+
+/**
+ * v0.75.0: pilares — Dobra Espacial (Zarek) e Tempestade Arcana (Aethra), a cada 3 rodadas a partir da 1ª ação.
+ */
+function pillarActions(state: BattleState, ctx: Ctx, u: Unit) {
+  const uu = usedOf(u);
+  if (u.abilities.includes('tempestadeArcana') && (uu.stormTurn == null || state.turn - uu.stormTurn >= 3)) {
+    uu.stormTurn = state.turn;
+    const v = pw(u, 'tempestadeArcana');
+    ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `🌩️ ${nameOf(u)} invoca a Tempestade Arcana!` });
+    for (const e of state.units.filter((e) => e.side !== u.side && e.hp > 0)) {
+      if (state.winner) return;
+      if (state.units.includes(e) && e.hp > 0) applyDamage(state, ctx, e, computeDamage(v, 'magico', e), 'magico', { side: u.side, unit: u }, ' 🌩️');
+    }
+  }
+  if (u.abilities.includes('dobraEspacial') && (uu.foldTurn == null || state.turn - uu.foldTurn >= 3)) {
+    const d = dir(u.side);
+    const r = rangeOf(u);
+    const foe = state.units
+      .filter((e) => e.side !== u.side && e.hp > 0 && !e.isMinion && (e.col - u.col) * d >= 1 && (e.col - u.col) * d <= r && !has(e.abilities, (a) => a.unpushable))
+      .sort((a, b) => effectiveAtk(state, b) - effectiveAtk(state, a) || (a.col - b.col) * d || a.uid - b.uid)[0];
+    if (foe) {
+      uu.foldTurn = state.turn;
+      const from: [number, number] = [u.row, u.col];
+      const to: [number, number] = [foe.row, foe.col];
+      foe.row = from[0];
+      foe.col = from[1];
+      u.row = to[0];
+      u.col = to[1];
+      ctx.emit(state, { type: 'move', uid: u.uid, from, to, jumped: true, through: [], text: `🌌 ${nameOf(u)} dobra o espaço e troca de lugar com ${nameOf(foe)}!` });
+      ctx.emit(state, { type: 'move', uid: foe.uid, from: to, to: from, jumped: true, through: [], text: `  ${nameOf(foe)} é puxado para perto dos aliados de ${nameOf(u)}.` });
+    }
+  }
+}
+
+/** v0.75.0: Rede de Reparos (Aegis-Ω) — no início do turno do lado, os Androides aliados recuperam X de vida. */
+function repairNet(state: BattleState, ctx: Ctx, side: Side) {
+  const nets = state.units.filter((a) => a.side === side && a.hp > 0 && a.abilities.includes('redeReparos'));
+  if (!nets.length) return;
+  const v = Math.max(...nets.map((a) => pw(a, 'redeReparos')));
+  for (const a of state.units.filter((a) => a.side === side && a.hp > 0 && a.hp < a.maxHp && !a.isMinion && getChar(a.charId).race === 'androide')) {
+    const h = Math.min(v, a.maxHp - a.hp);
+    a.hp += h;
+    ctx.emit(state, { type: 'heal', uid: a.uid, amount: h, text: `🛠️ Rede de Reparos: ${nameOf(a)} recupera ${h}.` });
+  }
 }
 
 /** v0.67.0: golpe do turno + Golpe Duplo (ataca de novo) + Bate e Recua (recua depois de atacar). */
@@ -1143,6 +1218,7 @@ export function actionOrder(state: BattleState, side: Side): Unit[] {
 }
 
 export function resolveSide(state: BattleState, ctx: Ctx, side: Side) {
+  repairNet(state, ctx, side);
   tickDots(state, ctx, side);
   if (state.winner) return;
   const order = actionOrder(state, side).map((u) => u.uid);
@@ -1190,6 +1266,15 @@ export function onEnter(state: BattleState, ctx: Ctx, u: Unit) {
       slow.wait = Math.max(0, waitOf(slow) - prep);
       ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `⏩ ${nameOf(u)} prepara ${isSpell(slow.charId) ? getSpell(slow.charId).name : getChar(slow.charId).name}: −${prep} de espera.` });
     }
+  }
+  // v0.75.0: habilidades de raça "−espera" — as cartas da raça na mão perdem X rodadas
+  for (const id of u.abilities) {
+    const race = RACE_PREP[id];
+    if (!race) continue;
+    const v = pw(u, id);
+    const hand = (state.decks[u.side]?.hand ?? []).filter((h) => !isSpell(h.charId) && getChar(h.charId).race === race && waitOf(h) > 0);
+    for (const h of hand) h.wait = Math.max(0, waitOf(h) - v);
+    if (hand.length) ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `⏩ ${nameOf(u)} (${ABILITIES[id].name}): ${hand.length} carta${hand.length > 1 ? 's' : ''} da raça na mão −${v} de espera.` });
   }
   const sh = pw(u, 'escudoInicial');
   if (sh) addEffect(state, ctx, u, 'escudo', sh, 99);

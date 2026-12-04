@@ -22,35 +22,35 @@ describe('v0.67.8 — editor TEMP dos feitiços', () => {
     expect([...keys].sort()).toEqual(Object.keys(SPELL_NUM).sort());
   });
   it('mudanças salvas valem no jogo e "Restaurar" volta ao código', () => {
-    applySpellEdits({ 'f-investida': { wait: 4, rarity: 3, categories: ['dps', 'tanque'], description: 'x', num: { investida: 300 } } });
-    expect(SPELL_NUM.investida).toBe(300);
+    applySpellEdits({ 'f-investida': { wait: 4, rarity: 3, categories: ['dps', 'tanque'], description: 'x', num: { investida: 5 } } });
+    expect(SPELL_NUM.investida).toBe(5);
     expect(waitFor('f-investida')).toBe(4);
     expect(SPELL_BY_ID['f-investida'].rarity).toBe(3);
     expect(SPELL_BY_ID['f-investida'].categories).toEqual(['dps', 'tanque']);
     applySpellEdits({});
-    expect(SPELL_NUM.investida).toBe(250);
+    expect(SPELL_NUM.investida).toBe(3); // v0.75.0: dano fixo
     expect(waitFor('f-investida')).toBe(2);
     expect(SPELL_BY_ID['f-investida'].rarity).toBe(2);
     expect(SPELL_BY_ID['f-investida'].categories).toEqual(['dps']);
   });
   it('o arquivo traz só os feitiços mudados, com o original', () => {
     expect(exportSpells({})).toBeNull();
-    const out = exportSpells({ 'f-chuva': { num: { chuva: 90 } } }) as Record<string, { original: { num: Record<string, number> } }>;
+    const out = exportSpells({ 'f-chuva': { num: { chuva: 2 } } }) as Record<string, { original: { num: Record<string, number> } }>;
     expect(Object.keys(out)).toEqual(['f-chuva']);
-    expect(out['f-chuva'].original.num.chuva).toBe(100);
+    expect(out['f-chuva'].original.num.chuva).toBe(1);
   });
   it('a descrição acompanha o número trocado', () => {
     expect(swapNumber('sofre 250% do ataque', 250, 300)).toBe('sofre 300% do ataque');
     expect(swapNumber('ganha +5 de ataque, 2 de dano, por 3 rodadas', 3, 4)).toBe('ganha +5 de ataque, 2 de dano, por 4 rodadas');
   });
   it('raridade inicial e final: a inicial vale no jogo, a final é guardada e volta ao restaurar', () => {
-    applySpellEdits({ 'f-cura': { rarity: 2, maxRarity: 4 } });
-    expect(SPELL_BY_ID['f-cura'].rarity).toBe(2);
+    applySpellEdits({ 'f-cura': { rarity: 3, maxRarity: 4 } });
+    expect(SPELL_BY_ID['f-cura'].rarity).toBe(3);
     expect(SPELL_BY_ID['f-cura'].maxRarity).toBe(4);
     applySpellEdits({ 'f-cura': { rarity: 3, maxRarity: 2 } }); // final abaixo da inicial = sem final
     expect(SPELL_BY_ID['f-cura'].maxRarity).toBeUndefined();
     applySpellEdits({});
-    expect(SPELL_BY_ID['f-cura'].rarity).toBe(1);
-    expect(SPELL_BY_ID['f-cura'].maxRarity).toBeUndefined();
+    expect(SPELL_BY_ID['f-cura'].rarity).toBe(2); // v0.75.0: todo feitiço vai do Incomum ao Épico
+    expect(SPELL_BY_ID['f-cura'].maxRarity).toBe(4);
   });
 });
