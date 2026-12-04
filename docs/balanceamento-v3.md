@@ -27,5 +27,33 @@
 - **Contra-ataque Crescente** (estilo Goten) só em cartas que **já nascem Lendárias**. Ryuji e Nhyra nascem Épicas e perdem a habilidade; ela vai para cartas Lendárias, a escolher no rebalanceamento.
 - **Vingança com limite pela raridade:** até +2 no Incomum, +1 a cada raridade acima (Raro +3, Épico +4, Lendário +5) e **sem limite no Mítico**. Vale para a Lamenta (Incomum a Épico) e para as outras cartas com Vingança.
 
+## Grupos (raças) — decidido em 04/12/2026
+1. **Cada raça tem um estilo de jogo.** A maioria das habilidades dela segue o estilo, e o resto varia.
+   - Humano: técnica e disciplina.
+   - Extraterrestre: mobilidade e proteção cósmica.
+   - Androide: máquina resistente.
+   - Mago Arcano: magia e controle.
+   - Monstro: força bruta e aflição.
+   - Necromante: a morte como recurso.
+2. **Dá para montar um baralho completo com uma raça só, mas cada raça tem diferenças** (pontos fortes e fracos, sem exagero).
+   - Nenhuma raça só com cartas de perto ou só de longe: isso trancaria a fileira.
+   - Existem **habilidades gerais**, que aparecem em qualquer raça, e **habilidades específicas** de cada raça.
+   - Algumas cartas são boas também em baralhos de outras raças, para dar variedade. A maioria funciona melhor dentro da própria raça.
+3. **Bônus de raça:** auras de cartas-chave (como hoje) e **habilidades que contam a raça** (ex.: "+1 de ataque por aliado Necromante em campo").
+   - A carta que conta a raça **começa mais fraca**, porque o bônus é dela.
+   - Nas raridades baixas, precisa de **2 aliados da raça para cada +1**. No Lendário e no Mítico, **1 aliado já dá +1**.
+4. **Uma carta-pilar por raça:** uma Lendária com habilidade extrema que define a raça.
+   - Já existem o Vorax (Necromante) e o Oculus (Monstro).
+   - O Contra-ataque Crescente vai para uma Lendária (a escolher).
+   - **Habilidades novas** para fazer isso funcionar.
+
+## Habilidades novas pedidas (gerais, qualquer raça)
+- **Ataque em área, 3 versões:**
+  1. acerta também o inimigo **ao lado** (mesma coluna, na outra fileira);
+  2. acerta também o inimigo **de trás** do alvo;
+  3. acerta **ao lado e atrás**.
+- A 1ª e a 2ª têm a mesma força; a 3ª é mais forte.
+- Outras habilidades podem ser criadas.
+
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
