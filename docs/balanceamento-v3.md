@@ -81,5 +81,43 @@ Cada raça tem cartas que fortalecem **o próprio grupo**:
 - **+ataque** para a raça (como a Aura de Ataque);
 - **−espera:** diminui as rodadas de espera das cartas da raça que estão na mão (nova, versão de raça da Preparação).
 
+## Faixas-guia (proposta de 04/12/2026, aguardando aprovação)
+Valores **como aparecem na carta** (sem o ataque em dobro), na raridade indicada e sem "+". São só **guia**: habilidade forte puxa para baixo (ou abaixo da faixa); carta sem habilidade nunca passa de uma parecida com habilidade (compensa com espera menor); cartas extremas podem sair da faixa.
+
+**Ataque**
+| Função | C | I | R | É | L | M |
+|---|---|---|---|---|---|---|
+| Tanque | 1 | 1–2 | 1–2 | 2–3 | 2–4 | 3–5 |
+| Lutador (alcance 2) | 2 | 2–3 | 3–4 | 3–5 | 4–6 | 5–7 |
+| Assassino | 2–3 | 3 | 3–4 | 4–5 | 5–7 | 6–8 |
+| Mago (longe) | 1–2 | 2 | 2–3 | 3–4 | 3–5 | 4–6 |
+| Arqueiro (longe) | 1–2 | 2 | 2–3 | 3–4 | 3–5 | 4–6 |
+| Suporte | 1 | 1 | 1–2 | 1–2 | 1–3 | 1–3 |
+
+**Vida**
+| Função | C | I | R | É | L | M |
+|---|---|---|---|---|---|---|
+| Tanque | 6–8 | 8–10 | 10–13 | 13–17 | 17–21 | 20–25 |
+| Lutador | 3–4 | 4–6 | 5–8 | 7–10 | 9–12 | 11–14 |
+| Assassino | 2–3 | 3–4 | 4–6 | 5–8 | 7–10 | 9–12 |
+| Mago | 2–3 | 3–4 | 4–5 | 5–7 | 6–8 | 7–9 |
+| Arqueiro | 2–3 | 3–4 | 4–5 | 5–7 | 6–8 | 7–9 |
+| Suporte | 3–4 | 4–5 | 5–7 | 6–9 | 7–11 | 8–13 |
+
+**Espera** (pela raridade em que a carta nasce)
+| Função | C | I | R | É | L |
+|---|---|---|---|---|---|
+| Tanque | 1–2 | 1–2 | 2–3 | 3–4 | 4–6 |
+| Lutador | 1–2 | 1–2 | 2–3 | 2–4 | 3–6 |
+| Assassino | 1 | 1–2 | 2 | 2–3 | 3–5 |
+| Mago | 2 | 2–3 | 2–3 | 3–4 | 5–7 |
+| Arqueiro | 2 | 2–3 | 2–3 | 3–4 | 4–6 |
+| Suporte | 1 | 1–2 | 1–3 | 2–4 | 3–5 |
+
+**Golpes para derrubar (Mítico, conferência das faixas)**
+- Lutador (6) contra tanque (23): 4 golpes. Contra lutador (12): 2.
+- Mago ou arqueiro (5) contra tanque (23): 5 golpes. Contra mago ou arqueiro (8): 2.
+- Assassino (7) contra mago ou arqueiro (8): 1 a 2 golpes.
+
 ## Para debater depois
 - **Grupos (raças):** melhorar as cartas pensando no complemento do grupo. A forma de fazer isso ainda vai ser discutida.
