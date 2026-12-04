@@ -180,6 +180,14 @@ export function poolAtRarity(i: number, pool: string[], r: number): string[] {
   return pool.map((id, k) => (k === 0 || getChar(id).maxStars >= r ? id : (cand.shift() ?? id)));
 }
 
+/**
+ * v0.75.0 (pedido do jogador): as cartas do rival não sobem de raridade todas juntas. Em volta do degrau da fase, as
+ * primeiras cartas (o Comandante à frente) ficam até 1 degrau acima e as últimas até 1 abaixo; a média continua sendo o
+ * degrau da fase. Assim a troca de raridade (Incomum → Raro…) chega aos poucos, ao longo de várias fases.
+ */
+export const ENEMY_STEP_SPREAD = 1;
+export const spreadStep = (s: number, k: number, n: number) => Math.round(s + ENEMY_STEP_SPREAD - (2 * ENEMY_STEP_SPREAD * (k + 0.5)) / Math.max(1, n));
+
 /** v0.75.0: raridade dos feitiços do rival pelo degrau da fase (Incomum até o Raro; Raro no Épico; Épico no Lendário+). */
 export const enemySpellStars = (step: number) => Math.max(2, Math.min(4, Math.floor(step / 3)));
 
@@ -191,7 +199,8 @@ export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORL
   if (new Set(pool).size !== pool.length || pool.length > DECK_SLOTS) throw new Error(`Fase ${i + 1}: a IA precisa de até ${DECK_SLOTS} personagens diferentes`);
   const frac = target - Math.floor(target);
   // degrau quebrado: espalha o degrau a mais entre as cartas (k-ésima carta sobe quando a conta "vira")
-  const deck = pool.map((charId, k) => enemyCard(charId, Math.floor(target) + (Math.floor((k + 1) * frac) > Math.floor(k * frac) ? 1 : 0), bonus));
+  // v0.75.0: da região 2 em diante, degraus espalhados em volta do da fase (região 1 ajustada à mão)
+  const deck = pool.map((charId, k) => enemyCard(charId, i >= POOLS.length ? spreadStep(target, k, pool.length) : Math.floor(target) + (Math.floor((k + 1) * frac) > Math.floor(k * frac) ? 1 : 0), bonus));
   // v0.67.1: no Normal/Difícil a troca de personagens pode tirar o conjurador — o feitiço sai do baralho
   const castable = (sid: string) => getSpell(sid).categories.some((k) => pool.some((id) => getChar(id).category === k));
   const spells = spellIds.filter((sid) => bonus <= 0 || castable(sid)).map((sid) => {

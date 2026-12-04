@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { abilityPower } from '../../src/core/abilities';
+import { BALANCE_V2 } from '../../src/core/balanceV2';
+import { spreadStep } from '../../src/core/campaign';
 import { Ctx, act, castSpell, createBattle, onEnter, placeUnit } from '../../src/core/battle';
 import { effectiveAtk } from '../../src/core/battleRules';
 import { PLAYABLE, getChar } from '../../src/core/characters';
@@ -22,11 +24,11 @@ describe('v0.75.0 — Balanceamento v3', () => {
     const m = placeUnit(s, c('masao'), 'player', 0, 0);
     const base = effectiveAtk(s, m);
     const per = abilityPower('disciplina', m.stars, 0);
-    const humanos = PLAYABLE.filter((d) => d.race === 'humano' && d.id !== 'masao' && !d.aura).slice(0, per * 2);
+    const humanos = PLAYABLE.filter((d) => d.race === 'humano' && d.id !== 'masao' && !BALANCE_V2[d.id].aura).slice(0, per * 2);
     humanos.forEach((d, i) => placeUnit(s, c(d.id), 'player', i % 2, 2 + Math.floor(i / 2)));
     expect(effectiveAtk(s, m)).toBe(base + 2);
     // outra raça não conta
-    placeUnit(s, c(PLAYABLE.find((d) => d.race === 'monstro' && !d.aura)!.id), 'player', 1, 9);
+    placeUnit(s, c(PLAYABLE.find((d) => d.race === 'monstro' && !BALANCE_V2[d.id].aura)!.id), 'player', 1, 9);
     expect(effectiveAtk(s, m)).toBe(base + 2);
   });
 
@@ -84,5 +86,13 @@ describe('v0.75.0 — Balanceamento v3', () => {
     const other = PLAYABLE.find((d) => d.category === 'arqueiro' && d.race !== 'humano')!.id;
     expect(shot(human)).toBe(2);
     expect(shot(other)).toBe(1);
+  });
+
+  it('rival com raridades misturadas: em volta do degrau da fase, as primeiras cartas acima e as últimas abaixo', () => {
+    const steps = Array.from({ length: 10 }, (_, k) => spreadStep(5.5, k, 10));
+    expect(steps).toEqual([6, 6, 6, 6, 6, 5, 5, 5, 5, 5]);
+    const at5 = Array.from({ length: 10 }, (_, k) => spreadStep(5, k, 10));
+    expect(Math.max(...at5) - Math.min(...at5)).toBe(2); // já tem cartas Raras (degrau 6) antes da fase "virar" Raro
+    expect(Math.abs(at5.reduce((a, b) => a + b, 0) / 10 - 5)).toBeLessThanOrEqual(0.1);
   });
 });
