@@ -434,7 +434,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   ataqueCostas: {
     id: 'ataqueCostas',
     name: 'Golpe pelas Costas',
-    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele), com dano extra nesse golpe.',
+    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele). Causa dano extra em quem está atrás dele ou lutando com outro aliado seu.',
     icon: '🔙',
     targeting: 'costas',
     power: () => 1,
@@ -754,7 +754,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   protetor: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Recebe no lugar dos aliados vizinhos até ${v} do dano de cada golpe que eles sofreriam.` },
   salto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
   investida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
-  ataqueCostas: { v: [3, 3, 3, 4, 4, 4], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
+  ataqueCostas: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira. Causa +${v} de dano em quem está atrás dele ou distraído lutando com outro aliado seu (vizinho dele).` },
   teleporte: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
   retaguarda: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
   menorVida: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },

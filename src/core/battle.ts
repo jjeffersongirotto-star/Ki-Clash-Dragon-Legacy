@@ -660,7 +660,9 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
   }
   // v0.30.0: Golpe pelas Costas (+1 em quem está atrás, na mesma fileira) e Golpe Crítico (dobro)
   const behind = target.row === u.row && (target.col - u.col) * dir(u.side) < 0;
-  if (!opts.counter && behind) atk += pw(u, 'ataqueCostas');
+  // v0.75.0 (reforço): também vale em quem está distraído lutando com outro aliado seu (vizinho dele)
+  const flanked = () => state.units.some((a) => a !== u && a.side === u.side && a.hp > 0 && Math.abs(a.row - target.row) <= 1 && Math.abs(a.col - target.col) <= 1);
+  if (!opts.counter && u.abilities.includes('ataqueCostas') && (behind || flanked())) atk += pw(u, 'ataqueCostas');
   // v0.75.0 (reforço): Corte Diagonal +X no golpe de lado/diagonal/atrás; Ombrada +X no golpe de frente; Golpe Final +X
   // em todo golpe; Ki Oculto recebe X a menos de ataques de 2+ casas
   if (!opts.counter && !opts.secondary && opts.fixed == null) {
