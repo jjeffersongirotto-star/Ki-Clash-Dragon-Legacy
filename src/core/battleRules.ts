@@ -98,7 +98,8 @@ export function distanceToEnemyHero(state: BattleState, u: Unit): number {
 
 /**
  * v0.64.7: casas do Corte Diagonal em ordem de prioridade, como [deslocamento de fileira, colunas à frente]:
- * atrás, diagonal de trás e — do Raro em diante — ao lado e diagonal da frente. A frente é o ataque normal.
+ * atrás, diagonal de trás e — do Raro em diante — ao lado e diagonal da frente. A frente (ataque normal) entra
+ * entre o lado e a diagonal da frente (v0.75.3).
  */
 export function diagCells(u: Unit): [number, number][] {
   const other = u.row === 0 ? 1 : -1;
@@ -152,17 +153,17 @@ export function findTarget(state: BattleState, u: Unit): Unit | 'hero' | null {
   if (targeting === 'retaguarda' && rowAhead.length && (!hasTweak(u.charId, 'emboscadaComAliado') || covered())) {
     return rowAhead.sort((a, b) => fwd(b) - fwd(a))[0];
   }
-  // v0.64.7: Corte Diagonal — 1 atrás, 2 diagonal de trás (quem já passou: defende o Comandante); v0.75.1: depois a
-  // frente; (Raro+) 3 lado e 4 diagonal da frente só sem ninguém à frente
+  // v0.64.7: Corte Diagonal — na sua vez escolhe o alvo nesta ordem (v0.75.3, pedido do jogador): atrás, diagonal de
+  // trás, (Raro+) ao lado, frente e, por último, (Raro+) a diagonal da frente
   const cells = u.abilities.includes('diagFrente') ? diagCells(u) : [];
   const at = ([dr, df]: [number, number]) => enemies.find((e) => e.row - u.row === dr && fwd(e) === df);
-  for (const c of cells.filter(([, df]) => df < 0)) {
+  for (const c of cells.filter(([, df]) => df <= 0)) {
     const t = at(c);
     if (t) return t;
   }
   const straight = enemies.filter((e) => e.row === u.row && fwd(e) >= 1 && fwd(e) <= r).sort((a, b) => fwd(a) - fwd(b));
   if (straight.length) return straight[0];
-  for (const c of cells.filter(([, df]) => df >= 0)) {
+  for (const c of cells.filter(([, df]) => df > 0)) {
     const t = at(c);
     if (t) return t;
   }

@@ -947,11 +947,12 @@ function strike(state: BattleState, ctx: Ctx, u: Unit, t: Unit | 'hero', bonus =
   const tCol = t.col;
   attack(state, ctx, u, t, { bonus });
   if (state.winner || u.hp <= 0) return;
-  // v0.64.7: Corte Diagonal Lendário+ (corte duplo) — também acerta o próximo inimigo da ordem (atrás, diagonal de
-  // trás, lado, diagonal da frente, frente) com 50% do dano
+  // v0.64.7: Corte Diagonal Lendário+ (corte duplo) — também acerta o próximo inimigo da ordem (v0.75.3: atrás,
+  // diagonal de trás, lado, frente, diagonal da frente)
   const cleave = pw(u, 'diagFrente');
   if (cleave) {
-    const cells: [number, number][] = [...diagCells(u), [0, 1]];
+    const dc = diagCells(u);
+    const cells: [number, number][] = [...dc.filter(([, df]) => df <= 0), [0, 1], ...dc.filter(([, df]) => df > 0)];
     const next = cells
       .map(([dr, df]) => state.units.find((e) => e.side !== u.side && e.hp > 0 && !(e.row === tRow && e.col === tCol) && e.row - u.row === dr && (e.col - u.col) * d === df))
       .find(Boolean);

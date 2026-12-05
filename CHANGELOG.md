@@ -2,6 +2,16 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.3] — 05/12/2026 · Corte Diagonal: ordem do alvo
+- **Corte Diagonal** (pedido do jogador): não reage a quem passa por ele. Ataca só **na sua vez**, como qualquer carta; a habilidade muda apenas **quem ele escolhe**, nesta ordem:
+  1. atrás;
+  2. diagonal de trás;
+  3. ao lado (Raro em diante);
+  4. frente;
+  5. diagonal da frente (Raro em diante).
+- O **corte duplo** (Lendário e Mítico) acerta o próximo inimigo dessa mesma ordem.
+- Texto da carta: "Na sua vez, escolhe o alvo nesta ordem: …".
+
 ## [0.75.2] — 05/12/2026 · Corte Diagonal defende o Comandante
 - **Corte Diagonal** (pedido do jogador): é a defesa contra quem passa pela linha, com o Salto Vendaval por exemplo, e vai atrás do Comandante.
   - Ataca primeiro quem **já passou por ele**, atrás ou na diagonal de trás.

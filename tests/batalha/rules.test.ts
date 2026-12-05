@@ -140,8 +140,8 @@ describe('só a própria fileira (exceto diagonais)', () => {
     const s = empty();
     const n = placeUnit(s, c('nara', 1, 5), 'player', 0, 2, { atk: 4 });
     n.abilities = ['diagFrente']; // v0.67.0: a Nara trocou o Corte pela Arrancada
-    const f = placeUnit(s, c('gorath'), 'enemy', 1, 2, { hp: 50 }); // lado (corte duplo)
-    const dg = placeUnit(s, c('riku'), 'enemy', 0, 3, { hp: 50 }); // frente (v0.75.1: alvo principal)
+    const f = placeUnit(s, c('gorath'), 'enemy', 1, 2, { hp: 50 }); // lado (v0.75.3: alvo principal)
+    const dg = placeUnit(s, c('riku'), 'enemy', 0, 3, { hp: 50 }); // frente (corte duplo)
     f.physRes = 0;
     dg.physRes = 0;
     act(s, new Ctx(), n);
@@ -151,9 +151,11 @@ describe('só a própria fileira (exceto diagonais)', () => {
     const n2 = placeUnit(s2, c('nara', 1, 4), 'player', 0, 2, { atk: 4 });
     n2.abilities = ['diagFrente'];
     const f2 = placeUnit(s2, c('gorath'), 'enemy', 1, 2, { hp: 50 });
-    placeUnit(s2, c('riku'), 'enemy', 0, 3, { hp: 50 });
+    const dg2 = placeUnit(s2, c('riku'), 'enemy', 0, 3, { hp: 50 });
+    f2.physRes = 0;
     act(s2, new Ctx(), n2);
-    expect(f2.hp).toBe(50); // Épico: sem corte duplo
+    expect(f2.hp).toBe(46); // v0.75.3: o lado vem antes da frente
+    expect(dg2.hp).toBe(50); // Épico: sem corte duplo
   });
 });
 

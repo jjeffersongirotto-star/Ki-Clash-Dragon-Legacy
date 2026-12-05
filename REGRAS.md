@@ -120,7 +120,7 @@ Zerar a vida do **Comandante inimigo** antes que o inimigo zere a sua. Comandant
   - **Caça-Conjuradores (Ren):** prioriza inimigos de **longo alcance** (magos, arqueiros, suportes à distância) até 2 casas; sem eles, ataca normalmente.
   - **Ataque Surpresa (Kuro):** o inimigo de **maior ataque** até 2 casas.
   - **Feixe Perfurante (Lyra):** o mais próximo e também **os que estão atrás dele** no alcance 4.
-  - **Corte Diagonal:** antes da frente, ataca quem está atrás e na diagonal de trás (Comum e Incomum); do Raro em diante também ao lado e na diagonal da frente (v0.64.7). Texto da carta (v0.72.7): só "Ataca primeiro quem está atrás…" — sem repetir "se não houver ninguém, ataca à frente" nem "mesmo dano do ataque", que já são óbvios (o mesmo vale para o Golpe pelas Costas).
+  - **Corte Diagonal:** ataca só na sua vez (não reage a quem passa por ele). Escolhe o alvo nesta ordem (v0.75.3): **atrás → diagonal de trás → ao lado (Raro+) → frente → diagonal da frente (Raro+)**, sempre com o ataque da carta. Lendário e Mítico: corte duplo no próximo dessa ordem. Serve para proteger o Comandante de quem passou pela linha (Salto Vendaval…).
   - **Golpe Reverso (Toru):** prioriza a casa diagonal logo atrás.
 - **Comandante:** se não houver unidade inimiga válida, a unidade ataca o Comandante com seu alcance normal:
   - corpo a corpo: da **última coluna**;
