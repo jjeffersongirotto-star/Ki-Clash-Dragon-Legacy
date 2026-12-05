@@ -626,8 +626,8 @@ export function pushBack(state: BattleState, ctx: Ctx, u: Unit): boolean {
 }
 
 /** v0.75.0 (reforço das habilidades fracas): números por raridade (Comum … Mítico) */
-export const DIAG_BONUS = [1, 1, 1, 1, 2, 2];
-export const OMBRADA_BONUS = [1, 1, 1, 1, 2, 2];
+export const DIAG_BONUS = [2, 2, 2, 2, 3, 3];
+export const OMBRADA_BONUS = [2, 2, 2, 2, 3, 3];
 export const GOLPE_FINAL_BONUS = [1, 1, 1, 1, 1, 2];
 export const KI_OCULTO_BLOCK = [1, 1, 1, 1, 1, 2];
 export const COPIADOR_MAX = 2;
@@ -801,6 +801,7 @@ function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolea
     const copy = t.abilities.find((a) => !u.abilities.includes(a)); // v0.64.5: copia também habilidades de Míticos
     if (copy) {
       u.abilities.push(copy);
+      u.atkMod = (u.atkMod ?? 0) + 1; // v0.75.0 (reforço): +1 de ataque a cada cópia
       ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `  🪞 ${nameOf(u)} copia ${ABILITIES[copy].name} de ${nameOf(t)}!` });
     }
   }

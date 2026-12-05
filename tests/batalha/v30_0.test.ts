@@ -73,14 +73,14 @@ describe('v0.30.0 — habilidades novas', () => {
     const taunt = unit(s, 'enemy', 0, 4, ['provocar']);
     expect(findTarget(s, archer)).toBe(taunt);
   });
-  it('Golpe pelas Costas: ataca quem passou por ele, com dano extra (v0.75.0: +2 no Comum)', () => {
+  it('Golpe pelas Costas: ataca quem passou por ele, com dano extra (v0.75.0: +3 no Comum)', () => {
     const s = empty();
     const a = unit(s, 'player', 0, 5, ['ataqueCostas'], { atk: 3 });
     unit(s, 'enemy', 0, 6, [], { hp: 20 });
     const back = unit(s, 'enemy', 0, 4, [], { hp: 20 });
     expect(findTarget(s, a)).toBe(back);
     act(s, new Ctx(), a);
-    expect(back.hp).toBe(20 - 5);
+    expect(back.hp).toBe(20 - 6);
   });
   it('Veneno, Sangramento e Queimadura: dano contínuo (queimadura acumula até 2; sangramento dói ao andar)', () => {
     const s = empty();

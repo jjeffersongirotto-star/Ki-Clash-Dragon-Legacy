@@ -101,13 +101,13 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
     id: 'diagFrente',
     name: 'Corte Diagonal',
     // v0.64.7: une o antigo Golpe Reverso — ataca quem está atrás, nas diagonais e ao lado antes de atacar à frente
-    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +1 de dano nesse golpe (+2 no Lendário e no Mítico).',
+    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe (+3 no Lendário e no Mítico).',
     descAt: (s) =>
       s <= 2
-        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira), com +1 de dano nesse golpe.'
+        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira), com +2 de dano nesse golpe.'
         : s <= 4
-          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +1 de dano nesse golpe.'
-          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe. Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
+          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe.'
+          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +3 de dano nesse golpe. Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
     icon: '↗',
     targeting: 'diagFrente',
     scaling: 'Raro em diante: também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem com 50% do dano.',
@@ -381,7 +381,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   ombrada: {
     id: 'ombrada',
     name: 'Ombrada',
-    description: 'Ao acertar um inimigo corpo a corpo de frente, causa +1 de dano (+2 no Lendário e no Mítico) e empurra o alvo 1 casa para trás (se a casa estiver livre).',
+    description: 'Ao acertar um inimigo corpo a corpo de frente, causa +2 de dano (+3 no Lendário e no Mítico) e empurra o alvo 1 casa para trás (se a casa estiver livre).',
     icon: '💢',
     pushOnHit: true,
   },
@@ -600,7 +600,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   copiador: {
     id: 'copiador',
     name: 'Copiador',
-    description: 'Ao atacar um personagem, copia uma habilidade dele e fica com ela até o fim da partida (de até 2 personagens diferentes).',
+    description: 'Ao atacar um personagem, copia uma habilidade dele, ganha +1 de ataque e fica com ela até o fim da partida (de até 2 personagens diferentes).',
     icon: '🪞',
   },
   retaliacao: {
@@ -754,7 +754,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   protetor: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Recebe no lugar dos aliados vizinhos até ${v} do dano de cada golpe que eles sofreriam.` },
   salto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
   investida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
-  ataqueCostas: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
+  ataqueCostas: { v: [3, 3, 3, 4, 4, 4], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
   teleporte: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
   retaguarda: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
   menorVida: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
@@ -762,7 +762,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   surpresa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Mira o inimigo de maior ataque da sua fileira até 2 casas à frente; se ele estiver com a vida cheia, causa +${v} de dano.` },
   olhoAguia: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Causa +${v} de dano em alvos a 2 casas ou mais de distância.` },
   precisao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ignora ${v} de resistência física do alvo.` },
-  mare: { v: [2, 2, 3, 3, 4, 4], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
+  mare: { v: [3, 3, 4, 4, 5, 5], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
   flechaDupla: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Dispara uma 2ª flecha de ${v} de dano no mesmo alvo.` },
   perfurante: { v: [1, 1, 1, 2, 2, 3], text: (v) => `O feixe atravessa a fileira: acerta o inimigo mais próximo e causa ${v} de dano em cada inimigo atrás dele, no alcance.` },
   brasa: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, a explosão põe fogo no inimigo ao lado do alvo (mesma coluna, outra fileira): ${v} queimadura${v > 1 ? 's' : ''} de 1 de dano mágico por turno, por 2 turnos.` },

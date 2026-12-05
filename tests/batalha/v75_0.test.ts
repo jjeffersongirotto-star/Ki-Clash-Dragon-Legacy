@@ -98,7 +98,7 @@ describe('v0.75.0 — Balanceamento v3', () => {
 });
 
 describe('v0.75.0 — reforço das habilidades fracas', () => {
-  it('Corte Diagonal: +1 no golpe na outra fileira', () => {
+  it('Corte Diagonal: +2 no golpe na outra fileira', () => {
     const run = (abs: string[]) => {
       const s = empty();
       const u = placeUnit(s, c('yume', 2), 'player', 0, 3, { atk: 3 });
@@ -108,7 +108,7 @@ describe('v0.75.0 — reforço das habilidades fracas', () => {
       act(s, new Ctx(), u);
       return 20 - e.hp;
     };
-    expect(run(['diagFrente'])).toBe(4);
+    expect(run(['diagFrente'])).toBe(5);
   });
   it('Golpe Final: +1 em todo golpe; Ki Oculto: −1 de quem ataca de 2+ casas', () => {
     const s = empty();
