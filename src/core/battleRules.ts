@@ -152,15 +152,20 @@ export function findTarget(state: BattleState, u: Unit): Unit | 'hero' | null {
   if (targeting === 'retaguarda' && rowAhead.length && (!hasTweak(u.charId, 'emboscadaComAliado') || covered())) {
     return rowAhead.sort((a, b) => fwd(b) - fwd(a))[0];
   }
-  // v0.64.7: Corte Diagonal — antes da frente: 1 atrás, 2 diagonal de trás, (Raro+) 3 lado, 4 diagonal da frente
-  if (u.abilities.includes('diagFrente')) {
-    for (const [dr, df] of diagCells(u)) {
-      const t = enemies.find((e) => e.row - u.row === dr && fwd(e) === df);
-      if (t) return t;
-    }
+  // v0.64.7: Corte Diagonal — 1 atrás, 2 diagonal de trás (quem já passou: defende o Comandante); v0.75.1: depois a
+  // frente; (Raro+) 3 lado e 4 diagonal da frente só sem ninguém à frente
+  const cells = u.abilities.includes('diagFrente') ? diagCells(u) : [];
+  const at = ([dr, df]: [number, number]) => enemies.find((e) => e.row - u.row === dr && fwd(e) === df);
+  for (const c of cells.filter(([, df]) => df < 0)) {
+    const t = at(c);
+    if (t) return t;
   }
   const straight = enemies.filter((e) => e.row === u.row && fwd(e) >= 1 && fwd(e) <= r).sort((a, b) => fwd(a) - fwd(b));
   if (straight.length) return straight[0];
+  for (const c of cells.filter(([, df]) => df >= 0)) {
+    const t = at(c);
+    if (t) return t;
+  }
   if (distanceToEnemyHero(state, u) <= reach) return 'hero';
   return null;
 }

@@ -98,17 +98,16 @@ describe('v0.75.0 — Balanceamento v3', () => {
 });
 
 describe('v0.75.0 — reforço das habilidades fracas', () => {
-  it('Corte Diagonal: +2 no golpe na outra fileira', () => {
-    const run = (abs: string[]) => {
-      const s = empty();
-      const u = placeUnit(s, c('yume', 2), 'player', 0, 3, { atk: 3 });
-      u.abilities = abs as typeof u.abilities;
-      const e = placeUnit(s, c('riku'), 'enemy', 1, 4, { hp: 20 });
-      e.physRes = 0;
-      act(s, new Ctx(), u);
-      return 20 - e.hp;
-    };
-    expect(run(['diagFrente'])).toBe(5);
+  it('Corte Diagonal (v0.75.1): ataca primeiro quem já passou por ele, com o ataque inteiro', () => {
+    const s = empty();
+    const u = placeUnit(s, c('yume', 2), 'player', 0, 3, { atk: 3 });
+    u.abilities = ['diagFrente'];
+    const front = placeUnit(s, c('riku'), 'enemy', 0, 4, { hp: 20 });
+    const passed = placeUnit(s, c('riku'), 'enemy', 1, 2, { hp: 20 }); // pulou a linha, indo para o Comandante
+    passed.physRes = 0;
+    act(s, new Ctx(), u);
+    expect(20 - passed.hp).toBe(3);
+    expect(front.hp).toBe(20);
   });
   it('Golpe Final: +1 em todo golpe; Ki Oculto: −1 de quem ataca de 2+ casas', () => {
     const s = empty();

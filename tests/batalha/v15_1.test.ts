@@ -23,10 +23,10 @@ describe('v0.15.1 — Feixe Perfurante máx. 75%', () => {
   });
 });
 
-describe('v0.15.1 — Corte Diagonal máx. 50%', () => {
-  it('v0.64.7: corte duplo só em Lendário e Mítico (50%)', () => {
+describe('v0.15.1 — Corte Diagonal: corte duplo', () => {
+  it('v0.64.7: corte duplo só em Lendário e Mítico (v0.75.1: com o ataque inteiro)', () => {
     for (let s = 1; s <= 4; s++) expect(abilityPower('diagFrente', s, 99)).toBe(0);
-    for (let s = 5; s <= 6; s++) expect(abilityPower('diagFrente', s, 99)).toBe(50);
+    for (let s = 5; s <= 6; s++) expect(abilityPower('diagFrente', s, 99)).toBe(1);
   });
 });
 

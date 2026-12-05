@@ -2,6 +2,14 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.2] — 05/12/2026 · Corte Diagonal defende o Comandante
+- **Corte Diagonal** (pedido do jogador): é a defesa contra quem passa pela linha, com o Salto Vendaval por exemplo, e vai atrás do Comandante.
+  - Ataca primeiro quem **já passou por ele**, atrás ou na diagonal de trás.
+  - Depois ataca a frente, como qualquer carta. Do Raro em diante, ao lado e a diagonal da frente só entram quando não há ninguém à frente.
+  - O **corte duplo** (Lendário e Mítico) agora usa o ataque inteiro, e não metade.
+  - Saiu o dano extra que a v0.75.1 tinha posto.
+- **Chances sem porcentagem:** Golpe Crítico, Atordoamento, Congelamento e Reconstrução mostram a chance como "1 em 5", "3 em 5" e assim por diante.
+
 ## [0.75.1] — 05/12/2026 · Reforço das habilidades fracas
 Pedido do jogador depois do relatório da v0.75.0. As habilidades que quase não mudavam a vitória na simulação ficaram mais fortes:
 - **Corte Diagonal:** +2 de dano no golpe de lado, na diagonal ou atrás (+3 no Lendário e no Mítico).

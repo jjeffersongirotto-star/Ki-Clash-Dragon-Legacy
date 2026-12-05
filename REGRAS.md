@@ -1958,11 +1958,15 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
 
 ### Reforço das habilidades fracas (v0.75.1)
 - Números em `battle.ts`, Comum → Mítico:
-  - `DIAG_BONUS` 2,2,2,2,3,3: Corte Diagonal, no golpe em outra fileira ou atrás.
   - `OMBRADA_BONUS` 2,2,2,2,3,3: Ombrada, no golpe corpo a corpo de frente.
   - `GOLPE_FINAL_BONUS` 1,1,1,1,1,2: Golpe Final, em todo golpe.
   - `KI_OCULTO_BLOCK` 1,1,1,1,1,2: Ki Oculto, dano a menos de ataques de 2+ casas.
   - `COPIADOR_MAX = 2`: Copiador, personagens diferentes, +1 de ataque por cópia.
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
+
+### Corte Diagonal defende o Comandante (v0.75.2)
+- Mira (`findTarget`): primeiro atrás e na diagonal de trás (quem já passou); depois a frente; do Raro em diante, ao lado e na diagonal da frente só sem ninguém à frente.
+- Corte duplo (Lendário e Mítico): o próximo inimigo dessa ordem leva o ataque inteiro (`power` = 1 liga o corte duplo).
+- Chances nos textos sem porcentagem (`chance()` em `abilities.ts`: 20 → "1 em 5", 60 → "3 em 5").
 
