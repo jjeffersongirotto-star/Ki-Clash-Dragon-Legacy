@@ -100,19 +100,21 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   diagFrente: {
     id: 'diagFrente',
     name: 'Corte Diagonal',
-    // v0.64.7: une o antigo Golpe Reverso — ataca quem está atrás, nas diagonais e ao lado antes de atacar à frente
-    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe (+3 no Lendário e no Mítico).',
+    // v0.75.1 (pedido do jogador): é a defesa contra quem passa pela linha (Salto Vendaval…) e vai ao Comandante.
+    // Ataca primeiro quem já passou (atrás e diagonal de trás); depois a frente; ao lado e na diagonal da frente só sem
+    // ninguém à frente. Sempre com o ataque inteiro da carta (o corte duplo também).
+    description: 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente.',
     descAt: (s) =>
       s <= 2
-        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira), com +2 de dano nesse golpe.'
+        ? 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás).'
         : s <= 4
-          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe.'
-          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +3 de dano nesse golpe. Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
+          ? 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente.'
+          : 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente. Corte duplo: também acerta o próximo inimigo dessa ordem.',
     icon: '↗',
     targeting: 'diagFrente',
-    scaling: 'Raro em diante: também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem com 50% do dano.',
-    power: (s) => (s >= 5 ? 50 : 0),
-    powerLabel: (p) => (p ? `corte duplo ${p}%` : 'sem corte duplo'),
+    scaling: 'Raro em diante: sem ninguém à frente, também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem.',
+    power: (s) => (s >= 5 ? 1 : 0),
+    powerLabel: (p) => (p ? 'corte duplo' : 'sem corte duplo'),
   },
   diagTras: {
     id: 'diagTras',
@@ -767,10 +769,10 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   perfurante: { v: [1, 1, 1, 2, 2, 3], text: (v) => `O feixe atravessa a fileira: acerta o inimigo mais próximo e causa ${v} de dano em cada inimigo atrás dele, no alcance.` },
   brasa: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, a explosão põe fogo no inimigo ao lado do alvo (mesma coluna, outra fileira): ${v} queimadura${v > 1 ? 's' : ''} de 1 de dano mágico por turno, por 2 turnos.` },
   raioCadeia: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O ataque salta para até mais 2 inimigos vizinhos do alvo, com ${v} e ${v - 1} de dano.` },
-  critico: { v: [20, 20, 25, 25, 30, 35], text: (v) => `Cada golpe principal tem ${v}% de chance de causar o dobro de dano.` },
-  atordoar: { v: [60, 60, 60, 60, 60, 60], text: (v) => `Ao acertar, ${v}% de chance de atordoar: no próximo turno o alvo não age (não anda, não ataca, não usa habilidade).` },
+  critico: { v: [20, 20, 25, 25, 30, 35], text: (v) => `Cada golpe principal tem chance de ${chance(v)} de causar o dobro de dano.` },
+  atordoar: { v: [60, 60, 60, 60, 60, 60], text: (v) => `Ao acertar, chance de ${chance(v)} de atordoar: no próximo turno o alvo não age (não anda, não ataca, não usa habilidade).` },
   provocar: { text: () => 'Os inimigos que podem atingi-lo são obrigados a atacá-lo (na fileira dele, no alcance deles, ou na diagonal para quem corta na diagonal). Se um aliado ao redor dele for atingido, ele recebe o dano no lugar.' },
-  congelar: { v: [40, 40, 50, 50, 55, 60], text: (v) => `Ao acertar, ${v}% de chance de congelar: no próximo turno o alvo não ataca (ainda anda). Não congela o mesmo alvo duas vezes seguidas.` },
+  congelar: { v: [40, 40, 50, 50, 55, 60], text: (v) => `Ao acertar, chance de ${chance(v)} de congelar: no próximo turno o alvo não ataca (ainda anda). Não congela o mesmo alvo duas vezes seguidas.` },
   veneno: { v: [1, 1, 1, 1, 2, 2], text: (v) => `O alvo perde ${v} de vida no começo de cada turno dele, por 3 turnos (ignora resistência; um novo golpe renova).` },
   queimadura: { v: [2, 2, 2, 3, 3, 3], text: (v) => `O alvo pega fogo: cada queimadura causa 1 de dano mágico no começo de cada turno dele, por ${v} turnos. Cada golpe soma mais uma queimadura (sem limite).` },
   sangramento: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Golpes físicos abrem feridas: o alvo perde ${v} de vida por turno, por 3 turnos, e mais 1 em cada turno em que andar.` },
@@ -790,7 +792,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   pressao: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno dele, causa ${v} de dano direto no Comandante inimigo (ignora resistência).` },
   bateRecua: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Depois de atacar, recua ${v} casa${v > 1 ? 's' : ''} para trás (se a casa estiver livre).` },
   preparacao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, a carta da mão com mais espera perde ${v} rodada${v > 1 ? 's' : ''} de espera.` },
-  reconstrucao: { v: [25, 25, 30, 33, 40, 50], text: (v) => `Uma vez por partida, ao ser derrotado, tem ${v}% de chance de voltar com a vida cheia.` },
+  reconstrucao: { v: [25, 25, 30, 33, 40, 50], text: (v) => `Uma vez por partida, ao ser derrotado, tem chance de ${chance(v)} de voltar com a vida cheia.` },
   disparoInstavel: { text: () => 'Cada golpe causa, ao acaso, 1 de dano a menos, o dano normal, 1 a mais ou 2 a mais.' },
   arrancada: { v: [3, 3, 4, 4, 5, 5], text: (v) => `Na rodada em que entra em campo, anda ${v} casas a mais.` },
   ondaCurativa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido do campo inteiro.` },
@@ -861,6 +863,14 @@ export function has(abilities: AbilityId[], pred: (a: AbilityDef) => unknown): A
 export const RACE_COUNT: Partial<Record<AbilityId, Race>> = { disciplina: 'humano', constelacao: 'extraterrestre', sincronia: 'androide', ressonancia: 'mago', reiMatilha: 'monstro', legiao: 'necromante' };
 /** v0.75.0: habilidades de raça que tiram espera das cartas da raça na mão ao entrar em campo */
 export const RACE_PREP: Partial<Record<AbilityId, Race>> = { treinamento: 'humano', prepEstelar: 'extraterrestre', linhaMontagem: 'androide', estudoArcano: 'mago', chamadoMatilha: 'monstro', chamadoSombrio: 'necromante' };
+
+/** v0.75.1 (pedido do jogador): chance escrita sem porcentagem ("1 em 5", "3 em 10"…). */
+export function chance(pct: number): string {
+  const g = (a: number, b: number): number => (b ? g(b, a % b) : a);
+  if (pct === 33) return '1 em 3';
+  const k = g(pct, 100);
+  return `${pct / k} em ${100 / k}`;
+}
 
 export function abilityPower(id: AbilityId, stars: number, step = 0): number {
   return ABILITIES[id].power?.(stars, (stars - 1) * 3 + step) ?? 0;

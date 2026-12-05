@@ -626,7 +626,6 @@ export function pushBack(state: BattleState, ctx: Ctx, u: Unit): boolean {
 }
 
 /** v0.75.0 (reforço das habilidades fracas): números por raridade (Comum … Mítico) */
-export const DIAG_BONUS = [2, 2, 2, 2, 3, 3];
 export const OMBRADA_BONUS = [2, 2, 2, 2, 3, 3];
 export const GOLPE_FINAL_BONUS = [1, 1, 1, 1, 1, 2];
 export const KI_OCULTO_BLOCK = [1, 1, 1, 1, 1, 2];
@@ -663,10 +662,9 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
   // v0.75.0 (reforço): também vale em quem está distraído lutando com outro aliado seu (vizinho dele)
   const flanked = () => state.units.some((a) => a !== u && a.side === u.side && a.hp > 0 && Math.abs(a.row - target.row) <= 1 && Math.abs(a.col - target.col) <= 1);
   if (!opts.counter && u.abilities.includes('ataqueCostas') && (behind || flanked())) atk += pw(u, 'ataqueCostas');
-  // v0.75.0 (reforço): Corte Diagonal +X no golpe de lado/diagonal/atrás; Ombrada +X no golpe de frente; Golpe Final +X
+  // v0.75.0 (reforço): Ombrada +X no golpe de frente; Golpe Final +X
   // em todo golpe; Ki Oculto recebe X a menos de ataques de 2+ casas
   if (!opts.counter && !opts.secondary && opts.fixed == null) {
-    if (u.abilities.includes('diagFrente') && (target.row !== u.row || behind)) atk += byStars(DIAG_BONUS, u);
     if (u.abilities.includes('ombrada') && isMeleeFrontAttack(u, target)) atk += byStars(OMBRADA_BONUS, u);
     if (u.abilities.includes('golpeFinal')) atk += byStars(GOLPE_FINAL_BONUS, u);
   }
@@ -958,7 +956,7 @@ function strike(state: BattleState, ctx: Ctx, u: Unit, t: Unit | 'hero', bonus =
       .map(([dr, df]) => state.units.find((e) => e.side !== u.side && e.hp > 0 && !(e.row === tRow && e.col === tCol) && e.row - u.row === dr && (e.col - u.col) * d === df))
       .find(Boolean);
     if (next) {
-      attack(state, ctx, u, next, { pct: cleave, secondary: true, label: 'corta também' });
+      attack(state, ctx, u, next, { secondary: true, label: 'corta também' }); // v0.75.1: com o ataque inteiro
       if (state.winner || u.hp <= 0) return;
     }
   }
