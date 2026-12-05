@@ -161,7 +161,7 @@ describe('habilidades por estrela/nível (com teto)', () => {
     expect(abilityPower('salto', 6, 99)).toBe(2);
     expect(abilityPower('flechaDupla', 6, 99)).toBe(2);
     expect(abilityPower('retaguarda', 6, 99)).toBe(2);
-    expect(abilityPower('menorVida', 6, 99)).toBe(2);
+    expect(abilityPower('menorVida', 6, 99)).toBe(3); // v0.75.0: reforçada
     expect(abilityPower('lotus', 6, 99)).toBe(2);
     expect(abilityPower('contraGolpe', 6, 99)).toBe(2.5);
     expect(abilityPower('sifao', 6, 99)).toBe(2);

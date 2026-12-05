@@ -625,6 +625,15 @@ export function pushBack(state: BattleState, ctx: Ctx, u: Unit): boolean {
   return true;
 }
 
+/** v0.75.0 (reforço das habilidades fracas): números por raridade (Comum … Mítico) */
+export const DIAG_BONUS = [1, 1, 1, 1, 2, 2];
+export const OMBRADA_BONUS = [1, 1, 1, 1, 2, 2];
+export const GOLPE_FINAL_BONUS = [1, 1, 1, 1, 1, 2];
+export const KI_OCULTO_BLOCK = [1, 1, 1, 1, 1, 2];
+export const COPIADOR_MAX = 2;
+export const FOLD_EVERY = 2;
+const byStars = (a: number[], u: Unit) => a[Math.max(1, Math.min(6, u.stars)) - 1];
+
 export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'hero', opts: AttackOpts = {}) {
   let atk = opts.fixed ?? Math.round(effectiveAtk(state, u) * (opts.mult ?? 1)) + (opts.bonus ?? 0);
   if (opts.pct != null && opts.fixed == null) atk = Math.ceil((atk * opts.pct) / 100);
@@ -652,6 +661,14 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
   // v0.30.0: Golpe pelas Costas (+1 em quem está atrás, na mesma fileira) e Golpe Crítico (dobro)
   const behind = target.row === u.row && (target.col - u.col) * dir(u.side) < 0;
   if (!opts.counter && behind) atk += pw(u, 'ataqueCostas');
+  // v0.75.0 (reforço): Corte Diagonal +X no golpe de lado/diagonal/atrás; Ombrada +X no golpe de frente; Golpe Final +X
+  // em todo golpe; Ki Oculto recebe X a menos de ataques de 2+ casas
+  if (!opts.counter && !opts.secondary && opts.fixed == null) {
+    if (u.abilities.includes('diagFrente') && (target.row !== u.row || behind)) atk += byStars(DIAG_BONUS, u);
+    if (u.abilities.includes('ombrada') && isMeleeFrontAttack(u, target)) atk += byStars(OMBRADA_BONUS, u);
+    if (u.abilities.includes('golpeFinal')) atk += byStars(GOLPE_FINAL_BONUS, u);
+  }
+  if (target.abilities.includes('kiOculto') && dist >= 2) atk = Math.max(0, atk - byStars(KI_OCULTO_BLOCK, target));
   let crit = false;
   if (!opts.counter && !opts.secondary && opts.fixed == null && u.abilities.includes('critico') && roll(state, pw(u, 'critico'))) {
     atk *= 2;
@@ -777,8 +794,10 @@ function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolea
   }
   // Copiador: no primeiro golpe, copia a 1ª habilidade do alvo
   const uu = usedOf(u);
-  if (u.abilities.includes('copiador') && !uu.copied) {
-    uu.copied = true;
+  // v0.75.0 (reforço): copia de até 2 personagens diferentes
+  if (u.abilities.includes('copiador') && (uu.copies ?? 0) < COPIADOR_MAX && !(uu.copiedFrom ?? []).includes(t.charId)) {
+    uu.copies = (uu.copies ?? 0) + 1;
+    (uu.copiedFrom ??= []).push(t.charId);
     const copy = t.abilities.find((a) => !u.abilities.includes(a)); // v0.64.5: copia também habilidades de Míticos
     if (copy) {
       u.abilities.push(copy);
@@ -1138,7 +1157,7 @@ function pillarActions(state: BattleState, ctx: Ctx, u: Unit) {
       if (state.units.includes(e) && e.hp > 0) applyDamage(state, ctx, e, computeDamage(v, 'magico', e), 'magico', { side: u.side, unit: u }, ' 🌩️');
     }
   }
-  if (u.abilities.includes('dobraEspacial') && (uu.foldTurn == null || state.turn - uu.foldTurn >= 3)) {
+  if (u.abilities.includes('dobraEspacial') && (uu.foldTurn == null || state.turn - uu.foldTurn >= FOLD_EVERY)) {
     const d = dir(u.side);
     const r = rangeOf(u);
     const foe = state.units

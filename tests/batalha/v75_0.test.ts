@@ -96,3 +96,35 @@ describe('v0.75.0 — Balanceamento v3', () => {
     expect(Math.abs(at5.reduce((a, b) => a + b, 0) / 10 - 5)).toBeLessThanOrEqual(0.1);
   });
 });
+
+describe('v0.75.0 — reforço das habilidades fracas', () => {
+  it('Corte Diagonal: +1 no golpe na outra fileira', () => {
+    const run = (abs: string[]) => {
+      const s = empty();
+      const u = placeUnit(s, c('yume', 2), 'player', 0, 3, { atk: 3 });
+      u.abilities = abs as typeof u.abilities;
+      const e = placeUnit(s, c('riku'), 'enemy', 1, 4, { hp: 20 });
+      e.physRes = 0;
+      act(s, new Ctx(), u);
+      return 20 - e.hp;
+    };
+    expect(run(['diagFrente'])).toBe(4);
+  });
+  it('Golpe Final: +1 em todo golpe; Ki Oculto: −1 de quem ataca de 2+ casas', () => {
+    const s = empty();
+    const v = placeUnit(s, c('velka'), 'player', 0, 3, { atk: 3 });
+    const e = placeUnit(s, c('riku'), 'enemy', 0, 4, { hp: 20 });
+    e.physRes = 0;
+    e.magRes = 0;
+    act(s, new Ctx(), v);
+    expect(20 - e.hp).toBe(4);
+    const s2 = empty();
+    const a = placeUnit(s2, c('riku'), 'player', 0, 1, { atk: 4 });
+    a.abilities = ['longoAlcance'];
+    const k = placeUnit(s2, c('sayuri', 5), 'enemy', 0, 4, { hp: 20 });
+    k.physRes = 0;
+    k.abilities = ['kiOculto'];
+    act(s2, new Ctx(), a);
+    expect(20 - k.hp).toBe(3);
+  });
+});

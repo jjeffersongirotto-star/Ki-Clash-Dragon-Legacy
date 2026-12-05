@@ -235,7 +235,7 @@ export interface Unit {
   auraHp?: number;
   /** v0.74.0: vida tirada pela Praga do Oculus inimigo (volta quando ele sai de campo) */
   pragaHp?: number;
-  used?: { rebuilt?: boolean; dashed?: boolean; teleport?: boolean; copied?: boolean; lastStand?: boolean; charged?: boolean; resTurn?: number; frozenTurn?: number; stunTurn?: number; furia?: number; vinganca?: number; drained?: number; stormTurn?: number; foldTurn?: number };
+  used?: { rebuilt?: boolean; dashed?: boolean; teleport?: boolean; copied?: boolean; copies?: number; copiedFrom?: string[]; lastStand?: boolean; charged?: boolean; resTurn?: number; frozenTurn?: number; stunTurn?: number; furia?: number; vinganca?: number; drained?: number; stormTurn?: number; foldTurn?: number };
 }
 
 export interface Hero {
