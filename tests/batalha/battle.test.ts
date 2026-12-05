@@ -128,7 +128,7 @@ describe('alcance e mira', () => {
     expect(u.col).toBe(6);
     expect(s.heroes.enemy.hp).toBe(30 - u.atk - 1); // v0.65.0: Salto Vendaval +1 no Comum
   });
-  it('v0.64.7: Corte Diagonal — Comum/Incomum só atrás e diagonal de trás; Raro+ também lado e diagonal da frente (v0.75.1: só sem ninguém à frente)', () => {
+  it('v0.64.7: Corte Diagonal — Comum/Incomum só atrás e diagonal de trás; Raro+ também lado (antes da frente) e diagonal da frente (depois) — v0.75.3', () => {
     const s = emptyBattle();
     const u = placeUnit(s, c('shin'), 'player', 0, 3); // Comum
     const e = placeUnit(s, c('riku'), 'enemy', 1, 4);
@@ -144,7 +144,9 @@ describe('alcance e mira', () => {
     const side = placeUnit(s2, c('riku'), 'enemy', 1, 3);
     expect(findTarget(s2, r)).toBe(side); // lado antes da diagonal da frente
     const front = placeUnit(s2, c('riku'), 'enemy', 0, 4);
-    expect(findTarget(s2, r)).toBe(front); // v0.75.1: a frente vem antes do lado e da diagonal da frente
+    expect(findTarget(s2, r)).toBe(side); // v0.75.3: o lado vem antes da frente
+    side.hp = 0;
+    expect(findTarget(s2, r)).toBe(front); // a frente vem antes da diagonal da frente
     const passed = placeUnit(s2, c('riku'), 'enemy', 1, 2);
     expect(findTarget(s2, r)).toBe(passed); // quem já passou (diagonal de trás) vem antes de tudo
   });

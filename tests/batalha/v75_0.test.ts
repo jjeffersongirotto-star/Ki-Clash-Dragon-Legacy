@@ -98,7 +98,7 @@ describe('v0.75.0 — Balanceamento v3', () => {
 });
 
 describe('v0.75.0 — reforço das habilidades fracas', () => {
-  it('Corte Diagonal (v0.75.1): ataca primeiro quem já passou por ele, com o ataque inteiro', () => {
+  it('Corte Diagonal (v0.75.3): na sua vez, prioriza quem está atrás / na diagonal de trás, com o ataque inteiro', () => {
     const s = empty();
     const u = placeUnit(s, c('yume', 2), 'player', 0, 3, { atk: 3 });
     u.abilities = ['diagFrente'];

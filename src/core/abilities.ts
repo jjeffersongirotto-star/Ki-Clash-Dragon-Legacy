@@ -100,19 +100,18 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   diagFrente: {
     id: 'diagFrente',
     name: 'Corte Diagonal',
-    // v0.75.1 (pedido do jogador): é a defesa contra quem passa pela linha (Salto Vendaval…) e vai ao Comandante.
-    // Ataca primeiro quem já passou (atrás e diagonal de trás); depois a frente; ao lado e na diagonal da frente só sem
-    // ninguém à frente. Sempre com o ataque inteiro da carta (o corte duplo também).
-    description: 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente.',
+    // v0.75.3 (pedido do jogador): ataca só na sua vez, como as outras cartas; a habilidade muda apenas a ordem do alvo —
+    // atrás, diagonal de trás, ao lado, frente e diagonal da frente. Protege o Comandante de quem passou pela linha.
+    description: 'Na sua vez, escolhe o alvo nesta ordem: atrás, diagonal de trás, ao lado, frente e diagonal da frente.',
     descAt: (s) =>
       s <= 2
-        ? 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás).'
+        ? 'Na sua vez, escolhe o alvo nesta ordem: atrás, diagonal de trás e frente.'
         : s <= 4
-          ? 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente.'
-          : 'Ataca primeiro quem já passou por ele (atrás ou na diagonal de trás). Sem ninguém à frente, alcança também ao lado e a diagonal da frente. Corte duplo: também acerta o próximo inimigo dessa ordem.',
+          ? 'Na sua vez, escolhe o alvo nesta ordem: atrás, diagonal de trás, ao lado, frente e diagonal da frente.'
+          : 'Na sua vez, escolhe o alvo nesta ordem: atrás, diagonal de trás, ao lado, frente e diagonal da frente. Corte duplo: também acerta o próximo inimigo dessa ordem.',
     icon: '↗',
     targeting: 'diagFrente',
-    scaling: 'Raro em diante: sem ninguém à frente, também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem.',
+    scaling: 'Raro em diante: também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem.',
     power: (s) => (s >= 5 ? 1 : 0),
     powerLabel: (p) => (p ? 'corte duplo' : 'sem corte duplo'),
   },
