@@ -2,6 +2,18 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.1] — 05/12/2026 · Reforço das habilidades fracas
+Pedido do jogador depois do relatório da v0.75.0. As habilidades que quase não mudavam a vitória na simulação ficaram mais fortes:
+- **Corte Diagonal:** +2 de dano no golpe de lado, na diagonal ou atrás (+3 no Lendário e no Mítico).
+- **Golpe pelas Costas:** +2 de dano (+3 do Épico em diante). Agora vale também em quem está **lutando com outro aliado seu** (vizinho dele), e não só em quem passou por ele.
+- **Ombrada:** +2 de dano no golpe de frente (+3 no Lendário e no Mítico), além de empurrar.
+- **Copiador:** copia de até **2** personagens diferentes e ganha **+1 de ataque** a cada cópia.
+- **Golpe Final:** todo golpe causa **+1** de dano (+2 no Mítico), além de impedir que o derrotado volte.
+- **Ki Oculto:** além de não ser alvo de feitiços de alvo único, recebe **1 a menos** (2 no Mítico) de ataques de 2 casas ou mais.
+- **Maré Implacável:** dano extra no Comandante maior, de 3 a 5.
+- **Instinto Predador:** dano extra maior, de 2 a 3.
+- **Dobra Espacial:** a cada **2** rodadas (antes 3).
+
 ## [0.75.0] — 04/12/2026 · Balanceamento v3
 O que faz uma carta especial agora é a **habilidade**, não o tamanho do ataque e da vida. Tudo o que combinamos em `docs/balanceamento-v3*.md` entrou no jogo.
 

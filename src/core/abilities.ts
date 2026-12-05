@@ -101,13 +101,13 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
     id: 'diagFrente',
     name: 'Corte Diagonal',
     // v0.64.7: une o antigo Golpe Reverso — ataca quem está atrás, nas diagonais e ao lado antes de atacar à frente
-    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira).',
+    description: 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe (+3 no Lendário e no Mítico).',
     descAt: (s) =>
       s <= 2
-        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira).'
+        ? 'Ataca primeiro quem está atrás ou na diagonal de trás (outra fileira), com +2 de dano nesse golpe.'
         : s <= 4
-          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira).'
-          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira). Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
+          ? 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +2 de dano nesse golpe.'
+          : 'Ataca primeiro quem está atrás, nas diagonais ou ao lado (outra fileira), com +3 de dano nesse golpe. Corte duplo: também acerta o próximo inimigo dessa ordem com 50% do dano.',
     icon: '↗',
     targeting: 'diagFrente',
     scaling: 'Raro em diante: também ao lado e na diagonal da frente. Lendário em diante: corte duplo — também acerta o próximo inimigo dessa ordem com 50% do dano.',
@@ -381,7 +381,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   ombrada: {
     id: 'ombrada',
     name: 'Ombrada',
-    description: 'Ao acertar um inimigo corpo a corpo de frente, empurra o alvo 1 casa para trás (se a casa estiver livre).',
+    description: 'Ao acertar um inimigo corpo a corpo de frente, causa +2 de dano (+3 no Lendário e no Mítico) e empurra o alvo 1 casa para trás (se a casa estiver livre).',
     icon: '💢',
     pushOnHit: true,
   },
@@ -434,7 +434,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   ataqueCostas: {
     id: 'ataqueCostas',
     name: 'Golpe pelas Costas',
-    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele), com +1 de dano nesse golpe.',
+    description: 'Ataca primeiro o inimigo que já passou por ele na mesma fileira (logo atrás dele). Causa dano extra em quem está atrás dele ou lutando com outro aliado seu.',
     icon: '🔙',
     targeting: 'costas',
     power: () => 1,
@@ -600,7 +600,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   copiador: {
     id: 'copiador',
     name: 'Copiador',
-    description: 'No primeiro ataque a um personagem, copia a primeira habilidade dele e fica com ela até o fim da partida.',
+    description: 'Ao atacar um personagem, copia uma habilidade dele, ganha +1 de ataque e fica com ela até o fim da partida (de até 2 personagens diferentes).',
     icon: '🪞',
   },
   retaliacao: {
@@ -685,9 +685,9 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   disparoInstavel: { id: 'disparoInstavel', name: 'Disparo Instável', description: 'Cada golpe causa, ao acaso, 50%, 100%, 150% ou 200% do dano.', icon: '🎲' },
   arrancada: { id: 'arrancada', name: 'Arrancada', description: 'Na rodada em que entra em campo, anda casas a mais.', icon: '💨' },
   ondaCurativa: { id: 'ondaCurativa', name: 'Onda Curativa', description: 'No início da ação, cura o aliado mais ferido do campo inteiro.', icon: '🌊' },
-  golpeFinal: { id: 'golpeFinal', name: 'Golpe Final', description: 'O inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.', icon: '⚔️' },
+  golpeFinal: { id: 'golpeFinal', name: 'Golpe Final', description: 'Todo golpe causa +1 de dano (+2 no Mítico), e o inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.', icon: '⚔️' },
   golpeDuplo: { id: 'golpeDuplo', name: 'Golpe Duplo', description: 'Ataca duas vezes por turno.', icon: '✌️' },
-  kiOculto: { id: 'kiOculto', name: 'Ki Oculto', description: 'Não pode ser alvo de feitiços de alvo único do inimigo.', icon: '🫥' },
+  kiOculto: { id: 'kiOculto', name: 'Ki Oculto', description: 'Não pode ser alvo de feitiços de alvo único do inimigo e recebe 1 de dano a menos (2 no Mítico) de ataques de 2 casas ou mais.', icon: '🫥' },
   impeto: { id: 'impeto', name: 'Ímpeto', description: 'Depois de cada golpe que causa dano, ganha ataque (sem limite).', icon: '📈' },
   // v0.74.0: Oculus — habilidades extremas (só nele)
   venenoRapido: { id: 'venenoRapido', name: 'Olhar Venenoso', description: 'O inimigo atingido fica envenenado por 2 rodadas: perde vida no começo de cada turno dele, antes de agir. Um novo golpe do mesmo Oculus só renova as 2 rodadas; o veneno de Oculus diferentes soma.', icon: '🧪' },
@@ -716,7 +716,7 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   estudoArcano: { id: 'estudoArcano', name: 'Estudo Arcano', description: 'Ao entrar em campo, as cartas Magos Arcanos da mão perdem espera.', icon: '⏩' },
   chamadoMatilha: { id: 'chamadoMatilha', name: 'Chamado da Matilha', description: 'Ao entrar em campo, as cartas Monstros da mão perdem espera.', icon: '⏩' },
   chamadoSombrio: { id: 'chamadoSombrio', name: 'Chamado Sombrio', description: 'Ao entrar em campo, as cartas Necromantes da mão perdem espera.', icon: '⏩' },
-  dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 3 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
+  dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 2 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
   redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
   tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
   pulsoVital: {
@@ -754,15 +754,15 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   protetor: { v: [1, 1, 1, 2, 2, 3], text: (v) => `Recebe no lugar dos aliados vizinhos até ${v} do dano de cada golpe que eles sofreriam.` },
   salto: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Move-se saltando até a 3ª casa à frente, por cima de aliados ou inimigos (também por cima do inimigo da frente). Ao cair, o golpe causa +${v} de dano.` },
   investida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Na primeira ação depois de entrar em campo, anda 2 casas a mais e o golpe causa +${v} de dano.` },
-  ataqueCostas: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira, com +${v} de dano.` },
+  ataqueCostas: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca primeiro o inimigo logo atrás dele na mesma fileira. Causa +${v} de dano em quem está atrás dele ou distraído lutando com outro aliado seu (vizinho dele).` },
   teleporte: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Uma vez por partida, pula para a casa livre atrás do inimigo mais avançado da fileira e o ataca pelas costas com +${v} de dano.` },
   retaguarda: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo mais distante da sua fileira até 2 casas à frente, ignorando ${v} de resistência.` },
-  menorVida: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
+  menorVida: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ataca o inimigo com menos vida da sua fileira até 2 casas à frente; se ele estiver com metade da vida ou menos, causa +${v} de dano.` },
   cacaMagos: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Prioriza inimigos que atacam de longe, até 2 casas à frente na sua fileira, causando +${v} de dano neles.` },
   surpresa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Mira o inimigo de maior ataque da sua fileira até 2 casas à frente; se ele estiver com a vida cheia, causa +${v} de dano.` },
   olhoAguia: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Causa +${v} de dano em alvos a 2 casas ou mais de distância.` },
   precisao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ignora ${v} de resistência física do alvo.` },
-  mare: { v: [1, 1, 2, 2, 3, 3], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
+  mare: { v: [3, 3, 4, 4, 5, 5], text: (v) => `Causa +${v} de dano ao atacar o Comandante inimigo.` },
   flechaDupla: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Dispara uma 2ª flecha de ${v} de dano no mesmo alvo.` },
   perfurante: { v: [1, 1, 1, 2, 2, 3], text: (v) => `O feixe atravessa a fileira: acerta o inimigo mais próximo e causa ${v} de dano em cada inimigo atrás dele, no alcance.` },
   brasa: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao acertar, a explosão põe fogo no inimigo ao lado do alvo (mesma coluna, outra fileira): ${v} queimadura${v > 1 ? 's' : ''} de 1 de dano mágico por turno, por 2 turnos.` },
@@ -794,9 +794,9 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   disparoInstavel: { text: () => 'Cada golpe causa, ao acaso, 1 de dano a menos, o dano normal, 1 a mais ou 2 a mais.' },
   arrancada: { v: [3, 3, 4, 4, 5, 5], text: (v) => `Na rodada em que entra em campo, anda ${v} casas a mais.` },
   ondaCurativa: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido do campo inteiro.` },
-  golpeFinal: { text: () => 'O inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.' },
+  golpeFinal: { text: () => 'Todo golpe causa +1 de dano (+2 no Mítico), e o inimigo que ele derrotar não pode renascer, se reconstruir nem ser trazido de volta por Ressurreição.' },
   golpeDuplo: { text: () => 'Ataca duas vezes por turno (o segundo golpe só acontece se ainda houver alvo).' },
-  kiOculto: { text: () => 'Não pode ser alvo de feitiços de alvo único do inimigo.' },
+  kiOculto: { text: () => 'Não pode ser alvo de feitiços de alvo único do inimigo e recebe 1 de dano a menos (2 no Mítico) de ataques de 2 casas ou mais.' },
   venenoRapido: { v: [2, 2, 2, 2, 2, 3], text: (v) => `O inimigo atingido perde ${v} de vida no começo de cada turno dele, antes de agir, por 2 rodadas (ignora resistência). Um novo golpe do mesmo Oculus só renova as 2 rodadas; o veneno de Oculus diferentes soma.` },
   praga: { v: [1, 1, 1, 1, 1, 1], text: () => 'Ao entrar em campo, todos os inimigos perdem 1 de vida (pode derrotar; não afeta o Comandante). Enquanto ele estiver em campo, a vida máxima deles fica 1 menor e quem entra depois também perde 1. Quando ele sai, os inimigos vivos recuperam essa vida. Cópias somam: 2 Oculus tiram 2.' },
   impeto: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Depois de cada golpe que causa dano, ganha +${v} de ataque (sem limite).` },
@@ -819,7 +819,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   estudoArcano: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Magos Arcanos da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   chamadoMatilha: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Monstros da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   chamadoSombrio: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Necromantes da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
-  dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 3 rodadas (a primeira ao agir pela 1ª vez), puxa o inimigo de maior ataque no seu alcance para a casa livre logo à frente dos seus aliados daquela fileira; depois ataca normalmente.' },
+  dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 2 rodadas (a primeira ao agir pela 1ª vez), puxa o inimigo de maior ataque no seu alcance para a casa livre logo à frente dos seus aliados daquela fileira; depois ataca normalmente.' },
   redeReparos: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno, todos os Androides aliados em campo (inclusive ele) recuperam ${v} de vida.` },
   tempestadeArcana: { v: [1, 1, 1, 1, 1, 2], text: (v) => `A cada 3 rodadas (a primeira ao agir pela 1ª vez), causa ${v} de dano mágico em todos os inimigos em campo.` },
 };
