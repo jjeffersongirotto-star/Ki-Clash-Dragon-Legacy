@@ -9,7 +9,7 @@ const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], p
 describe('v0.15.1 — Feixe Perfurante máx. 75%', () => {
   it('v0.75.0: dano fixo atrás — 1 (Comum a Raro) · 2 (Épico/Lendário) · 3 (Mítico)', () => {
     expect([1, 2, 3, 4, 5, 6].map((s) => abilityPower('perfurante', s, 0))).toEqual([1, 1, 1, 2, 2, 3]);
-    expect(ABILITIES.perfurante.text!(3, 6)).toContain('3 de dano');
+    expect(ABILITIES.perfurante.text!(3, 6)).toContain('causa 3');
   });
   it('quem está atrás leva 2 de dano com Lyra Épica (v0.75.0)', () => {
     const s = empty();

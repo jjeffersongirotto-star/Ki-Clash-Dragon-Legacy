@@ -18,7 +18,7 @@ describe('v0.64.5 — ajustes do jogador no editor', () => {
     expect(getChar('zarek').abilities).not.toContain('critico');
     expect(getChar('mimic').abilities).toEqual(['copiador', 'anular', 'investida']); // v0.67.0: Investida abre no Mítico
     expect([getChar('titanx').wait, getChar('aethra').wait, getChar('mimic').wait]).toEqual([5, 8, 6]); // v0.75.0
-    expect(abilityListHTML(getChar('vharga'), 6)).toContain('totalmente');
+    expect(abilityListHTML(getChar('vharga'), 6)).toContain('toda a vida');
   });
 
   it('Zarek (v0.75.0): alcance 4, ataca o mais próximo (a mira de longe saiu; agora tem Dobra Espacial)', () => {

@@ -2,6 +2,13 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.4] — 06/12/2026 · Textos curtos das habilidades
+- **Descrição das habilidades** (pedido do jogador): a carta agora diz só **o que a habilidade faz**, em uma frase curta, sem explicar como o jogo calcula. Vale para todas as habilidades e para os textos próprios de algumas cartas (auras, Vharga, Brakk…). Exemplos:
+  - Corte Diagonal: "Ataca primeiro quem estiver atrás, na diagonal de trás ou ao lado."
+  - Golpe pelas Costas: "Ataca primeiro quem está atrás dele. +3 de dano em quem está atrás ou cercado."
+  - Dobra Espacial: "Puxa para perto o inimigo mais forte."
+- As regras completas continuam no REGRAS.md. Nada mudou na batalha.
+
 ## [0.75.3] — 05/12/2026 · Corte Diagonal: ordem do alvo
 - **Corte Diagonal** (pedido do jogador): não reage a quem passa por ele. Ataca só **na sua vez**, como qualquer carta; a habilidade muda apenas **quem ele escolhe**, nesta ordem:
   1. atrás;
