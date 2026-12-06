@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { abilityPower } from '../../src/core/abilities';
+import { ABILITIES, abilityPower } from '../../src/core/abilities';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { spreadStep } from '../../src/core/campaign';
 import { Ctx, act, castSpell, createBattle, onEnter, placeUnit } from '../../src/core/battle';
@@ -8,7 +8,7 @@ import { PLAYABLE, getChar } from '../../src/core/characters';
 import { createDeck } from '../../src/core/deck';
 import { SPELL_EPICO_COPIES, SPELL_RARO_COPIES, spellStars } from '../../src/core/spells';
 import { statsFor } from '../../src/core/progression';
-import type { BattleState, CardInstance } from '../../src/core/types';
+import type { AbilityId, BattleState, CardInstance } from '../../src/core/types';
 
 const c = (id: string, stars = getChar(id).minStars): CardInstance => ({ charId: id, stars });
 const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
@@ -125,5 +125,17 @@ describe('v0.75.0 — reforço das habilidades fracas', () => {
     k.abilities = ['kiOculto'];
     act(s2, new Ctx(), a);
     expect(20 - k.hp).toBe(3);
+  });
+});
+
+describe('v0.75.4 — textos curtos das habilidades', () => {
+  it('nenhuma habilidade passa de 100 letras na carta, em nenhuma raridade', () => {
+    for (const [id, a] of Object.entries(ABILITIES)) {
+      for (let s = 1; s <= 6; s++) {
+        const t = a.descAt?.(s) ?? a.text?.(abilityPower(id as AbilityId, s, (s - 1) * 3), s) ?? a.description;
+        expect(t.length, `${id} ${s}: ${t}`).toBeLessThanOrEqual(100);
+        expect(t, id).not.toMatch(/%/);
+      }
+    }
   });
 });

@@ -33,7 +33,7 @@ describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
   });
 
   it('a carta mostra a descrição da aura', () => {
-    expect(abilityListHTML(getChar('hayato'), 6)).toContain('aliados Humanos ganham +1 de ataque');
+    expect(abilityListHTML(getChar('hayato'), 6)).toContain('Aliados Humanos ganham +1 de ataque');
   });
 
   it('v0.67.0: subir de raridade sempre aumenta a força (2 × ataque + vida)', () => {

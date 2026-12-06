@@ -843,6 +843,119 @@ ABILITIES.sedeEterna.legacyDescription = ABILITIES.sedeEterna.description;
 ABILITIES.sedeEterna.text = (v) =>
   `Cada ataque tira ${v} de vida extra do alvo e cura ele mesmo nessa quantidade. Ao derrotar um inimigo, passa a Marca da Sede ao aliado mais próximo (1 de vida extra por ataque, e ele se cura).`;
 ABILITIES.diagFrente.legacyDescription = 'Também ataca o inimigo na diagonal logo à frente (outra fileira, 1 coluna adiante).';
+// v0.75.4 (pedido do jogador): texto da carta curto — diz o que a habilidade faz, sem explicar como o sistema age.
+// Os detalhes ficam no REGRAS.md.
+const pl = (v: number, w: string) => `${v} ${w}${v > 1 ? 's' : ''}`;
+const RACE_ONE: Record<string, [string, string]> = {
+  disciplina: ['Humano', 'Humanos'], constelacao: ['Extraterrestre', 'Extraterrestres'], sincronia: ['Androide', 'Androides'],
+  ressonancia: ['Mago Arcano', 'Magos Arcanos'], reiMatilha: ['Monstro', 'Monstros'], legiao: ['Necromante', 'Necromantes'],
+};
+const RACE_HAND: Record<string, string> = {
+  treinamento: 'Humanas', prepEstelar: 'Extraterrestres', linhaMontagem: 'Androides', estudoArcano: 'de Magos Arcanos', chamadoMatilha: 'de Monstros', chamadoSombrio: 'de Necromantes',
+};
+const SHORT: Partial<Record<AbilityId, (v: number, s: number) => string>> = {
+  diagFrente: (_v, s) =>
+    (s <= 2 ? 'Ataca primeiro quem estiver atrás ou na diagonal de trás.' : 'Ataca primeiro quem estiver atrás, na diagonal de trás ou ao lado.') +
+    (s >= 5 ? ' Acerta também mais um inimigo.' : ''),
+  diagTras: () => 'Ataca primeiro o inimigo na diagonal de trás.',
+  longoAlcance: () => 'Ataca de longe, até 4 casas.',
+  disparoSombrio: () => 'Ataque mágico de até 2 casas.',
+  guarda: (v) => `Recebe ${v} a menos de dano físico.`,
+  barreira: (v) => `Recebe ${v} a menos de dano mágico.`,
+  inabalavel: (v, s) => { const m = at([0, 0, 0, 1, 1, 1], s); return `Não pode ser empurrado. Recebe ${v} a menos de dano físico${m ? ` e ${m} a menos de mágico` : ''}.`; },
+  espinhos: (v) => `Recebe 1 a menos de dano físico e devolve ${v} a quem o ataca de perto.`,
+  escudoInicial: (v) => `Entra em campo com um escudo de ${v}.`,
+  sopro: (v) => `Cura ${v} do aliado mais ferido da sua fileira.`,
+  lotus: (v) => `Cura ${v} dos 2 aliados vizinhos mais feridos.`,
+  ondaCurativa: (v) => `Cura ${v} do aliado mais ferido do campo.`,
+  regeneracao: (v) => `Recupera ${v} de vida a cada turno.`,
+  tambor: (v) => `Aliados vizinhos ganham +${v} de ataque.`,
+  gritoGuerra: (v) => `Aliados da mesma fileira ganham +${v} de ataque.`,
+  sifao: (v) => `Inimigos perdem ${v} de ataque.`,
+  dominio: () => 'Inimigos perdem 1 de ataque, e cada golpe dele tira mais 1.',
+  protetor: (v) => `Recebe por eles até ${v} do dano dos aliados vizinhos.`,
+  salto: (v) => `Salta por cima de quem estiver à frente e cai golpeando com +${v}.`,
+  investida: (v) => `Ao entrar, avança mais e o primeiro golpe dá +${v}.`,
+  arrancada: (v) => `Ao entrar, anda ${v} casas a mais.`,
+  ataqueCostas: (v) => `Ataca primeiro quem está atrás dele. +${v} de dano em quem está atrás ou cercado.`,
+  teleporte: (v) => `Uma vez, surge atrás do inimigo e ataca pelas costas com +${v}.`,
+  retaguarda: (v) => `Ataca o inimigo mais distante, ignorando ${v} de resistência.`,
+  menorVida: (v) => `Ataca o inimigo com menos vida. +${v} se ele estiver ferido.`,
+  cacaMagos: (v) => `Prioriza quem ataca de longe, com +${v} de dano.`,
+  surpresa: (v) => `Ataca o inimigo mais forte. +${v} se ele estiver com a vida cheia.`,
+  olhoAguia: (v) => `+${v} de dano em alvos distantes.`,
+  precisao: (v) => `Ignora ${v} de resistência física.`,
+  perfurar: () => 'Ignora escudos e resistência.',
+  mare: (v) => `+${v} de dano no Comandante inimigo.`,
+  flechaDupla: (v) => `Dispara uma 2ª flecha de ${v}.`,
+  perfurante: (v) => `Atravessa o alvo e causa ${v} em quem está atrás dele.`,
+  brasa: (v) => `Queima também o inimigo ao lado do alvo (${v} de fogo).`,
+  raioCadeia: (v) => `O raio salta para mais 2 inimigos, com ${v} e ${v - 1} de dano.`,
+  critico: (v) => `Chance de ${chance(v)} de causar dano dobrado.`,
+  atordoar: (v) => `Chance de ${chance(v)} de atordoar o alvo.`,
+  congelar: (v) => `Chance de ${chance(v)} de congelar o alvo.`,
+  lentidao: () => 'Deixa o alvo lento.',
+  provocar: () => 'Obriga os inimigos a atacá-lo e protege os aliados ao redor.',
+  veneno: (v) => `Envenena: o alvo perde ${v} de vida por turno.`,
+  venenoRapido: (v) => `Veneno forte: o alvo perde ${v} de vida por turno.`,
+  queimadura: (v) => `Queima o alvo por ${v} turnos. Os golpes acumulam.`,
+  sangramento: (v) => `Faz o alvo sangrar ${v} por turno.`,
+  maldicao: (v) => `O alvo amaldiçoado recebe +${v} de dano.`,
+  vampirismo: (v) => `Cura ${v} a cada golpe.`,
+  sedeEterna: (v) => `Rouba ${v} de vida a cada golpe e passa a Marca da Sede ao derrotar.`,
+  marcaSede: () => 'Rouba 1 de vida a cada golpe.',
+  furia: () => '+1 de ataque a cada inimigo derrotado.',
+  vinganca: (v) => (v >= 99 ? '+1 de ataque a cada aliado derrotado.' : `+1 de ataque a cada aliado derrotado (até +${v}).`),
+  impeto: (v) => `+${v} de ataque a cada golpe.`,
+  execucao: (v) => `Derrota na hora o inimigo que ficar com ${v} de vida ou menos.`,
+  golpeFinal: (_v, s) => `+${s >= 6 ? 2 : 1} de dano, e quem ele derrota não volta.`,
+  golpeDuplo: () => 'Ataca duas vezes.',
+  ombrada: (_v, s) => `+${s >= 5 ? 3 : 2} de dano de frente e empurra o alvo.`,
+  golpeAmplo: (v) => `Também causa ${v} no inimigo ao lado do alvo.`,
+  golpeAtravessado: (v) => `Também causa ${v} no inimigo atrás do alvo.`,
+  ondaChoque: (v) => `Também causa ${v} nos inimigos ao lado e atrás do alvo.`,
+  disparoInstavel: () => 'O dano de cada golpe varia: de 1 a menos até 2 a mais.',
+  renascer: (v) => `Renasce uma vez com ${v} de vida.`,
+  reconstrucao: (v) => `Chance de ${chance(v)} de voltar com a vida cheia ao ser derrotado.`,
+  ultimaResistencia: () => 'Uma vez, aguenta um golpe fatal com 1 de vida.',
+  anjo: () => 'Uma vez, salva um aliado vizinho de cair.',
+  ressurreicao: (v) => `Traz de volta o último aliado derrotado com ${v} de vida.`,
+  necromancia: () => 'Ao entrar, traz de volta para a mão a última carta aliada derrotada.',
+  reflexo: (v) => `Recebe ${v} a menos de dano mágico e devolve ${v}.`,
+  contraGolpe: (v) => `Contra-ataca com ${n(v)}× o ataque quem o golpeia de frente.`,
+  contraCrescente: (v) => `Golpeia antes quem o ataca de perto, empurra e ganha +${v} de ataque.`,
+  retaliacao: () => 'Quando seu Comandante sofre dano, o inimigo mais próximo dele sofre o mesmo.',
+  explosao: (v) => `Ao morrer, causa ${v} nos inimigos ao redor.`,
+  prole: (v, s) => `Inimigos derrotados viram Crias Sombrias (ataque ${s >= 6 ? 3 : 2}, vida ${v}).`,
+  praga: () => 'Enquanto estiver em campo, os inimigos ficam com 1 de vida a menos.',
+  pressao: (v) => `Causa ${v} de dano no Comandante inimigo a cada turno.`,
+  bateRecua: (v) => `Depois de atacar, recua ${pl(v, 'casa')}.`,
+  preparacao: (v) => `Ao entrar, a carta mais demorada da mão espera ${pl(v, 'rodada')} a menos.`,
+  vigia: () => 'Age antes dos outros aliados.',
+  evasao: () => 'Desvia de ataques à distância.',
+  anular: () => 'Tira todas as habilidades de quem ele acerta.',
+  copiador: () => 'Copia habilidades de quem ataca e ganha +1 de ataque por cópia.',
+  clone: () => 'Ao entrar, cria uma cópia mais fraca de si.',
+  couracaAdaptativa: () => 'Fica mais resistente e se cura a cada golpe físico recebido.',
+  cascaReativa: () => 'Ganha +1 de resistência física a cada dano sofrido.',
+  pulsoVital: () => 'Ao sofrer dano, os aliados ao redor ganham +1 de vida.',
+  purificar: (_v, s) => (s >= 6 ? 'Remove um efeito ruim de qualquer aliado.' : 'Remove um efeito ruim de um aliado vizinho.'),
+  auraAtaque: () => 'Aliados da raça indicada ganham ataque.',
+  auraVida: () => 'Aliados da raça indicada ganham vida.',
+  kiOculto: (_v, s) => `Imune a feitiços de 1 alvo e recebe ${s >= 6 ? 2 : 1} a menos de ataques de longe.`,
+  dobraEspacial: () => 'Puxa para perto o inimigo mais forte.',
+  redeReparos: (v) => `Androides aliados recuperam ${v} de vida a cada turno.`,
+  tempestadeArcana: (v) => `A cada 3 rodadas, causa ${v} de dano em todos os inimigos.`,
+};
+for (const [id, [one, many]] of Object.entries(RACE_ONE)) SHORT[id as AbilityId] = (v) => (v > 1 ? `+1 de ataque a cada 2 aliados ${many} em campo.` : `+1 de ataque a cada aliado ${one} em campo.`);
+for (const [id, who] of Object.entries(RACE_HAND)) SHORT[id as AbilityId] = (v) => `Ao entrar, as cartas ${who} da mão esperam ${pl(v, 'rodada')} a menos.`;
+for (const [id, f] of Object.entries(SHORT) as [AbilityId, (v: number, s: number) => string][]) {
+  const a = ABILITIES[id];
+  if (!a) continue;
+  a.text = f;
+  a.descAt = undefined;
+  a.description = f(a.power?.(6, 15) ?? 0, 6);
+}
 /** v0.72.3: textos antigos que não valem mais (podem estar salvos no editor do aparelho) */
 export const STALE_DESC = new Set(['Também ataca o inimigo na diagonal logo à frente (outra fileira, 1 coluna adiante).']);
 ABILITIES.guarda.resBonus = (s) => ({ phys: at([1, 1, 1, 1, 2, 2], s), mag: 0 });
