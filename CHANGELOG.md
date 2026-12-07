@@ -2,6 +2,12 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.6] — 07/12/2026 · Escolha da primeira vitória mais clara
+Pedido do jogador, na tela de escolher 1 carta do rival:
+- Cada opção mostra **quantas cópias você já tem** dela ("Você tem 2").
+- Carta que você ainda **não tem** ganha o selo **NOVA!** piscando e um brilho verde.
+- No canto, o total da sua **coleção** (todas as cartas que você tem, não só as do baralho em uso).
+
 ## [0.75.5] — 07/12/2026 · Dobra Espacial traz para o alcance
 - **Dobra Espacial (Zarek)** (pedido do jogador): agora traz o inimigo mais forte que está **fora do alcance** para dentro do alcance do Zarek, na fileira dele.
   - Deixa o inimigo o **mais longe possível**: na 4ª casa à frente; se estiver ocupada, na 3ª, depois na 2ª e só em último caso na 1ª. O Zarek ataca de longe e tem pouca vida, então não convém trazer o inimigo colado nele.

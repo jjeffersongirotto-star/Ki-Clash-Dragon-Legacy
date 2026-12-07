@@ -1752,6 +1752,17 @@ body.overlay-open .hub-cena, .is-under .hub-cena { animation-play-state: paused;
 .first-pick-h { margin: 0 0 6px; font-size: 12px; }
 .first-pick-opt { -webkit-touch-callout: none; user-select: none; transition: transform .12s; }
 .first-pick-opt.on { transform: translateY(-3px); box-shadow: 0 0 0 2px #fff, 0 0 16px var(--rc); background: rgba(255,207,74,.18); }
+.first-pick { position: relative; }
+.first-pick-row { padding-top: 8px; }
+.first-pick-total { display: block; text-align: right; font-size: 12px; color: var(--muted, #aab); margin: 0 4px 4px; }
+.first-pick-opt { position: relative; }
+.first-pick-own, .first-pick-new { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 8px; z-index: 1; }
+.first-pick-own { background: #2a3358; color: #dfe6ff; border: 1px solid #56618f; }
+.first-pick-new { background: #22c55e; color: #05230f; border: 1px solid #bff5d2; animation: firstPickNew 1s ease-in-out infinite; }
+.first-pick-opt.is-new { animation: firstPickGlow 1.4s ease-in-out infinite; }
+@keyframes firstPickNew { 50% { opacity: .35; transform: translateX(-50%) scale(1.12); } }
+@keyframes firstPickGlow { 50% { box-shadow: 0 0 14px #22c55e; } }
+@media (prefers-reduced-motion: reduce) { .first-pick-new, .first-pick-opt.is-new { animation: none; } }
 .tut-card { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; vertical-align: top; }
 .tut-card-h { font-size: 11px; color: #8f9ad0; }
 .pull-card { -webkit-touch-callout: none; user-select: none; }
