@@ -2,7 +2,7 @@
  * Aventura: mapa, janela da fase, batalha da fase e recompensas.
  * v0.28.1: separado do main.ts (organização do código, sem mudar o jogo).
  */
-import { STAR_COLORS, getChar } from '../core/characters';
+import { PLAYABLE, STAR_COLORS, getChar } from '../core/characters';
 import { getStage, stageCommander, type Stage } from '../core/campaign';
 import { REGIONS, REGION_COUNT, STAGES_PER_REGION, localOf, regionOf, regionStageIds, stageLabel } from '../core/world';
 import { XP_ITEMS, playXp, feedXp, stepOf } from '../core/progression';
@@ -10,7 +10,7 @@ import { leaderHp } from '../core/leaders';
 import { cardPower } from '../core/power';
 import { BattleView } from '../ui/battleView';
 import { spellMiniHTML, energyHTML, gemHTML, goldHTML, gearHTML, orbBagHTML, orbHTML, cardHTML, categoryHTML, esc, raceHTML, spellCardHTML, spellCastersLabel, starStyle, tierHTML, essIcon } from '../ui/components';
-import { getSpell, isSpell } from '../core/spells';
+import { SPELLS, getSpell, isSpell } from '../core/spells';
 import { gameAlert, showDialog } from '../ui/dialog';
 import { enterBattleMode, leaveBattleMode } from '../ui/orientation';
 import { MAX_COPIES, addToDeck, copiesIn, deckOwnedCopies, maxCopiesFor, ownedCopies, setCopies, deckMin, deckCards, deckCount, deckIssue, deckMax, teamReady, sizedFoe } from '../ui/save';
@@ -539,7 +539,13 @@ export function finishBattle(stageId: number, diff: Difficulty, winner: string, 
     const regionOpened = nextRegion ? `<p class="hint">${ico('liberado', '🗺')} Nova região liberada: <b>${regionIcon(nextRegion)} ${esc(nextRegion.name)}</b>!</p>` : '';
     // v0.52.1: primeira vitória — escolha 1 entre 3 cartas do rival
     const offer = first ? firstClearOffer(sizedFoe(save, stage).enemyDeck, Math.random, undefined, new Set(Object.keys(save.cards))) : []; // v0.75.0: Lendária nova só com 1% de chance
-    const pickLine = offer.length ? `<div class="first-pick" data-pick-box><p class="first-pick-t">Recompensa da primeira vitória: escolha 1 carta do rival</p><p class="hint first-pick-h">Toque para escolher · segure para ver as habilidades · Continuar confirma</p><div class="first-pick-row">${offer.map((id) => { const c = getChar(id); return `<button class="first-pick-opt" data-pick="${id}" style="${starStyle(c.minStars)}">${faceUrl(id) ? `<img src="${faceUrl(id)}" alt="" draggable="false">` : ''}<b>${esc(c.name.split(' ')[0])}</b><small>${tierHTML(c.minStars)}</small></button>`; }).join('')}</div></div>` : '';
+    // v0.75.6 (pedido do jogador): quantas cópias você já tem de cada opção (ou NOVA piscando) e o total da coleção
+    const collectionTotal = PLAYABLE.reduce((n, d) => n + ownedCopies(save, d.id), 0) + SPELLS.reduce((n, sp) => n + ownedCopies(save, sp.id), 0);
+    const pickOwned = (id: string) => {
+      const n = ownedCopies(save, id);
+      return n ? `<em class="first-pick-own">Você tem ${n}</em>` : '<em class="first-pick-new">NOVA!</em>';
+    };
+    const pickLine = offer.length ? `<div class="first-pick" data-pick-box><span class="first-pick-total">${ico('colecao', '🃏')} Sua coleção: <b>${collectionTotal}</b> cartas</span><p class="first-pick-t">Recompensa da primeira vitória: escolha 1 carta do rival</p><p class="hint first-pick-h">Toque para escolher · segure para ver as habilidades · Continuar confirma</p><div class="first-pick-row">${offer.map((id) => { const c = getChar(id); return `<button class="first-pick-opt${ownedCopies(save, id) ? '' : ' is-new'}" data-pick="${id}" style="${starStyle(c.minStars)}">${pickOwned(id)}${faceUrl(id) ? `<img src="${faceUrl(id)}" alt="" draggable="false">` : ''}<b>${esc(c.name.split(' ')[0])}</b><small>${tierHTML(c.minStars)}</small></button>`; }).join('')}</div></div>` : '';
     html = `<h2 class="win">${ico('vitoria', '🏆')} Vitória!</h2>${pickLine}${unlocked}<p>${first ? 'Primeira vitória nesta fase!' : `Hoje: <b>${dailyLeft(save.daily, diff, stageId)}/${DAILY_LIMIT}</b> restantes nesta fase.`}</p>
       ${starsLine}${got}${opened ? `<p class="hint">🔓 Fase ${stageLabel(stageId)} liberada no <b>${DIFFICULTY_LABEL[opened]}</b>!</p>` : ''}${regionOpened}`;
   } else {
