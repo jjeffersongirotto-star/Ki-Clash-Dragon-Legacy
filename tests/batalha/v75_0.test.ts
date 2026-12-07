@@ -3,7 +3,7 @@ import { ABILITIES, abilityPower } from '../../src/core/abilities';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { spreadStep } from '../../src/core/campaign';
 import { Ctx, act, castSpell, createBattle, onEnter, placeUnit } from '../../src/core/battle';
-import { effectiveAtk } from '../../src/core/battleRules';
+import { effectiveAtk, rangeOf } from '../../src/core/battleRules';
 import { PLAYABLE, getChar } from '../../src/core/characters';
 import { createDeck } from '../../src/core/deck';
 import { SPELL_EPICO_COPIES, SPELL_RARO_COPIES, spellStars } from '../../src/core/spells';
@@ -43,16 +43,23 @@ describe('v0.75.0 — Balanceamento v3', () => {
     for (const h of hand) expect(h.wait, h.charId).toBe(getChar(h.charId).race === 'humano' ? 3 - v : 3);
   });
 
-  it('Dobra Espacial: puxa o inimigo de maior ataque para a frente dos aliados; o Zarek fica no lugar', () => {
+  it('Dobra Espacial (v0.75.5): traz o inimigo mais forte fora do alcance para a casa mais distante livre do alcance', () => {
     const s = empty();
-    const z = placeUnit(s, c('zarek'), 'player', 0, 0);
-    placeUnit(s, c('toru'), 'player', 0, 1, { hp: 50 });
+    const z = placeUnit(s, c('zarek', 5), 'player', 0, 0);
+    const r = rangeOf(z);
     const weak = placeUnit(s, c('riku'), 'enemy', 1, 3, { atk: 1, hp: 99 });
-    const strong = placeUnit(s, c('riku'), 'enemy', 0, 4, { atk: 9, hp: 99 });
+    const strong = placeUnit(s, c('riku'), 'enemy', 1, 9, { atk: 9, hp: 99 });
     act(s, new Ctx(), z);
     expect([z.row, z.col]).toEqual([0, 0]);
-    expect([strong.row, strong.col]).toEqual([0, 2]);
-    expect(weak.col).toBe(3);
+    expect([strong.row, strong.col]).toEqual([0, r]); // a casa mais longe do alcance
+    expect([weak.row, weak.col]).toEqual([1, 3]);
+    // casa mais longe ocupada: usa a anterior
+    const s2 = empty();
+    const z2 = placeUnit(s2, c('zarek', 5), 'player', 0, 0);
+    placeUnit(s2, c('toru'), 'player', 0, r, { hp: 50 });
+    const f2 = placeUnit(s2, c('riku'), 'enemy', 1, 9, { atk: 9, hp: 99 });
+    act(s2, new Ctx(), z2);
+    expect([f2.row, f2.col]).toEqual([0, r - 1]);
   });
 
   it('Tempestade Arcana: dano mágico em todos os inimigos, a cada 3 rodadas', () => {

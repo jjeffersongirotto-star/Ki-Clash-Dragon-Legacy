@@ -943,7 +943,7 @@ const SHORT: Partial<Record<AbilityId, (v: number, s: number) => string>> = {
   auraAtaque: () => 'Aliados da raça indicada ganham ataque.',
   auraVida: () => 'Aliados da raça indicada ganham vida.',
   kiOculto: (_v, s) => `Imune a feitiços de 1 alvo e recebe ${s >= 6 ? 2 : 1} a menos de ataques de longe.`,
-  dobraEspacial: () => 'Puxa para perto o inimigo mais forte.',
+  dobraEspacial: () => 'Traz o inimigo mais forte para o seu campo de ação.',
   redeReparos: (v) => `Androides aliados recuperam ${v} de vida a cada turno.`,
   tempestadeArcana: (v) => `A cada 3 rodadas, causa ${v} de dano em todos os inimigos.`,
 };
