@@ -2,6 +2,12 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.75.5] — 07/12/2026 · Dobra Espacial traz para o alcance
+- **Dobra Espacial (Zarek)** (pedido do jogador): agora traz o inimigo mais forte que está **fora do alcance** para dentro do alcance do Zarek, na fileira dele.
+  - Deixa o inimigo o **mais longe possível**: na 4ª casa à frente; se estiver ocupada, na 3ª, depois na 2ª e só em último caso na 1ª. O Zarek ataca de longe e tem pouca vida, então não convém trazer o inimigo colado nele.
+  - Continua a cada 2 rodadas. O Zarek fica onde está.
+- Texto da carta: "Traz o inimigo mais forte para o seu campo de ação."
+
 ## [0.75.4] — 06/12/2026 · Textos curtos das habilidades
 - **Descrição das habilidades** (pedido do jogador): a carta agora diz só **o que a habilidade faz**, em uma frase curta, sem explicar como o jogo calcula. Vale para todas as habilidades e para os textos próprios de algumas cartas (auras, Vharga, Brakk…). Exemplos:
   - Corte Diagonal: "Ataca primeiro quem estiver atrás, na diagonal de trás ou ao lado."

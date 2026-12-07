@@ -1160,25 +1160,34 @@ function pillarActions(state: BattleState, ctx: Ctx, u: Unit) {
     }
   }
   if (u.abilities.includes('dobraEspacial') && (uu.foldTurn == null || state.turn - uu.foldTurn >= FOLD_EVERY)) {
+    // v0.75.5 (pedido do jogador): traz o inimigo de maior ataque que está FORA do alcance para dentro dele, na fileira
+    // do Zarek, o mais longe possível (4ª casa à frente, depois 3ª, 2ª e só por último a 1ª): ele ataca de longe e tem
+    // pouca vida, então não convém deixar o inimigo colado. O Zarek fica onde está.
     const d = dir(u.side);
     const r = rangeOf(u);
-    const foe = state.units
-      .filter((e) => e.side !== u.side && e.hp > 0 && !e.isMinion && (e.col - u.col) * d >= 1 && (e.col - u.col) * d <= r && !has(e.abilities, (a) => a.unpushable))
-      .sort((a, b) => effectiveAtk(state, b) - effectiveAtk(state, a) || (a.col - b.col) * d || a.uid - b.uid)[0];
-    // v0.75.0: puxa o inimigo para a casa livre logo à frente do aliado mais avançado da fileira dele (perto dos seus
-    // tanques). O Zarek fica onde está (trocar de lugar o deixava no meio dos inimigos e piorava a carta na simulação).
-    if (foe) {
-      const allies = state.units.filter((a) => a.side === u.side && a.hp > 0 && a.row === foe.row);
-      const front = allies.length ? Math.max(...allies.map((a) => a.col * d)) * d : u.col;
-      let col = front + d;
-      while ((foe.col - col) * d > 0 && unitAt(state, foe.row, col)) col += d;
-      if ((foe.col - col) * d > 0 && inBoard(state, foe.row, col)) {
-        uu.foldTurn = state.turn;
-        const from: [number, number] = [foe.row, foe.col];
-        foe.col = col;
-        ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `🌌 ${nameOf(u)} dobra o espaço!` });
-        ctx.emit(state, { type: 'move', uid: foe.uid, from, to: [foe.row, col], jumped: true, through: [], text: `  ${nameOf(foe)} é puxado para perto dos aliados de ${nameOf(u)}.` });
+    const fwd = (e: Unit) => (e.col - u.col) * d;
+    const inReach = (e: Unit) => e.row === u.row && fwd(e) >= 1 && fwd(e) <= r;
+    let col: number | null = null;
+    for (let k = r; k >= 1; k--) {
+      const c = u.col + k * d;
+      if (inBoard(state, u.row, c) && !unitAt(state, u.row, c)) {
+        col = c;
+        break;
       }
+    }
+    const foe =
+      col == null
+        ? undefined
+        : state.units
+            .filter((e) => e.side !== u.side && e.hp > 0 && !e.isMinion && !inReach(e) && !has(e.abilities, (a) => a.unpushable))
+            .sort((a, b) => effectiveAtk(state, b) - effectiveAtk(state, a) || fwd(a) - fwd(b) || a.uid - b.uid)[0];
+    if (foe && col != null) {
+      uu.foldTurn = state.turn;
+      const from: [number, number] = [foe.row, foe.col];
+      foe.row = u.row;
+      foe.col = col;
+      ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `🌌 ${nameOf(u)} dobra o espaço!` });
+      ctx.emit(state, { type: 'move', uid: foe.uid, from, to: [u.row, col], jumped: true, through: [], text: `  ${nameOf(foe)} é trazido para o alcance de ${nameOf(u)}.` });
     }
   }
 }

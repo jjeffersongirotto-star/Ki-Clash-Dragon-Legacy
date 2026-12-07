@@ -1944,7 +1944,7 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - Contagem (Disciplina, Constelação, Sincronia, Ressonância Arcana, Rei da Matilha, Legião): +1 de ataque a cada X outros aliados vivos da raça. X é 2 até o Épico e 1 no Lendário/Mítico.
   - "−espera" (Treinamento, Preparação Estelar, Linha de Montagem, Estudo Arcano, Chamado da Matilha, Chamado Sombrio): ao entrar, as cartas da raça na mão esperam X rodadas a menos.
 - **Pilares:**
-  - Dobra Espacial: a cada 3 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre à frente dos aliados da fileira dele.
+  - Dobra Espacial (v0.75.5): a cada 2 rodadas, traz o inimigo de maior ataque que está fora do alcance para a fileira do Zarek, na casa livre mais distante dentro do alcance (4ª, depois 3ª, 2ª e por último 1ª casa à frente). Não puxa crias nem quem não pode ser empurrado.
   - Rede de Reparos: no começo do turno, os Androides aliados recuperam X.
   - Tempestade Arcana: a cada 3 rodadas, dano mágico X em todos os inimigos.
 - **Feitiços:**
