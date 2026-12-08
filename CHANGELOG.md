@@ -2,6 +2,9 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.76.2] — 08/12/2026 · Dificuldade do Normal e do Difícil
+- **Ajuste fino da dificuldade** do Normal e do Difícil para as cartas novas da v0.76.0. Antes o começo dos dois estava fácil demais e o fim do Difícil, difícil demais; agora as regiões ficam perto do alvo (Normal de 1 em 2 vitórias no começo até perto de 1 em 3 no fim; Difícil de 1 em 2 até perto de 1 em 5).
+
 ## [0.76.1] — 08/12/2026 · Mão inicial variada e LUTAR automático
 Pedidos do jogador:
 - **Mão inicial sorteada por carta:** as 6 cartas saem entre todas as cópias do baralho (pode vir mais de uma do mesmo personagem). Antes ela pegava 6 personagens diferentes, e com baralhos de ~7 personagens vinha quase sempre igual.
