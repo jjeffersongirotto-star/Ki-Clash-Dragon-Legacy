@@ -1975,6 +1975,7 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
 - Alcance 4 (menos suporte de cura): vida de 1 a 3 e o resto em ataque. Suporte de cura: ataque 1 (Comum/Incomum), 2 (Raro/Épico), 2 ou 3 (Lendário), 3 (Mítico). Outros suportes de longe: vida um pouco maior que a dos atiradores. Alcance 2: mais ataque. Tanques: pouco ataque, muita vida.
 - Nunca 0 de ataque; ataque e vida nunca caem ao subir de raridade.
 - Tutorial Batalha 2: Daichi, Medi-3 e Pip (a Hana saiu).
+- **Escada recalibrada (v0.76.0–v0.76.2):** `LADDER_STEPS` ajustado por simulação (`bash scripts/balance/sim-run.sh`, 16 jogadores) para as cartas novas. Alvos por região mantidos: Fácil de quase todas as vitórias até perto de 1 em 2; Normal de 1 em 2 até perto de 1 em 3; Difícil de 1 em 2 até perto de 1 em 5.
 
 ### Corte Diagonal defende o Comandante (v0.75.2)
 - Mira (`findTarget`): primeiro atrás e na diagonal de trás (quem já passou); depois a frente; do Raro em diante, ao lado e na diagonal da frente só sem ninguém à frente.
