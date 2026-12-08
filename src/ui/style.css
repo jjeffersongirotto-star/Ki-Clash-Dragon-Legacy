@@ -2123,3 +2123,9 @@ body.overlay-open .hub-cena, .is-under .hub-cena { animation-play-state: paused;
 .vs-fury { position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 900; color: #fff; padding: 1px 7px; border-radius: 99px; background: linear-gradient(180deg, #ff7a2f, #c2261b); border: 1px solid #ffd23f; box-shadow: 0 0 8px #ff5a1f; animation: furyPulse 1.6s ease-in-out infinite; z-index: 3; pointer-events: auto; }
 .vs-fury[hidden] { display: none; }
 @keyframes furyPulse { 50% { box-shadow: 0 0 14px #ff8a3f; } }
+
+/* v0.76.1: cópias repetidas como XP no Treinar */
+.dupe-feed-box { margin: 10px 0; padding: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(255,255,255,.03); }
+.dupe-feed-box .row { flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.dupe-feed { border-color: var(--rc, rgba(255,255,255,.3)); display: inline-flex; flex-direction: column; align-items: flex-start; }
+.dupe-feed small { opacity: .8; font-weight: 400; }

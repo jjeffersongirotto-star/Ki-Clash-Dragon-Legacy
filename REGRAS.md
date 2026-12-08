@@ -1121,6 +1121,7 @@ Política da Loja no simulador: quando um personagem está com a barra cheia e a
 ## 34. Cópias, 🎒 Inventário e Desmanchar (v0.32.0)
 - **Ganhar um personagem dá 1 cópia.** Para ter 3 dele no baralho, você precisa ter 3 cópias (o baralho só usa as que você tem, até 3 por personagem). Feitiços continuam até 3.
 - **Repetido não vira mais XP sozinho:** cada personagem repetido (banner ou pacote) vira **+1 cópia guardada** no Inventário.
+- **Usar a cópia no Treinar (v0.76.1):** na tela de Treinar, as cópias guardadas do personagem aparecem com o botão **Usar 1 cópia**. A cópia vira XP da carta que está sendo treinada, igual ao Desmanchar direcionado: o XP de um Orbe da raridade da cópia, às vezes ×2, ×5 ou ×10. Usar a cópia em outro personagem (Desmanchar geral) rende só um quarto disso, em Orbes.
 - **🎒 Inventário** (na Base), com duas abas: **Itens** (Essências, Orbes, XP guardado e itens de ascensão) e **Personagens repetidos** (as cópias de cada personagem, por raridade).
 - **Desmanchar** (aba Personagens repetidos), dois modos:
   - **🎯 Direcionado:** a cópia vira XP do **próprio** personagem: Orbe da raridade da cópia (Comum 100 … Mítico 3.000), com a sorte de sempre (12% ×2 · 5% ×5 · 1% ×10). XP que passa da barra cheia: 25% volta em Orbes.
