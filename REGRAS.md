@@ -1967,6 +1967,13 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
 
+### Ataque e vida variados (v0.76.0)
+- Tabela completa em `docs/balanceamento-v4-ataque-vida.md` (valores em `BALANCE_V2[id].stats`).
+- No máximo 4 cartas com o mesmo ataque/vida por raridade. Força (ataque × 2 + vida) de cada carta igual ou maior que na v0.75; piso: Comum 6 · Incomum 7 · Raro 9 · Épico 11 · Lendário 13 · Mítico 16 (1 a menos com habilidade épica).
+- Alcance 4 (menos suporte de cura): vida de 1 a 3 e o resto em ataque. Suporte de cura: ataque 1 (Comum/Incomum), 2 (Raro/Épico), 2 ou 3 (Lendário), 3 (Mítico). Outros suportes de longe: vida um pouco maior que a dos atiradores. Alcance 2: mais ataque. Tanques: pouco ataque, muita vida.
+- Nunca 0 de ataque; ataque e vida nunca caem ao subir de raridade.
+- Tutorial Batalha 2: Daichi, Medi-3 e Pip (a Hana saiu).
+
 ### Corte Diagonal defende o Comandante (v0.75.2)
 - Mira (`findTarget`): primeiro atrás e na diagonal de trás (quem já passou); depois a frente; do Raro em diante, ao lado e na diagonal da frente só sem ninguém à frente.
 - Corte duplo (Lendário e Mítico): o próximo inimigo dessa ordem leva o ataque inteiro (`power` = 1 liga o corte duplo).

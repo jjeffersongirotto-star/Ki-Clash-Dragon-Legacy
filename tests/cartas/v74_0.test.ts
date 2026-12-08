@@ -10,10 +10,10 @@ const c = (id: string, stars = getChar(id).minStars): CardInstance => ({ charId:
 const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], playerHeroHp: 30, enemyHeroHp: 30, seed: 1 });
 
 describe('v0.74.0 — Oculus com habilidades extremas; Lamenta com Vingança', () => {
-  it('Oculus: 2|5 no Lendário e 3|6 no Mítico (ataque já como aparece), espera 6, as 3 habilidades', () => {
+  it('Oculus: 5|3 no Lendário e 6|4 no Mítico (v0.76.0: ataca de longe), espera 6, as 3 habilidades', () => {
     const d = getChar('oculus');
-    expect(statsFor(d, 5)).toEqual({ atk: 2, hp: 5 });
-    expect(statsFor(d, 6)).toEqual({ atk: 3, hp: 6 });
+    expect(statsFor(d, 5)).toEqual({ atk: 5, hp: 3 });
+    expect(statsFor(d, 6)).toEqual({ atk: 6, hp: 4 });
     expect(d.wait).toBe(6);
     expect(BALANCE_V2.oculus.ab).toEqual(['pressao', 'venenoRapido', 'praga']);
     expect(abilityPower('pressao', 5)).toBe(1);

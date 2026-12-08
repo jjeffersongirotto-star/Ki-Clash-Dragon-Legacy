@@ -114,7 +114,7 @@ describe('v0.17.0 — salvamentos (decisões 18 e 21)', () => {
   it('v0.67.5: Vorax segue a referência do "Cell" — Prole e Explosão, sem Necromancia nem Vingança', () => {
     expect(BALANCE_V2.vorax.ab).toEqual(['prole', 'explosao']);
     expect(BALANCE_V2.vorax.wait).toBe(9);
-    expect(BALANCE_V2.vorax.stats[5]).toEqual([2, 18]); // v0.75.0: Balanceamento v3 (luta de perto)
+    expect(BALANCE_V2.vorax.stats[5]).toEqual([1, 20]); // v0.76.0: ataque e vida variados (v0.75.0: 2|18)
   });
   it('returnFromNecropolis com a mão cheia devolve a carta ao baralho', () => {
     const rng = { seed: 1 };

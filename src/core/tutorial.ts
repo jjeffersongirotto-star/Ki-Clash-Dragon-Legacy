@@ -43,7 +43,8 @@ export const TUTORIAL_BATTLES: Stage[] = [
   // v0.73.0: com o ataque em dobro, o Ossian (4 de ataque) também derrubava o Riku (3 de vida) num golpe — agora é o
   // Toru (tanque 2 | 7): o Riku aguenta um golpe e o derruba em dois
   { id: 0, name: 'Tutorial · Batalha 1', enemyHeroHp: 6, enemyDeck: [enemy('toru', 1)], rewards: { essencias: 0, orbs: {} }, pack: [] },
-  { id: 0, name: 'Tutorial · Batalha 2', enemyHeroHp: 9, enemyDeck: [enemy('daichi', 1), enemy('hana', 1), enemy('pip', 1)], rewards: { essencias: 0, orbs: {} }, pack: [] },
+  // v0.76.0: a Hana (arqueira) ficou com ataque alto e derrubava o Riku (3 | 2) — no lugar, o Medi-3 (suporte que cura)
+  { id: 0, name: 'Tutorial · Batalha 2', enemyHeroHp: 9, enemyDeck: [enemy('daichi', 1), enemy('medi3', 1), enemy('pip', 1)], rewards: { essencias: 0, orbs: {} }, pack: [] },
 ];
 
 /**

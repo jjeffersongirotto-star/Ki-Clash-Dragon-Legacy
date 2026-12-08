@@ -56,7 +56,7 @@ describe('v0.25.0 — tutorial', () => {
 
   it('batalhas do tutorial: 1 contra 1 e contra Daichi, Hana e Pip — o jogador vence sempre (no Auto)', () => {
     expect(TUTORIAL_BATTLES[0].enemyDeck.map((c) => c.charId)).toHaveLength(1);
-    expect(TUTORIAL_BATTLES[1].enemyDeck.map((c) => c.charId)).toEqual(['daichi', 'hana', 'pip']);
+    expect(TUTORIAL_BATTLES[1].enemyDeck.map((c) => c.charId)).toEqual(['daichi', 'medi3', 'pip']); // v0.76.0: Medi-3 no lugar da Hana
     for (let seed = 1; seed <= 30; seed++) {
       expect(autoWin(0, [TUTORIAL_STARTER], seed)).toBe(true);
       expect(autoWin(1, TUTORIAL_CHARS, seed)).toBe(true);

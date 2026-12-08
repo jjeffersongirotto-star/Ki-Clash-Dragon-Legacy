@@ -26,7 +26,7 @@ describe('v0.14 — padrão de carta', () => {
     expect(h).toContain('<span title="Androide"><img class="ico" src="/src/assets/icons/raca-androide.webp"');
     expect(h).toContain('<span title="Tanque"><img class="ico" src="/src/assets/icons/cat-tanque.webp"');
     expect(h).toMatch(/class="ck-atk fisico"[^>]*><span>1<\/span>/); // v0.75.0: fim do ataque em dobro
-    expect(h).toMatch(/class="ck-hp"[^>]*><span>6<\/span>/); // v0.75.0: vida da tabela
+    expect(h).toMatch(/class="ck-hp"[^>]*><span>7<\/span>/); // v0.76.0: Toru 1|7 (v0.75.0: 6)
     expect(h).toContain('cat-tanque');
   });
   it('sem os elementos antigos: medalhão de categoria, linha de status, linha de raça/cor, selo de tier no topo', () => {
