@@ -11,6 +11,8 @@ Pedido do jogador: as cartas estavam muito repetidas (até 18 cartas com o mesmo
 - **Tanques** com pouco ataque e muita vida; **DPS e assassinos** com mais ataque.
 - Nenhuma carta com 0 de ataque.
 - Tutorial: na Batalha 2 o Medi-3 entra no lugar da Hana (que agora bate forte de longe).
+- **Dificuldade das fases recalibrada** para as cartas novas: o Fácil segue a mesma curva de antes; o ajuste fino do Normal e do Difícil vem na próxima atualização.
+- Simulação de balanceamento: novo comando que encerra sozinho as execuções antigas antes de começar.
 
 ## [0.75.6] — 07/12/2026 · Escolha da primeira vitória mais clara
 Pedido do jogador, na tela de escolher 1 carta do rival:
