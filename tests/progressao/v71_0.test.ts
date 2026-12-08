@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createDeck, defeatCopy, drawOpening, drawStep, playFromHand, returnFromNecropolis } from '../../src/core/deck';
+import { createDeck, defeatCopy, drawOpening, playFromHand, returnFromNecropolis } from '../../src/core/deck';
 import { bestCopy, copyList, materialize, pickCopy, pickOf, pickStrongest, setPickCount, unpickCopy } from '../../src/core/copies';
 import { cardPower } from '../../src/core/power';
 import { newOwned } from '../../src/core/progression';
@@ -100,9 +100,9 @@ describe('v0.71.0 — cada cópia é uma carta própria', () => {
     const rng = { seed: 7 };
     const d = createDeck([card], rng);
     const hand = drawOpening(d, rng);
-    expect(hand).toHaveLength(1);
+    // v0.76.1: a mão inicial sorteia entre todas as cópias — as 2 cópias vêm juntas
+    expect(hand).toHaveLength(2);
     const first = hand[0];
-    drawStep(d, rng, 1);
     const stars = d.hand.map((h) => h.stars).sort();
     expect(stars).toEqual([1, 4]);
     const played = playFromHand(d, 0)!;

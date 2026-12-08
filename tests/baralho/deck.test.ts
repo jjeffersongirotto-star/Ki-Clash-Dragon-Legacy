@@ -45,7 +45,8 @@ describe('baralho: estrutura', () => {
     expect(totalCards(d)).toBe(30);
     drawOpening(d, rng);
     expect(d.hand).toHaveLength(HAND_SIZE);
-    expect(new Set(d.hand.map((h) => h.slot)).size).toBe(6);
+    // v0.76.1: a mão inicial sai entre todas as cópias — pode repetir personagem
+    expect(new Set(d.hand.map((h) => h.slot)).size).toBeLessThanOrEqual(6);
     expect(pileCount(d)).toBe(24);
   });
   it('v0.17: sem preenchimento — baralho de 20 ao máximo, entradas distintas, cópias 1–3', () => {
@@ -71,7 +72,8 @@ describe('baralho: fila de compra semi-aleatória', () => {
       for (let k = 1; k <= 4; k++) expect(opening.has(history[k][0])).toBe(false);
       expect(new Set(history.slice(1, 5).flat()).size).toBe(4);
       // 5ª, 6ª e 7ª compras só podem trazer cartas da mão inicial (as outras ainda estão bloqueadas)
-      for (let k = 5; k <= 7; k++) expect(opening.has(history[k][0])).toBe(true);
+      // v0.76.1: só quando a mão inicial veio com 6 personagens diferentes (sobram exatamente 4 fora dela)
+      if (opening.size === 6) for (let k = 5; k <= 7; k++) expect(opening.has(history[k][0])).toBe(true);
     }
   });
   it('as cartas iniciais ficam garantidas na 8ª compra, em fila (8ª, 9ª, 10ª...)', () => {

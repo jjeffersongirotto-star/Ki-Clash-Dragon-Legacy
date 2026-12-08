@@ -428,7 +428,10 @@ export class BattleView {
       await sleep(600);
       if (this.disposed) return;
       this.cb.onFinish(this.state.winner, { playerHp: this.state.heroes.player.hp, playerMaxHp: this.state.heroes.player.maxHp, turn: this.state.turn, stats: this.state.stats && { ...this.state.stats.player } });
+      return;
     }
+    // v0.76.1: a rodada nova começa sem nada para jogar (mão vazia ou tudo esperando) → LUTAR sozinho também
+    void this.autoFightIfDone();
   }
 
   dur(ms: number) {

@@ -180,9 +180,13 @@ export function toPile(s: DeckSlot | undefined, copy: number | undefined) {
   if (s?.pile && copy != null) s.pile.push(copy);
 }
 
-/** Mão inicial: 6 cartas distintas sorteadas. Conta como uma compra (a compra 0). */
+/**
+ * Mão inicial: 6 cartas sorteadas entre TODAS as cópias do monte, como embaralhar um baralho de verdade
+ * (v0.76.1, pedido do jogador: com 6 personagens distintos a mão saía quase sempre igual em baralhos de ~7
+ * personagens). Pode vir mais de uma cópia do mesmo personagem. Conta como uma compra (a compra 0).
+ */
 export function drawOpening(d: DeckState, rng: { seed: number }): HandCard[] {
-  const pool = shuffle(d.slots.filter((s) => inPile(s) > 0), rng);
+  const pool = shuffle(d.slots.flatMap((s) => Array.from({ length: inPile(s) }, () => s)), rng);
   const picks = pool.slice(0, HAND_SIZE);
   d.step = 0;
   picks.forEach((s, k) => take(d, s, k, true));

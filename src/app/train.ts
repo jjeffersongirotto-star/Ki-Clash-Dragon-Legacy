@@ -13,6 +13,7 @@ import { GEAR_CATEGORIES, GEAR_PER_STEP, GEAR_RARITIES, GEAR_SETS, reqRarity, as
 import { app, save, trainSel, trainRef, setTrainSel, persist, track } from './state';
 import { bestCopy, copyAt, copyList, materialize, pickOf } from '../core/copies';
 import { cardPower } from '../core/power';
+import { dupBaseXp, feedCopy, takeDupe } from '../core/banner';
 import { topbar, bindNav, modal, closeModal, bakeAllGrid } from './ui';
 
 // ---------------- TREINO ----------------
@@ -96,6 +97,7 @@ export function train() {
         <div class="stat-row"><span>Ataque <b>${st.atk}</b>${nextSt.atk > st.atk ? ` <em>→ ${nextSt.atk}</em>` : ''}</span><span>Vida <b>${st.hp}</b>${nextSt.hp > st.hp ? ` <em>→ ${nextSt.hp}</em>` : ''}</span></div>
         ${abilityListHTML(def, card.stars, plus)}
         <div class="orb-feed">${orbFeedHTML(card)}</div>
+        ${dupeFeedHTML(card)}
         ${ascendBtn}
         ${top || full ? '' : `<p class="hint">Alimente Orbes 🔮 até encher a barra (o XP que passar do cheio se perde). Com a barra cheia, suba o degrau com Essências ${essIcon()}.</p>`}
         ${ladderHTML(card)}
@@ -126,6 +128,10 @@ export function train() {
     }),
   );
   bindOrbFeed(card);
+  // v0.76.1: cópia guardada do MESMO personagem vira XP desta cópia (sem passar pelo Inventário)
+  app.querySelectorAll<HTMLElement>('[data-dfeed]').forEach((el) =>
+    el.addEventListener('click', () => feedDupe(card, Number(el.dataset.dfeed))),
+  );
   app.querySelector('#gearBag')?.addEventListener('click', gearBagDialog);
   app.querySelector('#ascend')?.addEventListener('click', () => {
     const from = { stars: card.stars, plus: stepOf(card) };
@@ -243,6 +249,35 @@ function useOrbs(card: OwnedCard) {
     document.body.appendChild(fx);
     setTimeout(() => fx.remove(), 1400);
   }
+}
+
+// ---------------- CÓPIAS REPETIDAS COMO XP (v0.76.1) ----------------
+/** Cópias guardadas do mesmo personagem: cada uma vira XP desta cópia (o valor de um Orbe da raridade dela, às vezes ×2, ×5 ou ×10). */
+function dupeFeedHTML(card: OwnedCard): string {
+  const rows = Object.entries(save.dupes?.[card.charId] ?? {})
+    .filter(([, k]) => k > 0)
+    .sort((a, b) => +a[0] - +b[0]);
+  if (!rows.length) return '';
+  const closed = isMaxTier(card) || barFull(card);
+  const btns = rows
+    .map(([r, k]) => `<button class="btn small dupe-feed" data-dfeed="${r}" style="${starStyle(+r)}" ${closed ? 'disabled' : ''}>🃏 Usar 1 cópia ${TIER_NAMES[+r]} <small>+${dupBaseXp(+r)} XP · você tem ${k}</small></button>`)
+    .join('');
+  return `<div class="dupe-feed-box"><b>Cópias repetidas de ${esc(getChar(card.charId).name.split(' ')[0])}</b>
+    <div class="row">${btns}</div>
+    <p class="hint">A cópia vira XP desta carta: vale o mesmo que um Orbe da raridade dela, e às vezes sai em dobro, ×5 ou ×10. Usar em outro personagem (Desmanchar geral, no ${ico('inventario', '🎒')} Inventário) rende só um quarto disso.</p></div>`;
+}
+
+function feedDupe(card: OwnedCard, stars: number) {
+  if (isMaxTier(card) || barFull(card)) return;
+  if (!takeDupe((save.dupes ??= {}), card.charId, stars)) return;
+  const r = feedCopy(card, stars, 0, Math.random, save.items);
+  persist();
+  train();
+  const fx = document.createElement('div');
+  fx.className = 'levelup';
+  fx.textContent = `+${r.xp} XP${r.mult > 1 ? ` ×${r.mult}!` : ''}${r.filled ? ' · BARRA CHEIA!' : ''}`;
+  document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), 1400);
 }
 
 /** a cópia usada mais forte do personagem (a que abre no Treinar) */

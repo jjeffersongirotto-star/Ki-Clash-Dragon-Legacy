@@ -2,6 +2,12 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.76.1] — 08/12/2026 · Mão inicial variada e LUTAR automático
+Pedidos do jogador:
+- **Mão inicial sorteada por carta:** as 6 cartas saem entre todas as cópias do baralho (pode vir mais de uma do mesmo personagem). Antes ela pegava 6 personagens diferentes, e com baralhos de ~7 personagens vinha quase sempre igual.
+- **Cópias repetidas no Treinar:** a tela de Treinar mostra as cópias guardadas do personagem com o botão "Usar 1 cópia": ela vira XP da carta que você está treinando (o mesmo valor do Desmanchar direcionado do Inventário, com a chance de ×2, ×5 ou ×10).
+- **LUTAR automático no começo da rodada:** quando a rodada começa sem nada para jogar (mão vazia ou tudo esperando), a luta segue sozinha, como já acontecia depois de jogar a última carta.
+
 ## [0.76.0] — 08/12/2026 · Ataque e vida variados
 Pedido do jogador: as cartas estavam muito repetidas (até 18 cartas com o mesmo ataque e vida na mesma raridade). Novos números para as 120 cartas, comparados com o jogo de referência; tabela completa em `docs/balanceamento-v4-ataque-vida.md`.
 - **No máximo 4 cartas iguais** em cada raridade (antes o maior grupo tinha 18).
