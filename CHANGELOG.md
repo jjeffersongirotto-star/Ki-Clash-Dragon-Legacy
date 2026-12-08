@@ -2,6 +2,18 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.76.0] — 08/12/2026 · Ataque e vida variados
+Pedido do jogador: as cartas estavam muito repetidas (até 18 cartas com o mesmo ataque e vida na mesma raridade). Novos números para as 120 cartas, comparados com o jogo de referência; tabela completa em `docs/balanceamento-v4-ataque-vida.md`.
+- **No máximo 4 cartas iguais** em cada raridade (antes o maior grupo tinha 18).
+- **Ninguém perde força:** a força total de cada carta fica igual ou sobe. As cartas fracas demais subiram (Comuns 1/2, suportes Lendários 1/5, Lendários de longe 3/5).
+- **Quem ataca de longe** tem ataque alto e vida baixa (ex.: 3/1, 5/2, 7/3).
+- **Suportes de cura** com 2 de ataque do Raro em diante (3 no Lendário/Mítico); os **outros suportes** ficaram mais fortes.
+- **Tanques** com pouco ataque e muita vida; **DPS e assassinos** com mais ataque.
+- Nenhuma carta com 0 de ataque.
+- Tutorial: na Batalha 2 o Medi-3 entra no lugar da Hana (que agora bate forte de longe).
+- **Dificuldade das fases recalibrada** para as cartas novas: o Fácil segue a mesma curva de antes; o ajuste fino do Normal e do Difícil vem na próxima atualização.
+- Simulação de balanceamento: novo comando que encerra sozinho as execuções antigas antes de começar.
+
 ## [0.75.6] — 07/12/2026 · Escolha da primeira vitória mais clara
 Pedido do jogador, na tela de escolher 1 carta do rival:
 - Cada opção mostra **quantas cópias você já tem** dela ("Você tem 2").

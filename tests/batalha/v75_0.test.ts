@@ -15,7 +15,7 @@ const empty = (): BattleState => createBattle({ playerDeck: [], enemyDeck: [], p
 
 describe('v0.75.0 — Balanceamento v3', () => {
   it('ataque e vida vêm direto da tabela (sem ataque em dobro); vida no máximo 25', () => {
-    expect(statsFor(getChar('riku'), 1, 0)).toEqual({ atk: 2, hp: 4 });
+    expect(statsFor(getChar('riku'), 1, 0)).toEqual({ atk: 3, hp: 2 }); // v0.76.0 (v0.75.0: 2|4)
     for (const d of PLAYABLE) for (let s = d.minStars; s <= d.maxStars; s++) expect(statsFor(d, s, 0).hp, d.id).toBeLessThanOrEqual(25);
   });
 
