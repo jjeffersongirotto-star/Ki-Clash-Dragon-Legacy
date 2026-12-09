@@ -717,6 +717,12 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   estudoArcano: { id: 'estudoArcano', name: 'Estudo Arcano', description: 'Ao entrar em campo, as cartas Magos Arcanos da mão perdem espera.', icon: '⏩' },
   chamadoMatilha: { id: 'chamadoMatilha', name: 'Chamado da Matilha', description: 'Ao entrar em campo, as cartas Monstros da mão perdem espera.', icon: '⏩' },
   chamadoSombrio: { id: 'chamadoSombrio', name: 'Chamado Sombrio', description: 'Ao entrar em campo, as cartas Necromantes da mão perdem espera.', icon: '⏩' },
+  escudoGrupo: {
+    id: 'escudoGrupo',
+    name: 'Escudo Protetor',
+    description: 'Ao entrar em campo, cada aliado vizinho (inclusive diagonais e a outra fileira) ganha um escudo que absorve dano (dura até acabar). Ele mesmo não ganha.',
+    icon: '🛡️',
+  },
   dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 2 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
   redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
   tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
@@ -745,6 +751,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   inabalavel: { v: [1, 1, 1, 2, 2, 2], text: (v, s) => { const m = at([0, 0, 0, 1, 1, 1], s); return `Não pode ser empurrado. Reduz em ${v} o dano físico${m ? ` e em ${m} o dano mágico` : ''} de cada golpe recebido.`; } },
   espinhos: { v: [1, 1, 1, 2, 2, 2], text: (v) => `Reduz em 1 o dano físico recebido. Quem o ataca corpo a corpo de frente sofre ${v} de dano de volta.` },
   escudoInicial: { v: [2, 2, 2, 3, 3, 4], text: (v) => `Entra em campo com um escudo que absorve ${v} de dano. O escudo não some com o tempo: só acaba quando absorver esse dano.` },
+  escudoGrupo: { v: [2, 2, 2, 3, 3, 3], text: (v) => `Ao entrar em campo, cada aliado vizinho (inclusive diagonais e a outra fileira) ganha um escudo que absorve ${v} de dano. O escudo só acaba quando absorver esse dano. Ele mesmo não ganha.` },
   sopro: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido da própria fileira (qualquer distância).` },
   lotus: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida dos 2 aliados vizinhos mais feridos (inclusive diagonais e a outra fileira).` },
   regeneracao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No fim de cada turno dele, recupera ${v} de vida.` },
@@ -945,6 +952,7 @@ const SHORT: Partial<Record<AbilityId, (v: number, s: number) => string>> = {
   kiOculto: (_v, s) => `Imune a feitiços de 1 alvo e recebe ${s >= 6 ? 2 : 1} a menos de ataques de longe.`,
   dobraEspacial: () => 'Traz o inimigo mais forte para o seu campo de ação.',
   redeReparos: (v) => `Androides aliados recuperam ${v} de vida a cada turno.`,
+  escudoGrupo: (v) => `Ao entrar, os aliados vizinhos ganham um escudo de ${v}.`,
   tempestadeArcana: (v) => `A cada 3 rodadas, causa ${v} de dano em todos os inimigos.`,
 };
 for (const [id, [one, many]] of Object.entries(RACE_ONE)) SHORT[id as AbilityId] = (v) => (v > 1 ? `+1 de ataque a cada 2 aliados ${many} em campo.` : `+1 de ataque a cada aliado ${one} em campo.`);

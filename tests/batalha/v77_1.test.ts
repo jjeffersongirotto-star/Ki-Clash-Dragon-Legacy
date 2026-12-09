@@ -81,3 +81,44 @@ describe('v0.77.1 — mágica lançada é gasta', () => {
     expect(d.defeated.some((c) => c.charId === 'f-investida')).toBe(false); // não vai para a Necropolis
   });
 });
+
+describe('v0.77.2 — suportes ajudam os outros', () => {
+  it('nenhum Suporte tem habilidade só para si (Escudo de Entrada, Regeneração)', async () => {
+    const { BALANCE_V2 } = await import('../../src/core/balanceV2');
+    const { CHARACTERS } = await import('../../src/core/characters');
+    for (const c of CHARACTERS) {
+      if ((BALANCE_V2[c.id]?.cat ?? c.category) !== 'suporte') continue;
+      expect(c.abilities, c.name).not.toContain('escudoInicial');
+      expect(c.abilities, c.name).not.toContain('regeneracao');
+    }
+  });
+  it('Escudo Protetor dá escudo aos aliados vizinhos, não a quem entra', async () => {
+    const { deploy } = await import('../../src/core/battle');
+    const s = createBattle({ playerDeck: [{ charId: 'toru', stars: 1, copies: 2 } as never, { charId: 'odo', stars: 4, copies: 1 } as never], enemyDeck: [], playerHeroHp: 40, enemyHeroHp: 40, seed: 1, noWait: true });
+    const iT = s.decks.player.hand.findIndex((h) => h.charId === 'toru');
+    expect(deploy(s, 'player', iT, 0, 1).ok).toBe(true);
+    const iO = s.decks.player.hand.findIndex((h) => h.charId === 'odo');
+    expect(deploy(s, 'player', iO, 1, 0).ok).toBe(true);
+    const toru = s.units.find((u) => u.charId === 'toru')!;
+    const odo = s.units.find((u) => u.charId === 'odo')!;
+    expect(toru.effects?.find((e) => e.kind === 'escudo')?.amount).toBe(3);
+    expect(odo.effects?.some((e) => e.kind === 'escudo') ?? false).toBe(false);
+  });
+  it('Gorath: Incomum 1/11, Raro 1/15, Épico 1/18, com Inabalável', async () => {
+    const { BALANCE_V2 } = await import('../../src/core/balanceV2');
+    expect(BALANCE_V2.gorath.stats).toEqual({ 2: [1, 11], 3: [1, 15], 4: [1, 18] });
+    expect(BALANCE_V2.gorath.ab).toContain('inabalavel');
+  });
+});
+
+describe('v0.77.2 — quem ataca de longe sem habilidade tem ataque alto', () => {
+  it('em toda raridade o ataque é maior que a vida (suporte fora)', async () => {
+    const { BALANCE_V2 } = await import('../../src/core/balanceV2');
+    const { CHARACTERS } = await import('../../src/core/characters');
+    for (const c of CHARACTERS) {
+      const b = BALANCE_V2[c.id];
+      if (!b || b.ab.length || (b.range ?? c.range) < 3 || (b.cat ?? c.category) === 'suporte') continue;
+      for (const [r, [atk, hp]] of Object.entries(b.stats)) expect(atk, `${c.name} ${r}`).toBeGreaterThan(hp);
+    }
+  });
+});

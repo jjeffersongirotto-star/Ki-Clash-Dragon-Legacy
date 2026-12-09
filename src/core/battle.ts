@@ -1312,6 +1312,13 @@ export function onEnter(state: BattleState, ctx: Ctx, u: Unit) {
   }
   const sh = pw(u, 'escudoInicial');
   if (sh) addEffect(state, ctx, u, 'escudo', sh, 99);
+  // v0.77.2: Escudo Protetor (suportes) — o escudo vai para os aliados vizinhos, não para ele
+  const gsh = pw(u, 'escudoGrupo');
+  if (gsh) {
+    const near = state.units.filter((a) => a !== u && a.side === u.side && a.hp > 0 && Math.abs(a.row - u.row) <= 1 && Math.abs(a.col - u.col) <= 1);
+    if (near.length) ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `🛡️ ${nameOf(u)} protege ${near.length} aliado${near.length > 1 ? 's' : ''} com escudo de ${gsh}.` });
+    for (const a of near) addEffect(state, ctx, a, 'escudo', gsh, 99);
+  }
   if (u.abilities.includes('clone')) {
     const spot = [
       [u.row, u.col + dir(u.side)],
