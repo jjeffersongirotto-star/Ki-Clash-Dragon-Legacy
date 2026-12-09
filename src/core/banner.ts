@@ -43,14 +43,15 @@ export const BANNERS: Banner[] = [
   {
     id: 'despertar-dragao',
     name: 'Despertar do Dragão',
-    subtitle: 'Kenji e Pira em destaque',
+    subtitle: 'Kenji e Pira só saem aqui',
     featured: ['kenji', 'pira'],
-    featuredShare: 0.5,
+    // v0.77.0 (pedido do jogador): sem destaque — Kenji e Pira têm a mesma chance dos outros Lendários
+    featuredShare: 0,
     featuredRarity: 5,
     price1: 300,
     price10: 2700,
-    // v0.31.0: Comum 25 · Incomum 30 · Raro 25 · Épico 15 · Lendário 4 · Mítico 1 (pedido do jogador)
-    odds: { 1: 0.25, 2: 0.3, 3: 0.25, 4: 0.15, 5: 0.04, 6: 0.01 },
+    // v0.77.0 (pedido do jogador): Comum 44 · Incomum 27 · Raro 20 · Épico 8 · Lendário 0,8 · Mítico 0,2 (em 100)
+    odds: { 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 },
     guarantee10: 4,
   },
 ];
@@ -76,14 +77,49 @@ export const poolFor = (r: number) => PLAYABLE.filter((c) => c.minStars <= r && 
 // v0.75.0: todo feitiço nasce Incomum (evolui juntando cópias) — no Banner, só sai na raridade Incomum
 export const cardPoolFor = (r: number) => [...poolFor(r), ...(r === 2 ? spellsAt(r) : [])];
 
+/**
+ * v0.77.0 (pedido do jogador): dentro de cada raridade, dois grupos com chance fixa; dentro do grupo, todos iguais.
+ *  - Comum: só quem começa Comum.
+ *  - Incomum a Lendária: 9 partes de 10 para quem COMEÇA nela (no Incomum, junto com os feitiços) e 1 parte de 10
+ *    para quem começa abaixo e já vem evoluído (só quem chega a essa raridade).
+ *  - Mítica (exceção, ninguém começa Mítico): metade para quem começa Lendário e chega a Mítico, metade para quem
+ *    começa Épico ou abaixo e chega a Mítico.
+ */
+export const EVOLVED_SHARE = 0.1;
+export function rarityGroups(r: number): { share: number; ids: string[] }[] {
+  const can = PLAYABLE.filter((c) => c.minStars <= r && r <= c.maxStars);
+  if (r >= 6)
+    return [
+      { share: 0.5, ids: can.filter((c) => c.minStars === 5).map((c) => c.id) },
+      { share: 0.5, ids: can.filter((c) => c.minStars <= 4).map((c) => c.id) },
+    ];
+  const base = [...can.filter((c) => c.minStars === r).map((c) => c.id), ...(r === 2 ? spellsAt(r) : [])];
+  if (r <= 1) return [{ share: 1, ids: base }];
+  return [
+    { share: 1 - EVOLVED_SHARE, ids: base },
+    { share: EVOLVED_SHARE, ids: can.filter((c) => c.minStars < r).map((c) => c.id) },
+  ];
+}
+
 /** Uma carta do banner na raridade `r` (personagem ou, v0.41.0, feitiço). */
 export function drawAt(b: Banner, r: number, rng: () => number): PulledCard {
-  const pool = cardPoolFor(r);
-  const feat = b.featured.filter((id) => pool.includes(id));
-  const rest = pool.filter((id) => !b.featured.includes(id));
+  const groups = rarityGroups(r).filter((g) => g.ids.length);
+  if (!groups.length) return { charId: cardPoolFor(r)[0], stars: r };
   const pick = (ids: string[]) => ids[Math.floor(rng() * ids.length) % ids.length];
-  if (r === b.featuredRarity && feat.length && (!rest.length || rng() < b.featuredShare)) return { charId: pick(feat), stars: r };
-  return { charId: pick(rest.length ? rest : pool), stars: r };
+  // destaque (featuredShare > 0): parte das cartas da raridade em destaque sai entre os `featured`
+  const feat = b.featured.filter((id) => cardPoolFor(r).includes(id));
+  if (r === b.featuredRarity && feat.length && b.featuredShare > 0 && rng() < b.featuredShare) return { charId: pick(feat), stars: r };
+  const total = groups.reduce((a, g) => a + g.share, 0);
+  let x = rng() * total;
+  for (const g of groups) if ((x -= g.share) < 0) return { charId: pick(g.ids), stars: r };
+  return { charId: pick(groups[groups.length - 1].ids), stars: r };
+}
+
+/** v0.77.0: chance exata de UMA carta do banner ser este personagem/feitiço nesta raridade (soma dos grupos). */
+export function cardChance(b: Banner, id: string, r: number): number {
+  const groups = rarityGroups(r).filter((g) => g.ids.length);
+  const total = groups.reduce((a, g) => a + g.share, 0);
+  return (b.odds[r] ?? 0) * groups.reduce((a, g) => a + (g.ids.includes(id) ? g.share / total / g.ids.length : 0), 0);
 }
 
 /** v0.31.0: garantia por quantidade — a cada PITY_EVERY cartas, uma Lendária (raridade PITY_RARITY) ou melhor. */
@@ -108,7 +144,8 @@ export function pull(b: Banner, n: 1 | 10, rng: () => number = Math.random, pity
     out.push(c);
   }
   if (n === 10 && !out.some((c) => c.stars >= b.guarantee10)) {
-    out[n - 1] = drawAt(b, rollRarity(b.odds, rng, b.guarantee10), rng);
+    // v0.77.0 (pedido do jogador): a 10ª vira exatamente Épica (mesma divisão de grupos da Épica normal)
+    out[n - 1] = drawAt(b, b.guarantee10, rng);
     if (out[n - 1].stars >= PITY_RARITY) count = 0;
   }
   if (pity) pity[b.id] = count;
