@@ -60,6 +60,8 @@ export interface DeckSlot {
   card: CardInstance;
   copies: number;
   defeated: number;
+  /** v0.77.1: cópias de mágica já lançadas nesta batalha (não voltam para o monte, como personagens derrotados) */
+  used?: number;
   inHand: number;
   onField: number;
   /** compra a partir da qual pode vir sorteada */
@@ -159,7 +161,7 @@ export function createDeck(cards: CardInstance[], rng: { seed: number }): DeckSt
   return { slots, hand: [], defeated: [], step: 0, queue: queueFor(slots.length) };
 }
 
-export const alive = (s: DeckSlot) => s.copies - s.defeated;
+export const alive = (s: DeckSlot) => s.copies - s.defeated - (s.used ?? 0);
 export const inPile = (s: DeckSlot) => Math.max(0, alive(s) - s.inHand - s.onField);
 export const pileCount = (d: DeckState) => d.slots.reduce((n, s) => n + inPile(s), 0);
 export const totalCards = (d: DeckState) => d.slots.reduce((n, s) => n + s.copies, 0);
@@ -254,12 +256,10 @@ export function castFromHand(d: DeckState, handIndex: number): HandCard | undefi
   d.hand.splice(handIndex, 1);
   const s = d.slots[c.slot];
   if (s) {
+    // v0.77.1: a mágica lançada é gasta, como um personagem derrotado — não volta para o monte.
+    // Com todas as cópias lançadas, ela sai do rodízio.
     s.inHand = Math.max(0, s.inHand - 1);
-    toPile(s, c.copy);
-    // a espera para voltar à mão recomeça no lançamento (como se tivesse acabado de ser comprado)
-    const q = d.queue ?? queueFor(DECK_SLOTS);
-    s.eligibleAt = d.step + q.elig;
-    s.dueAt = d.step + q.guar;
+    s.used = (s.used ?? 0) + 1;
   }
   return c;
 }

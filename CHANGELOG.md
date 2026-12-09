@@ -2,6 +2,11 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.77.1] — 09/12/2026 · Adversário sem fila de corpo a corpo e mágica gasta
+Pedidos do jogador:
+- **Adversário mais esperto na posição:** não invoca um corpo a corpo numa fileira que já tem outro corpo a corpo dele por perto (o de trás ficava parado esperando). Usa a outra fileira ou segura a carta; personagens de longe continuam podendo ficar atrás. Com o Comandante dele abaixo de 4 décimos da vida, defende como der. Vale também para o modo Auto.
+- **Mágica é gasta:** cada cópia lançada sai da batalha, como um personagem derrotado, e não volta para o monte. Com 3 cópias, dá para lançar 3 vezes. Não vai para a Necropolis.
+
 ## [0.77.0] — 09/12/2026 · Banner: chances por personagem
 Pedido do jogador (no tutorial saíam Épicas e Lendárias demais); tabela completa no REGRAS.md.
 - **Chances novas por carta:** Comum 44 em 100 · Incomum 27 em 100 · Rara 20 em 100 · Épica 8 em 100 · Lendária 8 em 1.000 · Mítica 2 em 1.000.

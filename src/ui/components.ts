@@ -199,7 +199,7 @@ export function spellCardHTML(id: string, opts: { extraClass?: string; attrs?: s
 export function spellInfoHTML(id: string): string {
   const s = getSpell(id);
   const fav = spellFavLabel(s);
-  return `<ul class="abilities"><li><b>${s.icon} ${esc(s.name)}</b> — ${esc(s.description)}</li><li><b>✦ Conjurador</b> — precisa de um aliado ${esc(spellCastersLabel(s))} em campo${s.race ? ' (de qualquer tipo)' : ''}.${fav ? ` Raça favorita: ${esc(fav)} — se houver um conjurador dela, ele lança e o feitiço ganha o bônus.` : ''}</li><li><b>⭐ Raridade</b> — números em Incomum · Raro · Épico: o feitiço evolui juntando cópias (${SPELL_RARO_COPIES} cópias = Raro, ${SPELL_EPICO_COPIES} = Épico).</li><li><b>⏳ Espera</b> — ${waitFor(id)} rodada(s) na mão; depois de lançado volta para o baralho.</li></ul>`;
+  return `<ul class="abilities"><li><b>${s.icon} ${esc(s.name)}</b> — ${esc(s.description)}</li><li><b>✦ Conjurador</b> — precisa de um aliado ${esc(spellCastersLabel(s))} em campo${s.race ? ' (de qualquer tipo)' : ''}.${fav ? ` Raça favorita: ${esc(fav)} — se houver um conjurador dela, ele lança e o feitiço ganha o bônus.` : ''}</li><li><b>⭐ Raridade</b> — números em Incomum · Raro · Épico: o feitiço evolui juntando cópias (${SPELL_RARO_COPIES} cópias = Raro, ${SPELL_EPICO_COPIES} = Épico).</li><li><b>⏳ Espera</b> — ${waitFor(id)} rodada(s) na mão. Cada cópia lançada é gasta e não volta para o baralho na mesma batalha.</li></ul>`;
 }
 
 /** v0.22.0: 🔮 Orbe com a cor da raridade (e a quantidade, se houver). */

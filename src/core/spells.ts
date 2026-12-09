@@ -5,8 +5,8 @@
  * - Para lançar, é preciso ter em campo um aliado de uma das categorias do feitiço: ele é o conjurador
  *   (o de maior ataque). A força do feitiço sai do ataque atual do conjurador (ou da vida do alvo, nas curas),
  *   então acompanha a evolução das suas cartas.
- * - Depois de lançado, o feitiço volta para o monte e reaparece pela fila de compra, como qualquer carta
- *   (a fila recomeça no lançamento: fica bloqueado como se tivesse acabado de ser comprado).
+ * - v0.77.1: cada cópia lançada é gasta, como um personagem derrotado (não volta para o monte na mesma
+ *   batalha); com todas as cópias lançadas, o feitiço sai do rodízio.
  * - Nenhum feitiço vai para a Necropolis.
  * v0.41.0: os feitiços deixaram de vir todos liberados. São cartas colecionáveis como os personagens: cada um tem
  * uma raridade (Comum a Épico) e chega pelo 🎴 Banner (na raridade dele), pela 1ª vitória das fases 2, 5 e 8 de

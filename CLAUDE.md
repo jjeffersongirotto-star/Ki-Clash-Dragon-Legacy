@@ -7,3 +7,6 @@
 - Para comparar duas rodadas ao mesmo tempo, use `--junto` (`bash scripts/balance/sim-run.sh --junto <pasta> <prefixo>`): as outras rodadas são mantidas e só uma repetição com o mesmo prefixo é encerrada. Use prefixos diferentes para cada rodada.
 - Ao trocar de ideia no meio (novo ajuste, nova rodada), pare a rodada anterior antes de começar a nova.
 - Encerre só processos de `scripts/balance/` pelo número (PID); nunca use `pkill` amplo.
+
+## Quando simular
+- Só rode a simulação da escada em mudanças grandes de balanceamento (cartas, números, níveis da IA, recompensas). Mudanças pequenas (um ajuste de regra ou de comportamento) vão direto para a PR, sem simular — pedido do jogador.

@@ -20,6 +20,7 @@ import { getChar } from './characters';
 import { Ctx, castSpell, deploy, deployCells, effectiveAtk, endRound, enemyOf, resolveSide, spellTargets, startTurn, unitAt, waitOf, BAD_EFFECTS } from './battle';
 import { isSpell } from './spells';
 import { AI_WEIGHTS, type AiWeights } from './aiWeights';
+import { wouldQueue } from './ai';
 import type { BattleState, Side, Unit } from './types';
 
 /** Coletor de eventos vazio: as simulações não precisam de animação (e ficam muito mais rápidas). */
@@ -109,12 +110,12 @@ export function candidates(state: BattleState, side: Side, maxCells: number): Ac
   // casas preferidas: as mais avançadas e as mais recuadas de cada fileira primeiro
   const front = side === 'player' ? (c: number) => -c : (c: number) => c;
   const ordered = cells.slice().sort((a, b) => front(a[1]) - front(b[1]) || a[0] - b[0]);
-  const pickCells = (n: number) => {
-    if (ordered.length <= n) return ordered;
+  const pickCells = (n: number, list: [number, number][]) => {
+    if (list.length <= n) return list;
     const res: [number, number][] = [];
-    for (let k = 0; res.length < n && k < ordered.length; k++) {
-      const idx = k % 2 === 0 ? k / 2 : ordered.length - 1 - (k - 1) / 2;
-      if (!res.includes(ordered[idx])) res.push(ordered[idx]);
+    for (let k = 0; res.length < n && k < list.length; k++) {
+      const idx = k % 2 === 0 ? k / 2 : list.length - 1 - (k - 1) / 2;
+      if (!res.includes(list[idx])) res.push(list[idx]);
     }
     return res;
   };
@@ -126,7 +127,9 @@ export function candidates(state: BattleState, side: Side, maxCells: number): Ac
     if (isSpell(h.charId)) {
       for (const [r, c] of spellTargets(state, side, h.charId).slice(0, 8)) out.push({ t: 'cast', i, r, c });
     } else {
-      for (const [r, c] of pickCells(maxCells)) out.push({ t: 'deploy', i, r, c });
+      // v0.77.1: sem fila de corpo a corpo (ver wouldQueue em ai.ts)
+      const free = ordered.filter(([r, c]) => !wouldQueue(state, side, h.charId, r, c));
+      for (const [r, c] of pickCells(maxCells, free)) out.push({ t: 'deploy', i, r, c });
     }
   });
   return out;

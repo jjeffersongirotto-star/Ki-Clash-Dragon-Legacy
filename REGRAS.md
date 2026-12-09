@@ -590,6 +590,7 @@ Vitória ao chegar, v0.16.0 → v0.17.0. O jogador simulado usa os 10 mais forte
 - Para lançar é preciso ter **em campo um aliado de uma das categorias do feitiço**: ele é o **conjurador** (o de **maior ataque**, se houver vários). A força vem do **ataque atual do conjurador** (ou da vida, nas curas/escudo), então acompanha a evolução das cartas. Sem conjurador, a carta fica apagada na mão.
 - **Como lançar:** toque no feitiço e depois numa casa **roxa** (ou arraste até ela). Alvo: 🎯 um inimigo (qualquer distância), 🤝 um aliado, ↔ uma fileira (toque em qualquer casa dela) ou ✦ sem alvo (toque na sua zona).
 - Depois de lançado, o feitiço **volta para o Baralho**, com a fila recomeçando no lançamento (fica bloqueado como se tivesse acabado de ser comprado). Feitiço nunca vai para a Necropolis.
+  - **v0.77.1:** mudou — cada cópia lançada é **gasta**, como um personagem derrotado: não volta para o Baralho na mesma batalha. Com todas as cópias lançadas, o feitiço sai do rodízio. Continua sem ir para a Necropolis (não pode ser trazido de volta).
 - Todos os 13 feitiços estão liberados para todos desde já (pacotes ficam para a fase 3); a conta ADM começa com 10 cartas de feitiço no baralho.
 
 | Feitiço | Categorias | Espera | Alvo | Efeito |
@@ -622,7 +623,7 @@ Vitória ao chegar, v0.16.0 → v0.17.0. O jogador simulado usa os 10 mais forte
 - Anjo da Guarda da Mei: vizinhos nas 8 casas, 1 vez por batalha; Renascer 30/40/50%.
 - Reflexo também vale contra feitiços; o reflexo de feitiço vai no Comandante de quem lançou.
 - Conjurador obrigatório da categoria; força pelo ataque do conjurador; espera dos feitiços = custo − 1.
-- Feitiço lançado volta ao Baralho com a fila recomeçando.
+- Feitiço lançado volta ao Baralho com a fila recomeçando. (**v0.77.1:** não volta mais — cada cópia lançada é gasta.)
 - Fila de compra proporcional ao número de cartas diferentes (igual à antiga com 10).
 - Baralho mínimo 20 (v0.25.0: 3 × personagens que você tem, até 20), máximo 28 + 2 × nível (até 40), nível = 1 + fases vencidas.
 - Inimigos com 3 cópias (v0.18.0: e feitiços a partir da fase 3, seção 17).
@@ -1174,6 +1175,7 @@ Política da Loja no simulador: quando um personagem está com a barra cheia e a
 - O tempo de pensar é limitado por **número de simulações** (não pelo relógio) e as simulações não mexem no sorteio da batalha real: a partida continua **determinística** e verificável.
 - **Nível por fase (Fácil):** 0, 0, 0, 1, 1, 1, 2, 2, 2, 3. **Normal** soma +1 e **Difícil** +2 (até 3). O **modo Auto do jogador usa sempre a IA simples**.
 - Mesmo baralho dos dois lados contra a IA simples: o inimigo vence 55% (nível 0), 60% (1), 90% (2), 93% (3).
+- **Sem fila de corpo a corpo (v0.77.1):** quem só bate na casa da frente (alcance 1, sem Salto Vendaval) fica parado atrás de um aliado corpo a corpo que está lutando. Por isso a IA (simples, esperta e o modo Auto do jogador) **não invoca um corpo a corpo numa fileira que já tem outro corpo a corpo dela** na zona ou até 3 casas à frente da zona: usa a outra fileira ou segura a carta na mão. Personagens de longe e mágicas continuam podendo ficar atrás. Exceção: com o próprio Comandante abaixo de 4 décimos da vida, ela defende como der.
 
 ## 40. Comandantes sem cortes (v0.38.0)
 - **Só vira Comandante adversário quem tem recorte limpo:** corpo, arma e efeito inteiros. As **120 artes** foram triadas uma a uma, lado a lado com o recorte: **79 servem** e **41 não servem** (efeito cortado pela metade, arma sem a lâmina, pedaço do cenário junto, corpo escondido pelo cenário ou figura encostada na borda da arte). A lista com o motivo de cada recusa está em `COMMANDER_REJECTED` (`src/core/commanders.ts`).
