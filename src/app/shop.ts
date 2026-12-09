@@ -140,13 +140,16 @@ export function buyCards(banner: Banner, n: 1 | 10, after: () => void = shop, ki
 
 /** v0.51.0: ⓘ do banner — chances por raridade e garantias numa janela do jogo. */
 export function bannerInfo(b: Banner) {
-  const odds = Object.entries(b.odds).map(([r, p]) => `<span style="${starStyle(Number(r))}">${TIER_NAMES[Number(r)]} ${String(Math.round(p * 1000) / 10).replace('.', ',')}%</span>`).join('');
+  // v0.77.0: chances sem porcentagem ("44 em 100", "8 em 1.000")
+  const inN = (p: number) => (p >= 0.01 ? `${Math.round(p * 100)} em 100` : `${Math.round(p * 1000)} em 1.000`);
+  const odds = Object.entries(b.odds).map(([r, p]) => `<span style="${starStyle(Number(r))}">${TIER_NAMES[Number(r)]} ${inN(p)}</span>`).join('');
   void showDialog({
     title: b.name,
     icon: 'ℹ️',
     html: `<p class="hint">Chance de cada raridade por carta:</p><div class="banner-odds">${odds}</div>
       <p>${ico('pity', '🎯')} A cada <b>${PITY_EVERY}</b> cartas compradas, 1 <b>${TIER_NAMES[PITY_RARITY_LABEL]}</b> ou melhor garantida (volta a 0 quando sai uma). Agora: <b>${pityCount(b, save.bannerPity)}/${PITY_EVERY}</b>.</p>
-      <p>🔟 <b>Comprar 10</b> garante pelo menos 1 carta <b>${TIER_NAMES[b.guarantee10]}</b> ou melhor.</p>
+      <p class="hint">Em cada raridade, 9 de cada 10 cartas saem entre os personagens que <b>começam</b> nela e 1 de cada 10 entre os que começam abaixo e já vêm <b>evoluídos</b>. Mítica: metade entre os Lendários que chegam a Míticos, metade entre os Épicos ou abaixo que chegam a Míticos. Dentro de cada grupo, todos têm a mesma chance.</p>
+      <p>🔟 <b>Comprar 10</b> de uma vez: se nenhuma carta vier ${TIER_NAMES[b.guarantee10]} ou melhor, a 10ª vem <b>${TIER_NAMES[b.guarantee10]}</b>.</p>
       <p>${gemHTML()} Pague com Gemas de Invocação (1 gema = 1 carta) ou com Ouro de Dragão: cada botão de compra tem as duas opções.</p>`,
     buttons: [{ label: 'Entendi', value: 'ok', kind: 'primary' }],
   });

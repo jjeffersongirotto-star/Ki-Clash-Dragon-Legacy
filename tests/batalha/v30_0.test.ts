@@ -33,7 +33,7 @@ describe('v0.30.0 — as 120 cartas', () => {
   });
   it('banner: Mítico 1% (v0.31.0; antes 0,5%) e as cartas que começam no Mítico saem nessa raridade', () => {
     const b = BANNERS[0];
-    expect(b.odds[6]).toBe(0.01);
+    expect(b.odds[6]).toBe(0.002); // v0.77.0
     // v0.67.0: ninguém nasce Mítico (o máximo de nascimento é Lendário); o Mítico do banner sai entre as cartas que chegam lá
     expect(PLAYABLE.some((d) => d.minStars === 6)).toBe(false);
     expect(poolFor(6).length).toBeGreaterThan(5);

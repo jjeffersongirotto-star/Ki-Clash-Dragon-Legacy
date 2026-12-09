@@ -1,5 +1,5 @@
 import { PLAYABLE, getChar } from './characters';
-import { BANNERS, BANNER_EXCLUSIVE, rollRarity } from './banner';
+import { BANNER_EXCLUSIVE, rollRarity } from './banner';
 import { isSpell } from './spells';
 import { stepOf } from './progression';
 
@@ -12,7 +12,8 @@ import { stepOf } from './progression';
 export interface FoeEntry { charId: string; stars: number; plus?: number | boolean }
 
 export const FIRST_PICK_COUNT = 3;
-export const FIRST_PICK_ODDS = BANNERS[0].odds;
+// v0.77.0 (pedido do jogador): a recompensa do rival continua com as chances antigas do banner (o banner mudou)
+export const FIRST_PICK_ODDS: Record<number, number> = { 1: 0.25, 2: 0.3, 3: 0.25, 4: 0.15, 5: 0.04, 6: 0.01 };
 
 export const foePower = (c: FoeEntry) => c.stars * 3 + stepOf(c);
 

@@ -6,7 +6,7 @@ const B = BANNERS[0];
 
 describe('v0.31.0 — banner: chances novas, Épico no pacote de 10 e Lendária a cada 80', () => {
   it('chances: Comum 25 · Incomum 30 · Raro 25 · Épico 15 · Lendário 4 · Mítico 1', () => {
-    expect(B.odds).toEqual({ 1: 0.25, 2: 0.3, 3: 0.25, 4: 0.15, 5: 0.04, 6: 0.01 });
+    expect(B.odds).toEqual({ 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 }); // v0.77.0
     expect(B.guarantee10).toBe(4);
   });
 

@@ -2,6 +2,15 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.77.0] — 09/12/2026 · Banner: chances por personagem
+Pedido do jogador (no tutorial saíam Épicas e Lendárias demais); tabela completa no REGRAS.md.
+- **Chances novas por carta:** Comum 44 em 100 · Incomum 27 em 100 · Rara 20 em 100 · Épica 8 em 100 · Lendária 8 em 1.000 · Mítica 2 em 1.000.
+- **Grupos:** em cada raridade, 9 de cada 10 cartas saem entre quem começa nela e 1 de cada 10 entre quem começa abaixo e já vem evoluído. Na Mítica, metade para Lendários que chegam a Míticos e metade para Épicos ou abaixo.
+- **Kenji e Pira sem destaque:** mesma chance dos outros Lendários (continuam só no Banner).
+- **Pacote de 10:** sem nenhuma Épica ou melhor, a 10ª vem Épica. A garantia das 80 cartas dá Lendária 4 vezes em 5 e Mítica 1 vez em 5.
+- A janela ⓘ do banner mostra as chances sem porcentagem.
+- A recompensa do rival (escolher 1 carta na primeira vitória) continua com as chances de antes.
+
 ## [0.76.2] — 08/12/2026 · Dificuldade do Normal e do Difícil
 - **Ajuste fino da dificuldade** do Normal e do Difícil para as cartas novas da v0.76.0. Antes o começo dos dois estava fácil demais e o fim do Difícil, difícil demais; agora as regiões ficam perto do alvo (Normal de 1 em 2 vitórias no começo até perto de 1 em 3 no fim; Difícil de 1 em 2 até perto de 1 em 5).
 

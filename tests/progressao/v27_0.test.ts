@@ -13,7 +13,7 @@ describe('v0.27.0 — Banner de cartas', () => {
     expect(bannerPrice(B, 1)).toBe(300);
     expect(bannerPrice(B, 10)).toBe(2700);
     // v0.30.0: + Mítico 0,5% (tirado do Comum) para as cartas que começam no Mítico
-    expect(B.odds).toEqual({ 1: 0.25, 2: 0.3, 3: 0.25, 4: 0.15, 5: 0.04, 6: 0.01 }); // v0.31.0
+    expect(B.odds).toEqual({ 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 }); // v0.77.0
     expect(Object.values(B.odds).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
   });
 
@@ -51,8 +51,9 @@ describe('v0.27.0 — Banner de cartas', () => {
     const rng = lcg(11);
     let feat = 0;
     for (let i = 0; i < 4000; i++) if (BANNER_EXCLUSIVE.includes(drawAt(B, 5, rng).charId)) feat++;
-    expect(feat / 4000).toBeGreaterThan(0.45);
-    expect(feat / 4000).toBeLessThan(0.55);
+    // v0.77.0: sem destaque — mesma chance dos outros Lendários (2 de 33 nas 9 partes de quem começa Lendário)
+    expect(feat / 4000).toBeGreaterThan(0.03);
+    expect(feat / 4000).toBeLessThan(0.085);
     // não vêm em pacote de fase
     for (const st of STAGES) for (const id of BANNER_EXCLUSIVE) expect(st.pack).not.toContain(id);
   });

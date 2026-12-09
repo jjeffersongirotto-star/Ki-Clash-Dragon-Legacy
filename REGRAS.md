@@ -997,6 +997,7 @@ Política da Loja no simulador: quando um personagem está com a barra cheia e a
 - A Loja **ajuda a destravar os itens** que faltam (+6 a +9 pontos nas fases 9 e 10) sem acabar com a dificuldade. Repetir dá mais Ouro e itens, e a energia limita quanto dá para repetir por dia.
 
 ## 26. 🎴 Banner de cartas e cópias repetidas (v0.27.0)
+- **v0.77.0:** as chances, os grupos de personagem e a garantia do pacote de 10 mudaram; vale a seção **"Banner: chances por personagem (v0.77.0)"** no fim deste documento.
 - O **Banner** fica na **🏪 Loja**, com paisagem e os personagens em destaque (**Kenji** e **Vorax**). Os banners são dados (`BANNERS` em `src/core/banner.ts`): cartas e fases futuras podem ganhar banners novos.
 - **Preço:** 1 carta = **300** Ouro de Dragão · 10 cartas = **2.700** (10 pelo preço de 9). No pacote de 10, **pelo menos 1 carta Épica ou melhor** (v0.31.0; antes Rara).
 - **Chance de cada carta:** Comum **40%** · Incomum **27%** · Raro **20%** · Épico **10%** · Lendário **3%**.
@@ -1968,6 +1969,32 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - `COPIADOR_MAX = 2`: Copiador, personagens diferentes, +1 de ataque por cópia.
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
+
+### Banner: chances por personagem (v0.77.0)
+Pedido do jogador (no tutorial saíam Épicas e Lendárias demais). Valores exatos no código (`BANNERS`, `rarityGroups` e `cardChance` em `src/core/banner.ts`); o "1 em N" é só arredondamento para mostrar.
+
+| Raridade | Chance da raridade | Grupo | Personagens | Chance de cada um |
+|---|---|---|---|---|
+| Comum | 44 em 100 | começa Comum | 24 | 1 em 55 |
+| Incomum | 27 em 100 | começa Incomum (9 partes de 10, junto com os feitiços) | 25 + feitiços | — |
+| | | evoluído de baixo (1 parte de 10) | 24 | 1 em 889 |
+| Rara | 20 em 100 | começa Rara (9 partes de 10) | 19 | 1 em 106 |
+| | | evoluído de baixo (1 parte de 10) | 49 | 1 em 2.450 |
+| Épica | 8 em 100 | começa Épica (9 partes de 10) | 19 | 1 em 264 |
+| | | evoluído de baixo (1 parte de 10) | 61 | 1 em 7.625 |
+| Lendária | 8 em 1.000 | começa Lendária (9 partes de 10) | 33 | 1 em 4.583 |
+| | | evoluído de baixo (1 parte de 10) | 38 | 1 em 47.500 |
+| Mítica | 2 em 1.000 | começa Lendária e chega a Mítica (metade) | 33 | 1 em 33.000 |
+| | | começa Épica ou abaixo e chega a Mítica (metade) | 19 | 1 em 19.000 |
+
+- Cada carta sorteia a raridade, depois o grupo e, dentro do grupo, um personagem com chance igual para todos.
+- **"Evoluído de baixo":** começa numa raridade menor e já vem na cor maior; só entram os que chegam àquela raridade. **Exceção da Mítica:** ninguém começa Mítico, então ela não usa a regra das 9 partes e 1 parte; divide metade e metade entre os dois grupos da tabela.
+- **Feitiços:** continuam saindo como Incomuns, dentro das 9 partes de quem começa Incomum (cada feitiço com a mesma chance de um personagem desse grupo).
+- **Kenji e Pira:** continuam só no Banner, mas **sem destaque**: mesma chance dos outros Lendários.
+- **Pacote de 10 de uma vez:** se nenhuma carta vier Épica ou melhor, a 10ª vem **Épica** (mesma divisão de grupos da Épica). Comprar 1 carta, 10 vezes, não tem essa garantia.
+- **A cada 80 cartas** sem Lendária ou Mítica, a 80ª vem garantida: **4 em cada 5 Lendária, 1 em cada 5 Mítica** (mesma proporção das chances). O contador recomeça quando sai uma, contando as cartas que vieram depois dela no mesmo pacote.
+- **Tutorial:** os 10 tiros grátis usam essas mesmas chances. A escolha de 1 carta do rival na primeira vitória **não muda**: continua com as chances antigas (Comum 25 · Incomum 30 · Rara 25 · Épica 15 · Lendária 4 · Mítica 1, em 100).
+- A janela ⓘ do banner mostra as chances sem porcentagem ("44 em 100", "8 em 1.000").
 
 ### Ataque e vida variados (v0.76.0)
 - Tabela completa em `docs/balanceamento-v4-ataque-vida.md` (valores em `BALANCE_V2[id].stats`).
