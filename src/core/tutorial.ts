@@ -201,7 +201,7 @@ export function guideText(i: 0 | 1, a: GuideAction, s: BattleState, touch = true
     const tap = touch ? 'Toque' : 'Clique';
     if (a.kind === 'card') return `Hora do <b>feitiço</b>! ${tap} na carta <b>${sp.icon} ${sp.name}</b>. Feitiço não entra em campo: um aliado da categoria dele (aqui, quem tem o maior ataque) conjura.`;
     const what = sp.target === 'row' ? 'acerta <b>todos os inimigos da fileira</b>' : sp.target === 'enemy' ? 'acerta o <b>inimigo destacado</b>' : sp.target === 'ally' ? 'vale para o <b>aliado destacado</b>' : 'faz efeito';
-    return `${tap} na <b>casa destacada</b> para lançar: o feitiço ${what}. Depois ele volta para o baralho e reaparece na mão.`;
+    return `${tap} na <b>casa destacada</b> para lançar: o feitiço ${what}. Cada cópia lançada é gasta, como um personagem derrotado: não volta para o baralho.`;
   }
   if (i === 0) {
     if (a.kind === 'card') return n === 0 ? 'Esta é a sua <b>mão</b>. Toque na carta do <b>Riku</b> para escolhê-la.' : 'Chegou carta nova na mão. Toque nela para invocar mais um <b>Riku</b>.';

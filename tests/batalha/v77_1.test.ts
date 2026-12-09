@@ -58,3 +58,26 @@ describe('v0.77.1 — o adversário não enfileira corpo a corpo', () => {
     expect(deploys).toBeGreaterThan(20);
   });
 });
+
+describe('v0.77.1 — mágica lançada é gasta', () => {
+  it('cada cópia lançada sai do rodízio e não volta para o monte', async () => {
+    const { createDeck, drawOpening, drawStep, castFromHand, alive, inRotation } = await import('../../src/core/deck');
+    const rng = { seed: 3 };
+    const d = createDeck([{ charId: 'riku', stars: 3, copies: 3 } as never, { charId: 'f-investida', stars: 2, copies: 2 } as never], rng);
+    const spell = d.slots.find((s) => s.card.charId === 'f-investida')!;
+    drawOpening(d, rng);
+    let cast = 0;
+    for (let k = 0; k < 40 && cast < 4; k++) {
+      const i = d.hand.findIndex((h) => h.charId === 'f-investida');
+      if (i >= 0) {
+        castFromHand(d, i);
+        cast++;
+      }
+      drawStep(d, rng);
+    }
+    expect(cast).toBe(2);
+    expect(alive(spell)).toBe(0);
+    expect(inRotation(d).some((s) => s.card.charId === 'f-investida')).toBe(false);
+    expect(d.defeated.some((c) => c.charId === 'f-investida')).toBe(false); // não vai para a Necropolis
+  });
+});
