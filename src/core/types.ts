@@ -118,6 +118,7 @@ export type AbilityId =
   | 'chamadoSombrio'
   | 'dobraEspacial'
   | 'redeReparos'
+  | 'escudoGrupo'
   | 'tempestadeArcana';
 
 /** v0.17.0: efeitos com duração (contador de rodadas) */

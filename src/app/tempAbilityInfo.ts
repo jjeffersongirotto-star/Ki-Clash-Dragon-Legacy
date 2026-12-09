@@ -112,6 +112,7 @@ export const ABILITY_INFO: Record<AbilityId, { g: AbilityGroup; b: string }> = {
   chamadoMatilha: { g: H, b: 'Ao entrar, as cartas de Monstro da mão ficam prontas mais cedo' },
   chamadoSombrio: { g: H, b: 'Ao entrar, as cartas Necromantes da mão ficam prontas mais cedo' },
   dobraEspacial: { g: L, b: 'De tempos em tempos troca de lugar com o inimigo mais forte ao alcance' },
+  escudoGrupo: { g: H, b: 'Ao entrar, dá escudo aos aliados vizinhos' },
   redeReparos: { g: H, b: 'Conserta um pouco da vida dos Androides aliados a cada turno' },
   tempestadeArcana: { g: L, b: 'De tempos em tempos causa dano mágico em todos os inimigos' },
 } as Record<AbilityId, { g: AbilityGroup; b: string }>;

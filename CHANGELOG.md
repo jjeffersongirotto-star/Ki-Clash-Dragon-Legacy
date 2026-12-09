@@ -2,6 +2,12 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.77.2] — 09/12/2026 · Suportes ajudam os outros e Gorath
+Pedidos do jogador:
+- **Escudo Protetor (habilidade nova):** ao entrar em campo, os aliados vizinhos ganham um escudo (2 de Comum a Raro, 3 do Épico em diante); quem entra não ganha.
+- **Odo, Aurel e Sylith:** o Escudo de Entrada (só para ele) virou Escudo Protetor. **Halo-8:** a Regeneração (só ela) virou Sopro Restaurador.
+- **Gorath:** Incomum 1/11 · Raro 1/15 · Épico 1/18, com Inabalável de volta (antes ficava mais fraco que os tanques Comuns evoluídos).
+
 ## [0.77.1] — 09/12/2026 · Adversário sem fila de corpo a corpo e mágica gasta
 Pedidos do jogador:
 - **Adversário mais esperto na posição:** não invoca um corpo a corpo numa fileira que já tem outro corpo a corpo dele por perto (o de trás ficava parado esperando). Usa a outra fileira ou segura a carta; personagens de longe continuam podendo ficar atrás. Com o Comandante dele abaixo de 4 décimos da vida, defende como der. Vale também para o modo Auto.

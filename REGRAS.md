@@ -1972,6 +1972,14 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
 
+### Suportes ajudam os outros e Gorath (v0.77.2)
+Pedido do jogador: suporte deve ter habilidade que ajuda as outras cartas ou o grupo, não só ele mesmo (atrapalhar o inimigo, como Lentidão e Veneno, continua valendo).
+- **Habilidade nova — Escudo Protetor 🛡️:** ao entrar em campo, cada aliado vizinho (inclusive diagonais e a outra fileira) ganha um escudo que absorve 2 de dano (Comum a Raro) ou 3 (Épico em diante). O escudo só acaba quando absorver esse dano. Quem entra não ganha.
+- **Odo Sombra-de-Papel, Aurel Farol-Celeste e Sylith Tecelã-de-Luz:** o Escudo de Entrada (escudo só nele) virou **Escudo Protetor**, na mesma raridade em que era liberado.
+- **Halo-8 Reparadora:** a Regeneração (cura só ela) virou **Sopro Restaurador** (cura o aliado mais ferido da fileira), a partir do Lendário.
+- **Gorath Muralha-de-Ferro:** estava mais fraco que os tanques Comuns evoluídos. Agora Incomum 1/11 · Raro 1/15 · Épico 1/18 e volta a ter **Inabalável** (não pode ser empurrado e reduz o dano físico).
+- As tabelas antigas de cartas acima continuam como registro; os valores atuais estão em `BALANCE_V2`.
+
 ### Banner: chances por personagem (v0.77.0)
 Pedido do jogador (no tutorial saíam Épicas e Lendárias demais). Valores exatos no código (`BANNERS`, `rarityGroups` e `cardChance` em `src/core/banner.ts`); o "1 em N" é só arredondamento para mostrar.
 
