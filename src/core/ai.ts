@@ -1,5 +1,6 @@
 import { getChar } from './characters';
-import { BAD_EFFECTS, castSpell, Ctx, deploy, DEPLOY_DEPTH, effectOf, enemyOf, spellTargets, unitAt, waitOf } from './battle';
+import { BAD_EFFECTS, castSpell, Ctx, deploy, deployCells, DEPLOY_DEPTH, dir, effectOf, enemyOf, spellTargets, unitAt, waitOf } from './battle';
+import { rangeOf } from './battleRules';
 import { getSpell, isSpell } from './spells';
 import { has } from './abilities';
 import { nextRandom } from './rng';
@@ -15,6 +16,25 @@ export function aiDeploy(state: BattleState, ctx: Ctx, side: Side) {
   simpleDeploy(state, ctx, side);
 }
 
+/**
+ * v0.77.1: fila de corpo a corpo. Quem só bate na casa da frente (alcance 1, sem Salto) fica PARADO atrás de um
+ * aliado corpo a corpo que já está lutando. Por isso a IA não põe um corpo a corpo numa fileira que já tem outro
+ * corpo a corpo seu perto (na zona ou até BLOCK_AHEAD casas à frente dela) — segura a carta ou usa a outra fileira.
+ * Exceção: com o próprio Comandante abaixo de BLOCK_DANGER da vida, defende como der.
+ */
+export const BLOCK_AHEAD = 3;
+export const BLOCK_DANGER = 0.4;
+const meleeDef = (def: ReturnType<typeof getChar>) => def.range <= 1 && !has(def.abilities, (a) => a.rangeBonus || a.jump);
+const meleeUnit = (u: Unit) => rangeOf(u) <= 1 && !has(u.abilities, (a) => a.jump);
+/** A casa (r, c) deixaria a carta `charId` (de `side`) presa atrás de um corpo a corpo aliado? */
+export function wouldQueue(state: BattleState, side: Side, charId: string, r: number, c: number): boolean {
+  if (isSpell(charId) || !meleeDef(getChar(charId))) return false;
+  const h = state.heroes[side];
+  if (h.hp < h.maxHp * BLOCK_DANGER) return false;
+  const d = dir(side);
+  return state.units.some((u) => u.side === side && u.hp > 0 && u.row === r && meleeUnit(u) && (u.col - c) * d >= -(DEPLOY_DEPTH - 1) && (u.col - c) * d <= BLOCK_AHEAD);
+}
+
 /** IA simples: invoca TODAS as cartas prontas (contagem 0), as mais caras primeiro, reforçando as fileiras ameaçadas. */
 export function simpleDeploy(state: BattleState, ctx: Ctx, side: Side) {
   for (let guard = 0; guard < 12; guard++) {
@@ -25,7 +45,9 @@ export function simpleDeploy(state: BattleState, ctx: Ctx, side: Side) {
       .map((o) => ({ ...o, def: getChar(o.c.charId) }))
       .sort((a, b) => b.def.cost - a.def.cost || nextRandom(state) - 0.5);
     if (!options.length) break;
-    const pick = options[0];
+    // v0.77.1: a mais cara que tenha casa sem fila de corpo a corpo (as outras ficam na mão)
+    const pick = options.find((o) => deployFree(state, side, o.c.charId));
+    if (!pick) break;
     const backline = pick.def.range >= 3 || !!has(pick.def.abilities, (a) => a.rangeBonus);
     const front = side === 'enemy' ? state.cols - DEPLOY_DEPTH : DEPLOY_DEPTH - 1;
     const back = side === 'enemy' ? state.cols - 1 : 0;
@@ -39,7 +61,7 @@ export function simpleDeploy(state: BattleState, ctx: Ctx, side: Side) {
         .reduce((s, u) => s + u.atk + (side === 'enemy' ? u.col : state.cols - u.col), 0);
       const mine = state.units.filter((u) => u.side === side && u.row === r).length;
       for (const c of colsPref) {
-        if (unitAt(state, r, c)) continue;
+        if (unitAt(state, r, c) || wouldQueue(state, side, pick.c.charId, r, c)) continue;
         const score = threat * 2 - mine * 3 + (c === colsPref[0] ? 2 : 0) - (mid.includes(c) ? 50 : 0) + nextRandom(state) * 2;
         if (!best || score > best.score) best = { r, c, score };
       }
@@ -49,6 +71,11 @@ export function simpleDeploy(state: BattleState, ctx: Ctx, side: Side) {
     if (!res.ok) break;
   }
   aiCast(state, ctx, side);
+}
+
+/** Há casa livre da zona onde a carta não ficaria presa na fila? */
+function deployFree(state: BattleState, side: Side, charId: string): boolean {
+  return deployCells(state, side).some(([r, c]) => !wouldQueue(state, side, charId, r, c));
 }
 
 /** v0.17.0: depois de invocar, a IA lança os feitiços prontos que tenham conjurador e um alvo que valha a pena. */
