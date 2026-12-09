@@ -110,3 +110,15 @@ describe('v0.77.2 — suportes ajudam os outros', () => {
     expect(BALANCE_V2.gorath.ab).toContain('inabalavel');
   });
 });
+
+describe('v0.77.2 — quem ataca de longe sem habilidade tem ataque alto', () => {
+  it('em toda raridade o ataque é maior que a vida (suporte fora)', async () => {
+    const { BALANCE_V2 } = await import('../../src/core/balanceV2');
+    const { CHARACTERS } = await import('../../src/core/characters');
+    for (const c of CHARACTERS) {
+      const b = BALANCE_V2[c.id];
+      if (!b || b.ab.length || (b.range ?? c.range) < 3 || (b.cat ?? c.category) === 'suporte') continue;
+      for (const [r, [atk, hp]] of Object.entries(b.stats)) expect(atk, `${c.name} ${r}`).toBeGreaterThan(hp);
+    }
+  });
+});
