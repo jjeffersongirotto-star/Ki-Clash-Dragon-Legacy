@@ -1993,7 +1993,7 @@ Pedido do jogador (no tutorial saíam Épicas e Lendárias demais). Valores exat
 - **Kenji e Pira:** continuam só no Banner, mas **sem destaque**: mesma chance dos outros Lendários.
 - **Pacote de 10 de uma vez:** se nenhuma carta vier Épica ou melhor, a 10ª vem **Épica** (mesma divisão de grupos da Épica). Comprar 1 carta, 10 vezes, não tem essa garantia.
 - **A cada 80 cartas** sem Lendária ou Mítica, a 80ª vem garantida: **4 em cada 5 Lendária, 1 em cada 5 Mítica** (mesma proporção das chances). O contador recomeça quando sai uma, contando as cartas que vieram depois dela no mesmo pacote.
-- **Tutorial:** os 10 tiros grátis usam essas mesmas chances. A escolha de 1 carta do rival na primeira vitória também usa estas chances de raridade.
+- **Tutorial:** os 10 tiros grátis usam essas mesmas chances. A escolha de 1 carta do rival na primeira vitória **não muda**: continua com as chances antigas (Comum 25 · Incomum 30 · Rara 25 · Épica 15 · Lendária 4 · Mítica 1, em 100).
 - A janela ⓘ do banner mostra as chances sem porcentagem ("44 em 100", "8 em 1.000").
 
 ### Ataque e vida variados (v0.76.0)
