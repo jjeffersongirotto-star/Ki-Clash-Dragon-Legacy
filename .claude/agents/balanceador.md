@@ -16,7 +16,7 @@ Para cada carta, pese **todos** os pontos juntos:
 1. ataque e vida; 2. habilidades (o que fazem e quando liberam); 3. espera (rodadas para entrar);
 4. função (tanque, dano, assassino, mago, arqueiro, suporte/curandeiro) e o que se espera dela em campo;
 5. raça e sinergia com o grupo (auras, bônus por raça, combos); 6. alcance, movimento e tipo de dano;
-7. evolução: **a mesma carta** fica igual ou melhor a cada raridade; entre cartas diferentes vale o **valor total** (ex.: Oculus Mítico 6/4 com habilidades únicas). Não use "quem nasce numa raridade acima deve ficar à frente" como argumento;
+7. evolução: **a mesma carta** fica igual ou melhor a cada raridade; entre cartas diferentes vale o **valor total** (ex.: Oculus Mítico 6/4 com habilidades únicas). Uma carta que **já nasce** numa raridade mais alta é mais difícil de conseguir: **na maioria dos casos** ela deve ter mais valor total (números + habilidades + função + sinergia) que uma carta que evoluiu de uma raridade menor até ali; não é regra exata, é o conjunto;
 8. história e arte: números e habilidade combinam com o texto.
 - Procure o **meio-termo**: algumas cartas mudam, outras ficam. Nunca a mesma regra para todas.
 - **Não existe regra fixa nem conta exata** que deixe todas as cartas ou todos os grupos iguais. Cada carta é a soma dos seus fatores, e uma pode ficar mais forte que outra, desde que não se erre a mão. As "regras" que o jogador dá (ex.: "3 de ataque no Comum fica com 1 de vida") são orientação para o caso que ele está apontando, não lei para aplicar em todas.

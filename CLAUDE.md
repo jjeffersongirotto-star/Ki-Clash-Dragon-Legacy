@@ -20,7 +20,7 @@
   - **função** (tanque, dano/DPS, assassino, mago, arqueiro, suporte/curandeiro): o que se espera dela em campo;
   - **tipo/raça** (Humano, Androide, Monstro, Extraterrestre, Mago Arcano, Necromante) e **sinergia com o grupo** (auras, bônus por raça, combos);
   - **alcance** (perto ou longe), **movimento** e **tipo de dano** (físico ou mágico);
-  - **raridade e evolução**: a mesma carta fica igual ou melhor ao subir de raridade. Entre cartas diferentes, o **valor total** é que conta: uma carta pode ter números menores que outra de raridade abaixo quando as habilidades, a função ou a sinergia compensam (ex.: Oculus Olho-Medonho, Mítico 6/4, mas com habilidades muito boas e únicas). Os números sozinhos não decidem;
+  - **raridade e evolução**: a mesma carta fica igual ou melhor ao subir de raridade. Entre cartas diferentes, o **valor total** é que conta: uma carta pode ter números menores que outra de raridade abaixo quando as habilidades, a função ou a sinergia compensam (ex.: Oculus Olho-Medonho, Mítico 6/4, mas com habilidades muito boas e únicas). Os números sozinhos não decidem. Mas uma carta que **já nasce** numa raridade mais alta é mais difícil de conseguir, então **na maioria dos casos** ela deve ter mais **valor total** que uma carta de raridade menor que evoluiu até ali — senão não valeria a pena tê-la;
   - a **história e a arte** da carta (a habilidade e os números devem combinar com o que o texto conta).
 - **Não existe regra fixa nem conta exata** que deixe todas as cartas ou todos os grupos iguais. Cada carta é a soma dos seus fatores, e uma pode ficar mais forte que outra, desde que não se erre a mão. As "regras" que o jogador dá (ex.: "3 de ataque no Comum fica com 1 de vida") são orientação para o caso que ele está apontando, não lei para aplicar em todas.
 - O cuidado é com o **conjunto**: nenhum grupo (raça ou função) pode ficar tão mais forte que todo mundo passe a jogar só com ele (ex.: todos jogando com baralho Humano). Ao propor mudanças, confira o efeito em cada raça e função.
@@ -35,7 +35,7 @@
 
 | Agente | Respostas conferidas sem correção (de 5) | Situação |
 |---|---|---|
-| balanceador | 0 | revisão completa |
+| balanceador | 1 | revisão completa |
 | testador-jogabilidade | 0 | revisão completa |
 | designer-modos | 0 | revisão completa |
 | revisor-cartas | 0 | revisão completa |
