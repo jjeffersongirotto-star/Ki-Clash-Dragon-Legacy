@@ -38,6 +38,6 @@
 | balanceador | 1 | revisão completa |
 | testador-jogabilidade | 0 | revisão completa |
 | designer-modos | 0 | revisão completa |
-| revisor-cartas | 0 | revisão completa |
+| revisor-cartas | 1 | revisão completa |
 | economia-progressao | 0 | revisão completa |
 | teste-tela | 0 | revisão completa |
