@@ -28,7 +28,7 @@
 - Não mude cartas que o jogador acabou de definir nem as que ele não pediu. Só aplique depois da aprovação dele.
 
 ## Agentes do projeto (`.claude/agents/`)
-- São 6: **balanceador**, **testador-jogabilidade**, **designer-modos**, **revisor-cartas**, **economia-progressao** e **teste-tela**. Eles só analisam e propõem; quem aplica sou eu, depois da aprovação do jogador.
+- São 7: **balanceador**, **testador-jogabilidade**, **designer-modos**, **revisor-cartas**, **economia-progressao**, **teste-tela** e **conferente-referencia** (compara com o jogo original em `docs/referencia-original.md`, junto com o balanceador). Eles só analisam e propõem; quem aplica sou eu, depois da aprovação do jogador.
 - **Antes de cada mudança**, verifique se algum agente pode ajudar e use os que servirem (ex.: mudança em cartas → balanceador e revisor-cartas; recompensa ou banner → economia-progressao; tela nova → teste-tela).
 - **Depois**, confira se a resposta do agente está adequada: segue as regras deste arquivo, analisa carta por carta, não mexe no que não foi pedido, números conferem com o código. Se algo estiver **fora do padrão, conte ao jogador antes de acatar**.
 - **Período de confiança:** cada agente é revisado por completo nas primeiras **5 respostas**. Com 5 seguidas sem correção, passa para **conferência leve** (só os números principais e as regras fixas). Qualquer erro encontrado volta a contagem para zero. Registre aqui:
@@ -41,3 +41,4 @@
 | revisor-cartas | 1 | revisão completa |
 | economia-progressao | 0 | revisão completa |
 | teste-tela | 0 | revisão completa |
+| conferente-referencia | 0 | revisão completa |
