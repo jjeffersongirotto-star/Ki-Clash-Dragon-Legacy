@@ -1978,7 +1978,7 @@ Pedido do jogador: suporte deve ter habilidade que ajuda as outras cartas ou o g
 - **Odo Sombra-de-Papel, Aurel Farol-Celeste e Sylith Tecelã-de-Luz:** o Escudo de Entrada (escudo só nele) virou **Escudo Protetor**, na mesma raridade em que era liberado.
 - **Halo-8 Reparadora:** a Regeneração (cura só ela) virou **Sopro Restaurador** (cura o aliado mais ferido da fileira), a partir do Lendário.
 - **Gorath Muralha-de-Ferro:** estava mais fraco que os tanques Comuns evoluídos. Agora Incomum 1/11 · Raro 1/15 · Épico 1/18 e volta a ter **Inabalável** (não pode ser empurrado e reduz o dano físico).
-- **Quem ataca de longe sem habilidade tem ataque alto:** nada justifica ataque baixo numa carta de longe sem habilidade, então em toda raridade o ataque fica **maior que a vida** (suportes fora). Ajustadas: Hana C 3/1 · I 3/2 · R 4/2; Wex C 3/1 · I 4/1 · R 4/3 · É 5/3; Lyra I 3/1 · R 3/2 · É 4/3; Orun I 3/1 · R 3/2 · É 5/4; Cryo-6 I 3/1 · R 4/1 · É 5/3; Bufo e Lethe I 3/2 · R 4/2 · É 5/3; Nalia R 4/1 · É 5/3 · L 5/4. Morv e Spindra já seguiam a regra.
+- **Quem ataca de longe sem habilidade tem ataque alto** (v0.77.2, **desfeito na v0.77.3** a pedido do jogador): Hana, Lyra, Orun, Cryo-6, Bufo, Lethe e Nalia voltaram aos números de antes. Só o **Wex** mudou de vez: Comum 2/2 · Incomum 2/3 · Raro 3/3 · Épico 4/3 (antes 1/4 · 2/4 · 3/4 · 3/5).
 - As tabelas antigas de cartas acima continuam como registro; os valores atuais estão em `BALANCE_V2`.
 
 ### Banner: chances por personagem (v0.77.0)
