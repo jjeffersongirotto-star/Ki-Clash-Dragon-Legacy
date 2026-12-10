@@ -13,6 +13,14 @@
 
 ## Balanceamento de cartas: carta por carta, nunca em bloco
 - Pedido do jogador: quando ele aponta um problema ("muitas cartas com 1 e 2 de ataque", "tanque com vida demais"), **não aplique a mesma regra a todas as cartas** nem troque tudo de uma vez. Procure o meio-termo: algumas cartas mudam, outras ficam como estão (ex.: um suporte pode continuar com 1 de ataque e outro não).
-- Analise **cada carta** pelos 5 parâmetros, juntos: **ataque, vida, habilidades, espera (rodadas para entrar em campo) e sinergia com o grupo** (raça, função, auras e combos). Leve em conta também a evolução da carta (cada raridade igual ou melhor que a anterior) e que uma carta de raridade menor não fique melhor que uma maior.
-- Antes de mexer, mostre um **panorama embasado**: como a carta está, o que muda, e por quê (qual dos 5 parâmetros justifica). Mudanças consistentes, para não precisar refazer no dia seguinte.
+- Analise **cada carta** por todos os parâmetros, juntos:
+  - **ataque** e **vida**;
+  - **habilidades** (o que fazem e em que raridade liberam);
+  - **espera** (rodadas para entrar em campo);
+  - **função** (tanque, dano/DPS, assassino, mago, arqueiro, suporte/curandeiro): o que se espera dela em campo;
+  - **tipo/raça** (Humano, Androide, Monstro, Extraterrestre, Mago Arcano, Necromante) e **sinergia com o grupo** (auras, bônus por raça, combos);
+  - **alcance** (perto ou longe), **movimento** e **tipo de dano** (físico ou mágico);
+  - **raridade e evolução**: cada raridade igual ou melhor que a anterior, e uma carta de raridade menor não pode ficar melhor que uma maior;
+  - a **história e a arte** da carta (a habilidade e os números devem combinar com o que o texto conta).
+- Antes de mexer, mostre um **panorama embasado**: como a carta está, o que muda, e por quê (quais parâmetros justificam). Mudanças consistentes, para não precisar refazer no dia seguinte.
 - Não mude cartas que o jogador acabou de definir nem as que ele não pediu. Só aplique depois da aprovação dele.
