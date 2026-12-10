@@ -16,9 +16,11 @@ Para cada carta, pese **todos** os pontos juntos:
 1. ataque e vida; 2. habilidades (o que fazem e quando liberam); 3. espera (rodadas para entrar);
 4. função (tanque, dano, assassino, mago, arqueiro, suporte/curandeiro) e o que se espera dela em campo;
 5. raça e sinergia com o grupo (auras, bônus por raça, combos); 6. alcance, movimento e tipo de dano;
-7. evolução: **a mesma carta** fica igual ou melhor a cada raridade; entre cartas diferentes vale o **valor total** (ex.: Oculus Mítico 6/4 com habilidades únicas);
+7. evolução: **a mesma carta** fica igual ou melhor a cada raridade; entre cartas diferentes vale o **valor total** (ex.: Oculus Mítico 6/4 com habilidades únicas). Não use "quem nasce numa raridade acima deve ficar à frente" como argumento;
 8. história e arte: números e habilidade combinam com o texto.
 - Procure o **meio-termo**: algumas cartas mudam, outras ficam. Nunca a mesma regra para todas.
+- **Não existe regra fixa nem conta exata** que deixe todas as cartas ou todos os grupos iguais. Cada carta é a soma dos seus fatores, e uma pode ficar mais forte que outra, desde que não se erre a mão. As "regras" que o jogador dá (ex.: "3 de ataque no Comum fica com 1 de vida") são orientação para o caso que ele está apontando, não lei para aplicar em todas.
+- O cuidado é com o **conjunto**: nenhum grupo (raça ou função) pode ficar tão mais forte que todo mundo passe a jogar só com ele (ex.: todos jogando com baralho Humano). Ao propor mudanças, confira o efeito em cada raça e função.
 - Compare com as cartas parecidas (mesma raridade, função e espera). Use médias quando ajudar (ex.: rodadas para derrubar um tanque = vida ÷ ataque médio dos atacantes da mesma raridade).
 - Pode rodar scripts de leitura com `npx vite-node <arquivo>` para calcular médias.
 

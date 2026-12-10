@@ -22,6 +22,8 @@
   - **alcance** (perto ou longe), **movimento** e **tipo de dano** (físico ou mágico);
   - **raridade e evolução**: a mesma carta fica igual ou melhor ao subir de raridade. Entre cartas diferentes, o **valor total** é que conta: uma carta pode ter números menores que outra de raridade abaixo quando as habilidades, a função ou a sinergia compensam (ex.: Oculus Olho-Medonho, Mítico 6/4, mas com habilidades muito boas e únicas). Os números sozinhos não decidem;
   - a **história e a arte** da carta (a habilidade e os números devem combinar com o que o texto conta).
+- **Não existe regra fixa nem conta exata** que deixe todas as cartas ou todos os grupos iguais. Cada carta é a soma dos seus fatores, e uma pode ficar mais forte que outra, desde que não se erre a mão. As "regras" que o jogador dá (ex.: "3 de ataque no Comum fica com 1 de vida") são orientação para o caso que ele está apontando, não lei para aplicar em todas.
+- O cuidado é com o **conjunto**: nenhum grupo (raça ou função) pode ficar tão mais forte que todo mundo passe a jogar só com ele (ex.: todos jogando com baralho Humano). Ao propor mudanças, confira o efeito em cada raça e função.
 - Antes de mexer, mostre um **panorama embasado**: como a carta está, o que muda, e por quê (quais parâmetros justificam). Mudanças consistentes, para não precisar refazer no dia seguinte.
 - Não mude cartas que o jogador acabou de definir nem as que ele não pediu. Só aplique depois da aprovação dele.
 
