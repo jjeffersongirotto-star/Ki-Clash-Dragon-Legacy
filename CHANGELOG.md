@@ -2,6 +2,11 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.77.3] — 10/12/2026 · Wex corrigido
+Pedido do jogador:
+- **Wex Bruxo-do-Pântano:** Comum 2/2 · Incomum 2/3 · Raro 3/3 · Épico 4/3 (antes 1/4 · 2/4 · 3/4 · 3/5).
+- **Desfeito da v0.77.2:** Hana, Lyra, Orun, Cryo-6, Bufo, Lethe e Nalia voltam aos números de antes. O Escudo Protetor dos suportes, a Halo-8 e o Gorath continuam.
+
 ## [0.77.2] — 09/12/2026 · Suportes ajudam os outros, Gorath e cartas de longe
 Pedidos do jogador:
 - **Escudo Protetor (habilidade nova):** ao entrar em campo, os aliados vizinhos ganham um escudo (2 de Comum a Raro, 3 do Épico em diante); quem entra não ganha.

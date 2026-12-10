@@ -65,7 +65,7 @@ describe('v0.13 — Poder das cartas', () => {
   it('Poder do baralho = soma das 10 cartas', () => {
     const team = STARTER_IDS.slice(0, 10).map((id) => ({ charId: id, stars: 1 }));
     expect(deckPower(team)).toBe(team.reduce((s, c) => s + cardPower(c), 0));
-    expect(deckPower(team)).toBe(224); // v0.77.2: Hana 3/1 (v0.76.0: 226) // v0.76.0: ataque e vida variados (v0.75.0: 208) // v0.75.0: Balanceamento v3 (v0.73.0: 220); // v0.73.0: tanques +1 de vida; // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
+    expect(deckPower(team)).toBe(226); // v0.77.3: Hana volta a 2/2 (v0.77.2: 224) // v0.76.0: ataque e vida variados (v0.75.0: 208) // v0.75.0: Balanceamento v3 (v0.73.0: 220); // v0.73.0: tanques +1 de vida; // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
     // v0.25.0: o save novo começa só com o Riku (os 10 de Comum vinham no save novo até a v0.24)
     expect(defaultSave().deck).toEqual(['riku']);
   });

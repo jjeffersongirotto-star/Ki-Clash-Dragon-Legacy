@@ -111,14 +111,11 @@ describe('v0.77.2 — suportes ajudam os outros', () => {
   });
 });
 
-describe('v0.77.2 — quem ataca de longe sem habilidade tem ataque alto', () => {
-  it('em toda raridade o ataque é maior que a vida (suporte fora)', async () => {
+describe('v0.77.3 — Wex corrigido; demais cartas de longe como antes da v0.77.2', () => {
+  it('Wex C 2/2 · I 2/3 · R 3/3 · É 4/3; Nalia e Hana com os números antigos', async () => {
     const { BALANCE_V2 } = await import('../../src/core/balanceV2');
-    const { CHARACTERS } = await import('../../src/core/characters');
-    for (const c of CHARACTERS) {
-      const b = BALANCE_V2[c.id];
-      if (!b || b.ab.length || (b.range ?? c.range) < 3 || (b.cat ?? c.category) === 'suporte') continue;
-      for (const [r, [atk, hp]] of Object.entries(b.stats)) expect(atk, `${c.name} ${r}`).toBeGreaterThan(hp);
-    }
+    expect(BALANCE_V2.wex.stats).toEqual({ 1: [2, 2], 2: [2, 3], 3: [3, 3], 4: [4, 3] });
+    expect(BALANCE_V2.nalia.stats).toEqual({ 3: [2, 4], 4: [4, 4], 5: [5, 4] });
+    expect(BALANCE_V2.hana.stats).toEqual({ 1: [2, 2], 2: [3, 2], 3: [4, 2] });
   });
 });
