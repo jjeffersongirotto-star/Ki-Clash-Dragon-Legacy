@@ -10,3 +10,9 @@
 
 ## Quando simular
 - Só rode a simulação da escada em mudanças grandes de balanceamento (cartas, números, níveis da IA, recompensas). Mudanças pequenas (um ajuste de regra ou de comportamento) vão direto para a PR, sem simular — pedido do jogador.
+
+## Balanceamento de cartas: carta por carta, nunca em bloco
+- Pedido do jogador: quando ele aponta um problema ("muitas cartas com 1 e 2 de ataque", "tanque com vida demais"), **não aplique a mesma regra a todas as cartas** nem troque tudo de uma vez. Procure o meio-termo: algumas cartas mudam, outras ficam como estão (ex.: um suporte pode continuar com 1 de ataque e outro não).
+- Analise **cada carta** pelos 5 parâmetros, juntos: **ataque, vida, habilidades, espera (rodadas para entrar em campo) e sinergia com o grupo** (raça, função, auras e combos). Leve em conta também a evolução da carta (cada raridade igual ou melhor que a anterior) e que uma carta de raridade menor não fique melhor que uma maior.
+- Antes de mexer, mostre um **panorama embasado**: como a carta está, o que muda, e por quê (qual dos 5 parâmetros justifica). Mudanças consistentes, para não precisar refazer no dia seguinte.
+- Não mude cartas que o jogador acabou de definir nem as que ele não pediu. Só aplique depois da aprovação dele.
