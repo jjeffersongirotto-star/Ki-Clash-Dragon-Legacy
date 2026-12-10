@@ -272,10 +272,11 @@ export const deckMin = (d: SaveData) =>
 export const deckIssue = (d: SaveData) => deckProblem(deckCards(d), deckMax(d), deckMin(d));
 
 /** Coloca a carta no baralho com o máximo de cópias que couber (até 3). Retorna quantas entraram (0 = não coube). */
-export function addToDeck(d: SaveData, id: string): number {
+/** Põe a carta no baralho. `limit`: quantas cópias no máximo (v0.78.0: ao colocar à mão na Coleção entra só 1; o resto usa o "+"). */
+export function addToDeck(d: SaveData, id: string, limit = Infinity): number {
   if (!usable(d, id) || d.deck.includes(id)) return 0;
   const room = deckMax(d) - deckCount(d);
-  const n = Math.min(maxCopiesFor(d, id), room);
+  const n = Math.min(maxCopiesFor(d, id), room, limit);
   if (n < 1) return 0;
   d.deck.push(id);
   if (isSpell(id)) (d.copies ??= {})[id] = n;

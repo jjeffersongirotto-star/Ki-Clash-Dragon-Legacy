@@ -258,7 +258,7 @@ export function collection() {
       if (el.closest('[data-deck-entry]')) removeFromDeck(save, id);
       else {
         const before = copiesIn(save, id);
-        const ok = save.deck.includes(id) ? setCopies(save, id, before + 1) > before : addToDeck(save, id) > 0;
+        const ok = save.deck.includes(id) ? setCopies(save, id, before + 1) > before : addToDeck(save, id, 1) > 0;
         if (!ok) return void gameAlert('Baralho cheio', 'Tire uma carta do baralho (toque nela lá em cima) para abrir espaço.', '🃏');
       }
       collection();
@@ -449,7 +449,7 @@ export async function toggleDeck(id: string, inDeck: boolean) {
     removeFromDeck(save, id);
     const issue = deckIssue(save);
     if (issue) void gameAlert('Baralho incompleto', `Sem ${entryName(id)} o baralho não vale para lutar: ${issue}.`, '🃏');
-  } else if (!addToDeck(save, id)) {
+  } else if (!addToDeck(save, id, 1)) {
     await gameAlert('Baralho cheio', `O baralho já tem ${deckCount(save)}/${deckMax(save)} cartas. Tire cópias (−) ou uma carta para abrir espaço. O limite sobe +5 a cada 5 fases do Fácil vencidas, até 40.`, '🃏');
     return;
   }

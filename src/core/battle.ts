@@ -864,8 +864,8 @@ function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
       ctx.emit(state, { type: 'effect', uid: a.uid, kind: 'habilidade', text: `  🕯️ Vingança: ${nameOf(a)} ganha +1 de ataque.` });
     }
   }
-  // v0.67.5: Vorax (referência do "Cell") explode com dano maior (v0.75.0: 5, na escala nova)
-  const boom = pw(victim, 'explosao') && hasTweak(victim.charId, 'explosaoCell') ? 5 : pw(victim, 'explosao');
+  // v0.67.5: Vorax (referência do "Cell") explode com dano maior (v0.75.0: 5; v0.78.0: volta a 8, pedido do jogador)
+  const boom = pw(victim, 'explosao') && hasTweak(victim.charId, 'explosaoCell') ? 8 : pw(victim, 'explosao');
   if (boom) {
     ctx.emit(state, { type: 'effect', uid: victim.uid, kind: 'habilidade', text: `💥 ${nameOf(victim)} explode!` });
     for (const e of state.units.filter((e) => e.side !== victim.side && e.hp > 0 && Math.abs(e.row - victim.row) <= 1 && Math.abs(e.col - victim.col) <= 1)) {

@@ -104,9 +104,9 @@ describe('v0.77.2 — suportes ajudam os outros', () => {
     expect(toru.effects?.find((e) => e.kind === 'escudo')?.amount).toBe(3);
     expect(odo.effects?.some((e) => e.kind === 'escudo') ?? false).toBe(false);
   });
-  it('Gorath: Incomum 1/11, Raro 1/15, Épico 1/18, com Inabalável', async () => {
+  it('Gorath com Inabalável (v0.78.0: Incomum 1/10, Raro 1/12, Épico 1/16, nos tetos de vida dos tanques)', async () => {
     const { BALANCE_V2 } = await import('../../src/core/balanceV2');
-    expect(BALANCE_V2.gorath.stats).toEqual({ 2: [1, 11], 3: [1, 15], 4: [1, 18] });
+    expect(BALANCE_V2.gorath.stats).toEqual({ 2: [1, 10], 3: [1, 12], 4: [1, 16] });
     expect(BALANCE_V2.gorath.ab).toContain('inabalavel');
   });
 });
