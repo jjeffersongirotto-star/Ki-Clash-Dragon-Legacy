@@ -20,7 +20,7 @@
   - **função** (tanque, dano/DPS, assassino, mago, arqueiro, suporte/curandeiro): o que se espera dela em campo;
   - **tipo/raça** (Humano, Androide, Monstro, Extraterrestre, Mago Arcano, Necromante) e **sinergia com o grupo** (auras, bônus por raça, combos);
   - **alcance** (perto ou longe), **movimento** e **tipo de dano** (físico ou mágico);
-  - **raridade e evolução**: cada raridade igual ou melhor que a anterior, e uma carta de raridade menor não pode ficar melhor que uma maior;
+  - **raridade e evolução**: a mesma carta fica igual ou melhor ao subir de raridade. Entre cartas diferentes, o **valor total** é que conta: uma carta pode ter números menores que outra de raridade abaixo quando as habilidades, a função ou a sinergia compensam (ex.: Oculus Olho-Medonho, Mítico 6/4, mas com habilidades muito boas e únicas). Os números sozinhos não decidem;
   - a **história e a arte** da carta (a habilidade e os números devem combinar com o que o texto conta).
 - Antes de mexer, mostre um **panorama embasado**: como a carta está, o que muda, e por quê (quais parâmetros justificam). Mudanças consistentes, para não precisar refazer no dia seguinte.
 - Não mude cartas que o jogador acabou de definir nem as que ele não pediu. Só aplique depois da aprovação dele.
