@@ -2,6 +2,15 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.78.0] — 10/12/2026 · Ataques misturados, tanques revisados e Vorax como o "Cell"
+Pedidos do jogador (análise carta por carta, revisada pelo agente Balanceador):
+- **Menos cartas com 1 de ataque a cada raridade:** Comum 13 → 8 de 24, Incomum 16 → 7 de 49, Raro 12 → 6, Épico 13 → 7, Lendário 3 → 0. Curandeiros que ficam atrás e tanques com habilidade de defesa continuam com 1.
+- **Atacantes:** Fen e Mira C 2/3 · Jin C 2/2, I 2/4 · Bolt-12 C 3/1 · Thessa I 2/4 · Akemi e Yume I 3/3 · Lamenta I 3/2 · Masao R 3/5 · Kryx R 3/6 · Phase-3 R 3/4.
+- **Suportes:** Medi-3, Ysmera e Tobi I 2/4 (Sora, Mei e Yuna continuam com 1).
+- **Tanques** (uma carta de ataque médio da mesma raridade derruba em até 4 rodadas; tetos de vida Comum 8, Incomum 10, Raro 12, Épico 16, Lendário 23): Taro C 2/6 · I 2/7 · R 2/11; Grav C 2/6 · I 2/8 · R 2/11 · É 2/14; Toru e Quorr I 2/8 e 2/9 · R 2/11 · É 2/14; Daichi C 1/7 · I 1/9 · R 1/11 com **Espinhos**; Bram R 1/12 · É 2/15; Gorath I 1/10 · R 1/12 · É 1/16; Goro R 2/9 e Varo R 2/10, os dois É 2/14; Bastion-2 R 1/12 · É 1/15; Brakk, Sentinel-0 e Thane É 1/16; Borgo É 1/15; Kenji L 2/18; Aegis-Ω L 2/17.
+- **Vorax volta a ser como o "Cell"** (v0.67.5): mago de longe, Lendário 4/22, Mítico 6/23, Prole Sombria e Explosão de 8 ao morrer.
+- **Montar baralho:** colocar uma carta que ainda não está no baralho põe só 1 cópia; para mais, use o "+".
+
 ## [0.77.3] — 10/12/2026 · Wex corrigido
 Pedido do jogador:
 - **Wex Bruxo-do-Pântano:** Comum 2/2 · Incomum 2/3 · Raro 3/3 · Épico 4/3 (antes 1/4 · 2/4 · 3/4 · 3/5).

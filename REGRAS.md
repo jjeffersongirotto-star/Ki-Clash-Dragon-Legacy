@@ -380,7 +380,7 @@ Habilidades em detalhe:
 - **Disparo Sombrio (Cria):** ataque **mágico** no inimigo **mais próximo até 2 casas à frente** na própria fileira (como as unidades de longo alcance, mas com alcance 2), inclusive o Comandante a partir da penúltima coluna. Não avança quando pode atacar.
 
 ## 13. Equipe e janelas do jogo
-- **v0.17.0:** a tela **Coleção & Baralho** mostra o baralho com **N/máximo**, cada carta com os botões **− ×N +** de cópias, e uma seção **✦ Feitiços**. **Colocar no baralho** põe a carta com o máximo de cópias que couber (até 3); com o baralho cheio aparece a janela **Baralho cheio** (não há mais janela de troca). Tirar uma carta que deixa o baralho inválido mostra um aviso. As regras abaixo sobre "10 personagens" e "troca" valem até a v0.16.
+- **v0.17.0:** a tela **Coleção & Baralho** mostra o baralho com **N/máximo**, cada carta com os botões **− ×N +** de cópias, e uma seção **✦ Feitiços**. **Colocar no baralho** põe a carta com o máximo de cópias que couber (até 3; **v0.78.0:** põe só 1 cópia, o resto pelo "+"); com o baralho cheio aparece a janela **Baralho cheio** (não há mais janela de troca). Tirar uma carta que deixa o baralho inválido mostra um aviso. As regras abaixo sobre "10 personagens" e "troca" valem até a v0.16.
 - *(até a v0.16)* A equipe é o seu baralho e precisa ter **exatamente 10 personagens diferentes** para lutar (cada um vale 4 cópias). Dá para tirar alguém e ficar com menos de 10 enquanto monta a equipe, mas aí a batalha fica bloqueada: o jogo avisa ao tirar, a tela de Coleção mostra "faltam N" em vermelho, a Aventura mostra um aviso com **Completar equipe**, e **Lutar** abre a janela **Equipe incompleta** com **Ir para a equipe**.
 - **Novo jogo (até a v0.24.0; desde a v0.25.0 o jogo novo começa pelo tutorial, seção 24):** você começa **só com personagens Comuns** — os **12 iniciais** (2 de cada categoria). A equipe começa com 10 deles; os outros 2 ficam na coleção para trocar. Ao desbloquear um personagem, ele **entra direto na equipe** se houver vaga.
 - **Saves antigos (migração da v0.8, uma única vez):** você **mantém todos os personagens, níveis, cores, itens e fases** que já tinha — inclusive **Kenji e Vorax**, se já tinham sido obtidos (ninguém perde progresso). Todo save também ganha os **9 novos personagens Comuns**. Se a equipe tiver menos de 10, ela é completada com os seus personagens mais fortes que estavam fora dela.
@@ -1971,6 +1971,15 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - `COPIADOR_MAX = 2`: Copiador, personagens diferentes, +1 de ataque por cópia.
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
+
+### Ataques misturados, tanques revisados e Vorax como o "Cell" (v0.78.0)
+Pedido do jogador: muitas cartas com 1 e 2 de ataque e tanques com vida demais. Análise **carta por carta** (ataque, vida, habilidades, espera, função, raça e sinergia, alcance, dano, evolução, história), sem regra fixa para todas.
+- **1 de ataque fica para quem faz sentido:** curandeiros que ficam atrás (Sora, Mei, Yuna) e tanques com habilidade de defesa. A parte de cartas com 1 de ataque cai a cada raridade (Comum 8 de 24 · Incomum 7 de 49 · Raro 6 de 68 · Épico 7 de 80 · Lendário nenhuma) e as médias de ataque e de vida sobem.
+- **Tanques:** uma carta de ataque médio da mesma raridade (sem contar tanques) derruba o tanque em até 4 rodadas. Tetos de vida: Comum 8, Incomum 10, Raro 12, Épico 16, Lendário 23 (Mítico sem teto por enquanto). Alguns tanques viram "tanque que bate" (2 de ataque), outros ficam muralha (1 de ataque).
+- **Daichi** ganha **Espinhos** (como diz a história dela).
+- **Vorax** volta ao "Cell" da v0.67.5: Mago de longe, Lendário 4/22, Mítico 6/23, Prole Sombria e **Explosão de 8** ao morrer.
+- **Montar baralho:** colocar uma carta nova no baralho põe **só 1 cópia**; as outras entram pelo botão "+". O "Montar melhor" continua colocando as cópias que couberem.
+- Valores carta por carta: CHANGELOG 0.78.0 e `BALANCE_V2`.
 
 ### Suportes ajudam os outros e Gorath (v0.77.2)
 Pedido do jogador: suporte deve ter habilidade que ajuda as outras cartas ou o grupo, não só ele mesmo (atrapalhar o inimigo, como Lentidão e Veneno, continua valendo).
