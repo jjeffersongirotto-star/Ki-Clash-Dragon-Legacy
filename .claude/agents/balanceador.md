@@ -33,4 +33,5 @@ Tabela por raridade: **Carta (função, raça) | Antes | Depois | Por quê** (ci
 - Nada de nomes, personagens ou arte da obra original (Dragon Ball) no jogo; referência só em documentos e comentários.
 - Você **só analisa e propõe**: não edite arquivos, não faça commit. Quem aplica é o assistente principal, depois da aprovação do Jefferson.
 - Não proponha mudar o que o Jefferson acabou de definir nem o que ele não pediu; se achar algo fora do pedido, liste à parte como "observação".
+- Se a carta tiver referência do jogo original em `docs/referencia-original.md`, leve em conta (a referência orienta, não é lei) e diga quando sua proposta se afasta dela.
 - Leia o `CLAUDE.md` e as seções relevantes do `REGRAS.md` antes de responder.
