@@ -4,12 +4,12 @@
  * suavizada à mão nos saltos — Difícil 20–50 e Normal 90–100). v0.73.0: recalibrada para o ataque em dobro. v0.73.1: recalibrada para o baralho que cresce (rival do mesmo tamanho). As 10 primeiras do Fácil não mudam. v0.75.0: recalibrada para o Balanceamento v3, com o rival de raridades misturadas.
  */
 export const LADDER_STEPS: { facil: number[] | null; normal: number[] | null; dificil: number[] | null } = {
-  // v0.78.0 (opção B do jogador): fases 41–70 do Fácil mais leves (−0,5 degrau nas regiões 5–7; fases 33–40 acompanham para a escada não descer), para voltar ao nível da v0.77.3
+  // v0.78.0 (opção B do jogador): fases 41–70 do Fácil mais leves (−0,8 degrau nas regiões 5–7; fases 29–40 acompanham para a escada não descer), para voltar ao nível da v0.77.3
   facil: [
     2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 2.23, 2.23, 2.23, 2.23, 2.23, 2.23, 2.23, 2.23, 2.25, 2.31,
-    2.37, 2.45, 2.54, 2.63, 2.72, 2.81, 2.89, 2.96, 3.02, 3.08, 3.16, 3.25, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26,
-    3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.26, 3.31, 3.44, 3.59, 3.74, 3.88, 3.99, 4.09, 4.18, 4.27, 4.37, 4.46,
-    4.54, 4.65, 4.75, 4.85, 4.93, 5.02, 5.11, 5.18, 5.26, 5.31, 5.87, 5.93, 6, 6.06, 6.11, 6.15, 6.2, 6.25, 6.34, 6.41,
+    2.37, 2.45, 2.54, 2.63, 2.72, 2.81, 2.89, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96,
+    2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 2.96, 3.01, 3.14, 3.29, 3.44, 3.58, 3.69, 3.79, 3.88, 3.97, 4.07, 4.16,
+    4.24, 4.35, 4.45, 4.55, 4.63, 4.72, 4.81, 4.88, 4.96, 5.01, 5.87, 5.93, 6, 6.06, 6.11, 6.15, 6.2, 6.25, 6.34, 6.41,
     6.5, 6.64, 6.81, 7.03, 7.27, 7.54, 7.81, 8.05, 8.27, 8.42, 8.51, 8.58, 8.61, 8.61, 8.61, 8.61, 8.61, 8.61, 8.61, 8.61,
   ],
   normal: [
