@@ -4,7 +4,7 @@
  * Uma fase só do tutorial, ANTES da fase 1 (a fase 1 não muda). O jogador novo:
  *  1. começa só com o Riku e faz a Batalha 1: 1 contra 1, guiada, feita para ele vencer;
  *  2. abre um pacote grátis com a Sora (ataca de longe e cura a fileira) e a Nara (Arrancada: anda mais na rodada em que entra); v0.67.0
- *  3. faz a Batalha 2 contra Daichi, Hana e Tobi, que mostram as habilidades;
+ *  3. faz a Batalha 2 contra Daichi, Medi-3 e Pip, que mostram as habilidades;
  *  4. ganha a recompensa do tutorial (Orbes, Essências e os itens do "+" dos 3) e segue para a fase 1.
  * Saves antigos (com qualquer progresso) e a conta ADM pulam o tutorial. Dá para pular a qualquer momento:
  * quem pula recebe o pacote e a recompensa do mesmo jeito.
@@ -78,7 +78,7 @@ export const TUTORIAL_TIPS: { icon: string; title: string; text: string }[][] = 
     { icon: '✨', title: 'Habilidades', text: 'Cada personagem tem habilidades. Segure uma carta ou unidade para ver o que ela faz.' },
     { icon: '➕', title: 'Sora', text: 'A Sora ataca de longe (até 4 casas na fileira dela) e cura o aliado mais ferido da fileira. Deixe-a atrás dos outros.' },
     { icon: '🌙', title: 'Nara', text: 'A Nara tem Arrancada: na rodada em que entra, anda várias casas a mais.' },
-    { icon: '👀', title: 'Inimigos', text: 'Daichi devolve dano a quem o ataca de frente, Hana atira de longe e Tobi dá ataque aos vizinhos. Derrube a Hana e o Tobi primeiro!' },
+    { icon: '👀', title: 'Inimigos', text: 'Daichi devolve dano a quem o ataca de frente e Medi-3 cura os aliados. Derrube o Medi-3 primeiro!' },
     { icon: '🤖', title: 'Auto', text: 'Com o botão Auto, o jogo invoca e luta por você. Use quando quiser jogar mais rápido.' },
   ],
 ];
@@ -225,7 +225,7 @@ export function guideText(i: 0 | 1, a: GuideAction, s: BattleState, touch = true
     if (n === 2) return 'Coloque a Nara na <b>outra fileira</b>.';
     return 'Toque na <b>casa circulada</b>.';
   }
-  if (n >= 3 && s.turn <= 4) return 'Os inimigos também têm habilidades: <b>Daichi</b> devolve dano, <b>Hana</b> atira de longe e <b>Tobi</b> dá ataque aos vizinhos. Toque em <b>LUTAR</b>.';
+  if (n >= 3 && s.turn <= 4) return 'Os inimigos também têm habilidades: <b>Daichi</b> devolve dano e <b>Medi-3</b> cura os aliados. Toque em <b>LUTAR</b>.';
   return 'Toque em <b>LUTAR</b>. Dica: segure uma carta ou unidade para ver as habilidades e use o <b>Auto</b> para jogar mais rápido.';
 }
 /** v0.55.2: só a casa (r, c) aceita a carta no passo guiado */

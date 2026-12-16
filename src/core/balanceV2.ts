@@ -56,7 +56,7 @@ export const BALANCE_V2: Record<string, BalanceEntry> = {
   zarek: { min: 5, max: 6, wait: 7, stats: { 5: [4, 3], 6: [5, 5] }, cat: 'dps', ab: ['dobraEspacial', 'renascer'], up: { renascer: 6 }, range: 4, dmg: 'magico', manual: true },
   kenji: { min: 5, max: 6, wait: 6, stats: { 5: [2, 18], 6: [2, 22] }, cat: 'tanque', ab: ['contraCrescente', 'guarda'], range: 1, manual: true },
   nyx: { min: 3, max: 5, wait: 4, stats: { 3: [3, 2], 4: [3, 4], 5: [4, 5] }, ab: ['sifao'], range: 4, manual: true },
-  vorax: { min: 5, max: 6, wait: 9, stats: { 5: [4, 22], 6: [6, 23] }, ab: ['prole', 'explosao'], range: 4, tweaks: ['explosaoCell'], desc: { explosao: 'Ao morrer, explode e causa 8 de dano em todos os inimigos ao redor.' }, manual: true },
+  vorax: { min: 5, max: 6, wait: 9, stats: { 5: [4, 22], 6: [6, 23] }, ab: ['prole', 'explosao'], range: 4, tweaks: ['explosaoCell'], desc: { explosao: 'Ao morrer, explode e causa 8 de dano mágico em todos os inimigos ao redor.' }, manual: true },
   daichi: { min: 1, max: 3, wait: 1, stats: { 1: [1, 7], 2: [1, 9], 3: [1, 11] }, ab: ['espinhos'], range: 1, manual: true },
   sora: { min: 1, max: 3, wait: 1, stats: { 1: [1, 3], 2: [1, 6], 3: [2, 6] }, ab: ['sopro'], range: 4, manual: true },
   tobi: { min: 2, max: 4, wait: 2, stats: { 2: [2, 4], 3: [2, 7], 4: [2, 8] }, ab: ['tambor'], range: 1, manual: true },
