@@ -126,7 +126,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["diagTras", "critico"],
     palette: { primary: '#38bdf8', secondary: '#e9c46a', hair: '#c4376d', aura: '#38bdf8', skin: '#f1c27d', eyes: '#28a7be' },
     hairStyle: 7,
-    lore: "Dançarino de guerra que corta com leques de aço quem ficou para trás.",
+    lore: "Dançarino de guerra que arremessa leques de aço e luta melhor ao lado de outros Humanos.",
   },
   {
     ...base,
@@ -166,7 +166,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["ombrada", "guarda"],
     palette: { primary: '#38bdf8', secondary: '#e9c46a', hair: '#c548cf', aura: '#38bdf8', skin: '#f1c27d', eyes: '#0f6856' },
     hairStyle: 1,
-    lore: "Ferreiro gigante que empurra inimigos com o próprio martelo.",
+    lore: "Ferreiro gigante que forja as armas da aldeia: com ele em campo, os Humanos chegam mais rápido.",
   },
   {
     ...base,
@@ -346,7 +346,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["guarda", "regeneracao"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#ca3ddd', aura: '#c084fc', skin: '#c4b5fd', eyes: '#c8b4e1' },
     hairStyle: 4,
-    lore: "Alienígena de carapaça que se regenera como coral.",
+    lore: "Alienígena de carapaça dura como coral.",
   },
   {
     ...base,
@@ -426,7 +426,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["diagTras", "lentidao"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#d4583d', aura: '#c084fc', skin: '#c4b5fd', eyes: '#27d71e' },
     hairStyle: 7,
-    lore: "Guerreira que gira e acerta quem tenta escapar por trás.",
+    lore: "Guerreira que salta em espiral sobre a linha inimiga e cai golpeando.",
   },
   {
     ...base,
@@ -446,7 +446,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["diagFrente", "critico"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#3513ba', aura: '#c084fc', skin: '#c4b5fd', eyes: '#3c75a5' },
     hairStyle: 4,
-    lore: "Mercenário de nebulosa com espada que corta em diagonal.",
+    lore: "Mercenário de nebulosa que fica mais forte ao lado de outros Extraterrestres.",
   },
   {
     ...base,
@@ -766,7 +766,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["guarda", "explosao"],
     palette: { primary: '#2dd4bf', secondary: '#94a3b8', hair: '#bbc83e', aura: '#2dd4bf', skin: '#cbd5e1', eyes: '#090ccd' },
     hairStyle: 1,
-    lore: "Robô-escudo cujo reator explode quando ele cai.",
+    lore: "Robô-escudo que se remonta sozinho quando cai.",
   },
   {
     ...base,
@@ -1006,7 +1006,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "queimadura"],
     palette: { primary: '#f472b6', secondary: '#a78bfa', hair: '#db6225', aura: '#f472b6', skin: '#f5d0c5', eyes: '#edf2f9' },
     hairStyle: 3,
-    lore: "Aprendiz desastrado que ainda queima tudo o que acerta.",
+    lore: "Aprendiz das brasas que fica mais forte ao lado de outros magos.",
   },
   {
     ...base,
@@ -1146,7 +1146,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["barreira", "explosao"],
     palette: { primary: '#f472b6', secondary: '#a78bfa', hair: '#0e3abc', aura: '#f472b6', skin: '#f5d0c5', eyes: '#3cbec7' },
     hairStyle: 4,
-    lore: "Golem criado por magos; ao quebrar, espalha cacos afiados.",
+    lore: "Golem de cristal criado por magos para guardar suas torres.",
   },
   {
     ...base,
@@ -1506,7 +1506,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["ataqueCostas", "veneno"],
     palette: { primary: '#fb923c', secondary: '#a16207', hair: '#9eeefd', aura: '#fb923c', skin: '#a3b18a', eyes: '#a71978' },
     hairStyle: 4,
-    lore: "Serpente que desliza por trás das linhas e morde com veneno.",
+    lore: "Serpente abissal que cospe veneno de longe.",
   },
   {
     ...base,
@@ -1666,7 +1666,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "lentidao"],
     palette: { primary: '#a3e635', secondary: '#3f3f46', hair: '#37d333', aura: '#a3e635', skin: '#cfd8c4', eyes: '#cc78b1' },
     hairStyle: 1,
-    lore: "Fantasma de menina que sussurra e deixa os inimigos pesados.",
+    lore: "Fantasma de menina cujo sussurro chama os Necromantes para a luta mais cedo.",
   },
   {
     ...base,
@@ -1686,7 +1686,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["guarda", "explosao"],
     palette: { primary: '#a3e635', secondary: '#3f3f46', hair: '#04f920', aura: '#a3e635', skin: '#cfd8c4', eyes: '#97b2f5' },
     hairStyle: 2,
-    lore: "Coveiro morto-vivo que carrega pólvora no casaco.",
+    lore: "Coveiro morto-vivo de ombros largos que segura a linha com a pá.",
   },
   {
     ...base,

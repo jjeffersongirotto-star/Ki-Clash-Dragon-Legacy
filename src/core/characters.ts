@@ -107,7 +107,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['diagTras', 'guarda'],
     palette: { primary: '#5c2a2a', secondary: '#f4a261', hair: '#111111', aura: '#ff7b54', skin: '#c68642', eyes: '#ff3d00' },
     hairStyle: 2,
-    lore: 'Ciborgue guardião equipado com sensores traseiros e lâminas térmicas nos antebraços para punir quem passa por ele.',
+    lore: 'Ciborgue guardião de placas pesadas que segura a linha de frente.',
   },
   {
     ...base,
@@ -460,7 +460,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'olhoAguia', 'vigia'],
     palette: { primary: '#22223b', secondary: '#f9c74f', hair: '#4a4e69', aura: '#ffee32', skin: '#f1c27d', eyes: '#ffee32' },
     hairStyle: 2,
-    lore: 'Atirador cibernético com visor de cálculo balístico: seus disparos eletromagnéticos aceleram quanto mais longe voam.',
+    lore: 'Atirador cibernético ligado em rede: dispara mais forte com outros Androides por perto.',
   },
   {
     ...base,
