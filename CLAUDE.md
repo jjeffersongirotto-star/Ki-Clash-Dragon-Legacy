@@ -35,7 +35,7 @@
 
 | Agente | Respostas conferidas sem correção (de 5) | Situação |
 |---|---|---|
-| balanceador | 1 | revisão completa |
+| balanceador | 2 | revisão completa |
 | testador-jogabilidade | 0 | revisão completa |
 | designer-modos | 0 | revisão completa |
 | revisor-cartas | 0 | revisão completa (16/12: errou a habilidade do Pip e a lista do Corte Diagonal) |
