@@ -576,7 +576,7 @@ Vitória ao chegar, v0.16.0 → v0.17.0. O jogador simulado usa os 10 mais forte
 - **♻ Renascer (Zarek):** na **primeira** vez que cairia, volta na mesma casa com **30% (Raro) / 40% (Épico) / 50% (Lendário)** da vida máxima, sem efeitos. Uma vez por partida; não vai para a Necropolis nessa vez.
 - **👼 Anjo da Guarda (Mei):** **uma vez por batalha**, quando um aliado **vizinho** (8 casas em volta, inclusive a outra fileira) ou ela mesma cairia, fica com **1 de vida**.
 - **Ordem quando uma unidade chega a 0:** 1) efeito Anjo da Guarda do feitiço; 2) habilidade Anjo da Guarda de um vizinho; 3) Renascer; 4) cai (vai para a Necropolis).
-- **⚰️ Necromancia (Vorax):** ao **entrar em campo**, traz da Necropolis a **última carta aliada derrotada**: volta para a mão **já pronta** (contagem 0); com a mão cheia, volta para o Baralho. A cópia deixa de contar como derrotada.
+- **⚰️ Necromancia** (era do Vorax; **v0.78.0:** nenhuma carta tem hoje, o Vorax tem Prole Sombria e Explosão): ao **entrar em campo**, traz da Necropolis a **última carta aliada derrotada**: volta para a mão **já pronta** (contagem 0); com a mão cheia, volta para o Baralho. A cópia deixa de contar como derrotada.
 
 ### Mais habilidades (decisões 12, 19, 20 e 14)
 - **👁 Vigia (Jin):** age **antes** de todas as outras unidades do lado (seção 5, item 8).
@@ -1980,6 +1980,10 @@ Pedido do jogador: muitas cartas com 1 e 2 de ataque e tanques com vida demais. 
 - **Vorax** volta ao "Cell" da v0.67.5: Mago de longe, Lendário 4/22, Mítico 6/23, Prole Sombria e **Explosão de 8** ao morrer.
 - **Montar baralho:** colocar uma carta nova no baralho põe **só 1 cópia**; as outras entram pelo botão "+". O "Montar melhor" continua colocando as cópias que couberem.
 - Valores carta por carta: CHANGELOG 0.78.0 e `BALANCE_V2`.
+- **Explosão do Vorax é mágica:** os 8 de dano ao morrer são dano **mágico** (ele é mago); as outras Explosões continuam físicas.
+- **Fácil mais leve nas fases 29 a 70** (opção B do jogador: só desfazer o que a 0.78.0 piorou, sem recalibrar as 300 fases). As regiões 5 a 7 tinham caído de 46/47/41 para 34/35/26 vitórias em cada 100 na simulação; agora ficam perto de 63/60/53. Normal e Difícil não mudam.
+- **Textos corrigidos:** dica da Batalha 2 do tutorial (Daichi devolve dano, Medi-3 cura) e Ajuda (Necromancia não é mais do Vorax; Corte Diagonal citado com Akemi e Yume, e a Explosão de Brasas com Kael).
+- **Histórias novas, de acordo com a habilidade:** Grav, Varo, Bastion-2, Quorr, Toru, Thessa, Kryx, Goro, Jin, Fen, Mira, Ysmera e Masao.
 
 ### Suportes ajudam os outros e Gorath (v0.77.2)
 Pedido do jogador: suporte deve ter habilidade que ajuda as outras cartas ou o grupo, não só ele mesmo (atrapalhar o inimigo, como Lentidão e Veneno, continua valendo).
