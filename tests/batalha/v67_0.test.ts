@@ -172,12 +172,12 @@ describe('v0.67.0 — habilidades novas', () => {
     }
     expect(s.units.filter((u) => u.charId === 'cria' && u.side === 'player').length).toBe(5);
   });
-  it('v0.67.5: Vorax explode ao morrer com dano extra em quem está ao redor (v0.75.0: 5)', () => {
+  it('v0.67.5: Vorax explode ao morrer com dano extra em quem está ao redor (v0.78.0: 8, como o "Cell")', () => {
     const s = empty();
     const v = placeUnit(s, c('vorax'), 'player', 0, 2);
     const e = placeUnit(s, c('riku'), 'enemy', 1, 3, { hp: 20 });
     applyDamage(s, new Ctx(), v, 999, 'fisico', { side: 'enemy' });
-    expect(e.hp).toBe(e.maxHp - 5);
+    expect(e.hp).toBe(e.maxHp - 8);
   });
   it('Explosão de Ki: aliados ganham ataque e queimadura (v0.75.0: +2 no Épico)', () => {
     const s = empty();

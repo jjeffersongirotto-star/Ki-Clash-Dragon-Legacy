@@ -107,7 +107,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['diagTras', 'guarda'],
     palette: { primary: '#5c2a2a', secondary: '#f4a261', hair: '#111111', aura: '#ff7b54', skin: '#c68642', eyes: '#ff3d00' },
     hairStyle: 2,
-    lore: 'Ciborgue guardião equipado com sensores traseiros e lâminas térmicas nos antebraços para punir quem passa por ele.',
+    lore: 'Ciborgue guardião de placas pesadas que segura a linha de frente.',
   },
   {
     ...base,
@@ -261,7 +261,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['contraGolpe'],
     palette: { primary: '#f77f00', secondary: '#003049', hair: '#fcbf49', aura: '#ffe66d', skin: '#f1c27d', eyes: '#06d6a0' },
     hairStyle: 0,
-    lore: 'Grande mestre humano do Estilo Dragão Espelhado: quem o ataca de frente sente a própria força voltar em dobro.',
+    lore: 'Grande mestre humano do Estilo Dragão Espelhado: quem o ataca de frente apanha antes, e cada golpe o deixa mais forte.',
   },
   {
     ...base,
@@ -305,7 +305,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'prole', 'necromancia'],
     palette: { primary: '#2d6a4f', secondary: '#1b1b1b', hair: '#40916c', aura: '#b5ff3b', skin: '#95d5b2', eyes: '#ff0054' },
     hairStyle: 4,
-    lore: 'Soberano necromante do abismo: cada vítima derrotada ergue-se como um ninho de onde brotam Crias Sombrias famintas.',
+    lore: 'Soberano necromante do abismo: cada vítima derrotada ergue-se como um ninho de onde brotam Crias Sombrias famintas… e, ao cair, seu corpo explode em energia sombria.',
   },
   // ---------- v0.8: novos personagens iniciais (Comum → Épico) ----------
   {
@@ -460,7 +460,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'olhoAguia', 'vigia'],
     palette: { primary: '#22223b', secondary: '#f9c74f', hair: '#4a4e69', aura: '#ffee32', skin: '#f1c27d', eyes: '#ffee32' },
     hairStyle: 2,
-    lore: 'Atirador cibernético com visor de cálculo balístico: seus disparos eletromagnéticos aceleram quanto mais longe voam.',
+    lore: 'Atirador cibernético ligado em rede: dispara mais forte com outros Androides por perto.',
   },
   {
     ...base,
