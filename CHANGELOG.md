@@ -13,7 +13,7 @@ Pedidos do jogador (análise carta por carta, revisada pelo agente Balanceador):
 - **Explosão do Vorax** agora causa dano mágico (ele é mago).
 - **Fácil mais leve nas fases 29 a 70:** na simulação, as regiões 5 a 7 passam de 34/35/26 para perto de 63/60/53 vitórias em cada 100 (na 0.77.3 eram 46/47/41). Normal e Difícil não mudam.
 - **Textos corrigidos:** dica da Batalha 2 do tutorial e a Ajuda (Necromancia, Corte Diagonal).
-- **Histórias novas** que combinam com a habilidade: Grav, Varo, Bastion-2, Quorr, Toru, Thessa, Kryx, Goro, Jin, Fen, Mira, Ysmera e Masao.
+- **Histórias novas** que combinam com a habilidade: Grav, Varo, Bastion-2, Quorr, Toru, Thessa, Kryx, Goro, Jin, Fen, Mira, Ysmera e Masao; e ajustes nas de Vorax, Borgo, Kenji e Taro.
 
 ## [0.77.3] — 10/12/2026 · Wex corrigido
 Pedido do jogador:

@@ -1983,7 +1983,7 @@ Pedido do jogador: muitas cartas com 1 e 2 de ataque e tanques com vida demais. 
 - **Explosão do Vorax é mágica:** os 8 de dano ao morrer são dano **mágico** (ele é mago); as outras Explosões continuam físicas.
 - **Fácil mais leve nas fases 29 a 70** (opção B do jogador: só desfazer o que a 0.78.0 piorou, sem recalibrar as 300 fases). As regiões 5 a 7 tinham caído de 46/47/41 para 34/35/26 vitórias em cada 100 na simulação; agora ficam perto de 63/60/53. Normal e Difícil não mudam.
 - **Textos corrigidos:** dica da Batalha 2 do tutorial (Daichi devolve dano, Medi-3 cura) e Ajuda (Necromancia não é mais do Vorax; Corte Diagonal citado com Akemi e Yume, e a Explosão de Brasas com Kael).
-- **Histórias novas, de acordo com a habilidade:** Grav, Varo, Bastion-2, Quorr, Toru, Thessa, Kryx, Goro, Jin, Fen, Mira, Ysmera e Masao.
+- **Histórias novas, de acordo com a habilidade:** Grav, Varo, Bastion-2, Quorr, Toru, Thessa, Kryx, Goro, Jin, Fen, Mira, Ysmera e Masao; ajustes nas de Vorax, Borgo, Kenji e Taro.
 
 ### Suportes ajudam os outros e Gorath (v0.77.2)
 Pedido do jogador: suporte deve ter habilidade que ajuda as outras cartas ou o grupo, não só ele mesmo (atrapalhar o inimigo, como Lentidão e Veneno, continua valendo).

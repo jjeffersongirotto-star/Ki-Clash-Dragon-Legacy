@@ -26,7 +26,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["guarda", "provocar"],
     palette: { primary: '#38bdf8', secondary: '#e9c46a', hair: '#620fd8', aura: '#38bdf8', skin: '#f1c27d', eyes: '#0dc81d' },
     hairStyle: 3,
-    lore: "Lenhador da aldeia que aprendeu a parar golpes com um escudo de bambu trançado.",
+    lore: "Lenhador da aldeia que segura a linha atrás de um escudo de bambu.",
   },
   {
     ...base,
@@ -1526,7 +1526,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["regeneracao", "espinhos", "provocar"],
     palette: { primary: '#fb923c', secondary: '#a16207', hair: '#7ed636', aura: '#fb923c', skin: '#a3b18a', eyes: '#3607c1' },
     hairStyle: 5,
-    lore: "Árvore viva de mil anos coberta de espinhos.",
+    lore: "Árvore viva de mil anos; com a idade, a casca cria espinhos.",
   },
   {
     ...base,

@@ -261,7 +261,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['contraGolpe'],
     palette: { primary: '#f77f00', secondary: '#003049', hair: '#fcbf49', aura: '#ffe66d', skin: '#f1c27d', eyes: '#06d6a0' },
     hairStyle: 0,
-    lore: 'Grande mestre humano do Estilo Dragão Espelhado: quem o ataca de frente sente a própria força voltar em dobro.',
+    lore: 'Grande mestre humano do Estilo Dragão Espelhado: quem o ataca de frente apanha antes, e cada golpe o deixa mais forte.',
   },
   {
     ...base,
@@ -305,7 +305,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'prole', 'necromancia'],
     palette: { primary: '#2d6a4f', secondary: '#1b1b1b', hair: '#40916c', aura: '#b5ff3b', skin: '#95d5b2', eyes: '#ff0054' },
     hairStyle: 4,
-    lore: 'Soberano necromante do abismo: cada vítima derrotada ergue-se como um ninho de onde brotam Crias Sombrias famintas.',
+    lore: 'Soberano necromante do abismo: cada vítima derrotada ergue-se como um ninho de onde brotam Crias Sombrias famintas… e, ao cair, seu corpo explode em energia sombria.',
   },
   // ---------- v0.8: novos personagens iniciais (Comum → Épico) ----------
   {
