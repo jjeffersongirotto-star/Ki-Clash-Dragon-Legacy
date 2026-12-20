@@ -38,7 +38,7 @@
 | balanceador | 2 | revisão completa |
 | testador-jogabilidade | 0 | revisão completa |
 | designer-modos | 0 | revisão completa |
-| revisor-cartas | 0 | revisão completa (16/12: errou a habilidade do Pip e a lista do Corte Diagonal) |
+| revisor-cartas | 1 | revisão completa (16/12: errou a habilidade do Pip e a lista do Corte Diagonal) |
 | economia-progressao | 0 | revisão completa |
 | teste-tela | 0 | revisão completa |
 | conferente-referencia | 0 | revisão completa |
