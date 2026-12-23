@@ -1,33 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { BANNERS, EVOLVED_SHARE, cardChance, drawAt, pull, rarityGroups } from '../../src/core/banner';
 import { PLAYABLE, getChar } from '../../src/core/characters';
-import { isSpell, spellsAt } from '../../src/core/spells';
+import { spellsAt } from '../../src/core/spells';
 
 const lcg = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const B = BANNERS[0];
 
 describe('v0.77.0 — banner: chances por personagem (pedido do jogador)', () => {
-  it('chances da raridade: Comum 44 · Incomum 27 · Rara 20 · Épica 8 · Lendária 0,8 · Mítica 0,2 (em 100)', () => {
-    expect(B.odds).toEqual({ 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 });
+  it('chances da raridade (v0.79.0): Comum 56 · Rara 35 · Épica 8 · Lendária 0,8 · Mítica 0,2 (em 100)', () => {
+    expect(B.odds).toEqual({ 1: 0.56, 3: 0.35, 4: 0.08, 5: 0.008, 6: 0.002 });
     expect(Object.values(B.odds).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 12);
     expect(B.featuredShare).toBe(0);
   });
 
-  it('grupos: Comum só quem começa Comum; Incomum a Lendária 9 partes para quem começa nela e 1 para evoluídos; Mítica metade/metade', () => {
-    expect(rarityGroups(1)).toHaveLength(1);
-    expect(rarityGroups(1)[0].ids.every((id) => getChar(id).minStars === 1)).toBe(true);
-    for (let r = 2; r <= 5; r++) {
+  it('grupos: Comum com 1 parte de 5 para feitiços; Rara a Lendária 9 partes para quem começa nela e 1 para evoluídos; Mítica metade/metade', () => {
+    const [chars, spells] = rarityGroups(1);
+    expect(chars.share).toBeCloseTo(0.8, 12);
+    expect(chars.ids.every((id) => getChar(id).minStars === 1)).toBe(true);
+    expect(spells.share).toBeCloseTo(0.2, 12);
+    expect(spells.ids.sort()).toEqual(spellsAt(1).sort());
+    for (const r of [3, 4, 5]) {
       const [base, evo] = rarityGroups(r);
       expect(base.share).toBeCloseTo(1 - EVOLVED_SHARE, 12);
       expect(evo.share).toBeCloseTo(EVOLVED_SHARE, 12);
-      for (const id of base.ids) if (!isSpell(id)) expect(getChar(id).minStars).toBe(r);
+      for (const id of base.ids) expect(getChar(id).minStars).toBe(r);
       for (const id of evo.ids) {
         expect(getChar(id).minStars).toBeLessThan(r);
         expect(getChar(id).maxStars).toBeGreaterThanOrEqual(r);
       }
     }
-    // feitiços só nas 9 partes do Incomum
-    for (const id of spellsAt(2)) expect(rarityGroups(2)[0].ids).toContain(id);
     const [lend, low] = rarityGroups(6);
     expect(lend.share).toBe(0.5);
     expect(low.share).toBe(0.5);
@@ -37,14 +38,14 @@ describe('v0.77.0 — banner: chances por personagem (pedido do jogador)', () =>
 
   it('valores exatos: a soma das chances de todas as cartas em todas as raridades dá 1', () => {
     let total = 0;
-    for (let r = 1; r <= 6; r++) {
+    for (const r of [1, 3, 4, 5, 6]) {
       const ids = new Set(rarityGroups(r).flatMap((g) => g.ids));
       for (const id of ids) total += cardChance(B, id, r);
     }
     expect(total).toBeCloseTo(1, 12);
-    // exemplo da tabela: um Comum = 0,44 / 24; Kenji = 0,008 × 0,9 / 33 (sem destaque)
+    // exemplo da tabela: um Comum = 0,56 × 0,8 / 35; Kenji = 0,008 × 0,9 / 33 (sem destaque)
     const comuns = PLAYABLE.filter((c) => c.minStars === 1).length;
-    expect(cardChance(B, rarityGroups(1)[0].ids[0], 1)).toBeCloseTo(0.44 / comuns, 12);
+    expect(cardChance(B, rarityGroups(1)[0].ids[0], 1)).toBeCloseTo((0.56 * 0.8) / comuns, 12);
     const lend = rarityGroups(5)[0].ids.length;
     expect(cardChance(B, 'kenji', 5)).toBeCloseTo((0.008 * 0.9) / lend, 12);
   });

@@ -17,14 +17,15 @@ describe('v0.67.0 — tabela das 6 raças', () => {
       const b = BALANCE_V2[d.id];
       expect(b.wait, d.id).toBeGreaterThanOrEqual(1);
       expect(b.wait, d.id).toBeLessThanOrEqual(d.id === 'vorax' ? 9 : 8); // v0.67.5: Vorax espera 9 (referência do "Cell")
-      for (let r = b.min + 1; r <= b.max; r++) expect(2 * b.stats[r][0] + b.stats[r][1], `${d.id}@${r}`).toBeGreaterThan(2 * b.stats[r - 1][0] + b.stats[r - 1][1]);
+      const rs = [1, 3, 4, 5, 6].filter((r) => r >= b.min && r <= b.max); // v0.79.0: sem o Incomum
+      for (let k = 1; k < rs.length; k++) expect(2 * b.stats[rs[k]][0] + b.stats[rs[k]][1], `${d.id}@${rs[k]}`).toBeGreaterThan(2 * b.stats[rs[k - 1]][0] + b.stats[rs[k - 1]][1]);
     }
   });
   it('trocas de tipo e de raridade', () => {
     expect(['ren', 'velka', 'zarek', 'vharga'].map((id) => getChar(id).category)).toEqual(['dps', 'dps', 'dps', 'dps']);
     expect(getChar('lethe').category).toBe('arqueiro');
     expect(getChar('kenji').category).toBe('tanque');
-    expect([getChar('shin').minStars, getChar('shin').maxStars, getChar('sayuri').minStars, getChar('sayuri').maxStars]).toEqual([1, 4, 4, 6]);
+    expect([getChar('shin').minStars, getChar('shin').maxStars, getChar('sayuri').minStars, getChar('sayuri').maxStars]).toEqual([1, 5, 4, 6]); // v0.79.0: o Shin vai até Lendário
     expect(PLAYABLE.filter((d) => d.category === 'assassino').length).toBe(11);
     for (const d of PLAYABLE.filter((x) => x.category === 'assassino')) expect(d.abilities, d.id).toContain('diagFrente');
     expect(getChar('kael').range).toBe(4);

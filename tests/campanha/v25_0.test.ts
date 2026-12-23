@@ -63,12 +63,11 @@ describe('v0.25.0 — tutorial', () => {
     }
   });
 
-  it('recompensa: XP para encher a barra do "+" dos 3, Essências do Despertar e os itens do "+"', () => {
-    const cards = TUTORIAL_CHARS.map(newOwned);
-    expect(bagXp(TUTORIAL_REWARD.orbs)).toBeGreaterThanOrEqual(cards.reduce((n, c) => n + cardBarXp(c), 0));
-    expect(TUTORIAL_REWARD.essencias).toBeGreaterThanOrEqual(cards.reduce((n, c) => n + ascendCost(c), 0));
-    const bag = tutorialGear();
-    for (const c of cards) expect(hasGearFor(bag, c)).toBe(true);
+  it('recompensa (v0.79.0): XP, Essências e itens para o primeiro Despertar de 1 personagem', () => {
+    const c = newOwned(TUTORIAL_CHARS[0]);
+    expect(bagXp(TUTORIAL_REWARD.orbs)).toBeGreaterThanOrEqual(cardBarXp(c));
+    expect(TUTORIAL_REWARD.essencias).toBeGreaterThanOrEqual(ascendCost(c));
+    expect(hasGearFor(tutorialGear(), c)).toBe(true);
   });
 
   it('saves antigos pulam o tutorial e ficam com tudo; save novo no meio do tutorial continua de onde parou', () => {

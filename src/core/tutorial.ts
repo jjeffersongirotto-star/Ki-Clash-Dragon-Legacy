@@ -48,21 +48,21 @@ export const TUTORIAL_BATTLES: Stage[] = [
 ];
 
 /**
- * Recompensa ao terminar o tutorial: os Orbes que o jogador novo ganhava no começo (10 Comuns e 3 Raros = 2.200 XP,
- * o bastante para encher a barra do "+" dos 3) e as Essências do Despertar dos 3 (4 cada). Junto com os itens do "+"
- * (tutorialGear), os 3 sobem para Comum+. Simulador: vitória ao chegar na fase 1 = 93% com o baralho só dos 3 personagens.
+ * Recompensa ao terminar o tutorial. v0.79.0 (sem "+"/"++"): o bastante para UM personagem fazer o primeiro Despertar
+ * (Comum → Raro): 9.000 de XP (10 Orbes Comuns e 20 Raros), as 30 Essências e os 12 itens verdes (tutorialGear).
+ * Até a v0.78: 2.200 de XP e 12 Essências, para os 3 subirem ao Comum+.
  */
-export const TUTORIAL_REWARD: { essencias: number; orbs: OrbBag } = { essencias: 12, orbs: { orbe1: 10, orbe3: 3 } };
+export const TUTORIAL_REWARD: { essencias: number; orbs: OrbBag } = { essencias: 30, orbs: { orbe1: 10, orbe3: 20 } };
 /**
  * v0.33.0: 💠 Gemas de Invocação no fim do tutorial (gastas no passo guiado do Banner).
  * v0.71.0: 10 Gemas = 10 compras grátis de iniciante, feitas de uma vez (Comprar 10) no passo guiado. Antes: 2.
  */
 export const TUTORIAL_GEMS = 10;
 
-/** Itens que o tutorial dá: os do "+" de cada um dos 3 personagens (para o jogador aprender o Despertar). */
+/** Itens que o tutorial dá: os do primeiro Despertar do 1º personagem (para o jogador aprender o Despertar; v0.79.0). */
 export function tutorialGear(): GearBag {
   const bag: GearBag = {};
-  for (const id of TUTORIAL_CHARS) for (const g of gearNeeded({ charId: id, stars: 1, plus: 0 })) addGear(bag, g.id, g.rarity);
+  for (const g of gearNeeded({ charId: TUTORIAL_CHARS[0], stars: 1, plus: 0 })) addGear(bag, g.id, g.rarity, g.n);
   return bag;
 }
 

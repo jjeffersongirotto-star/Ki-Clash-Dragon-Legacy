@@ -13,7 +13,7 @@ describe('v0.27.0 — Banner de cartas', () => {
     expect(bannerPrice(B, 1)).toBe(300);
     expect(bannerPrice(B, 10)).toBe(2700);
     // v0.30.0: + Mítico 0,5% (tirado do Comum) para as cartas que começam no Mítico
-    expect(B.odds).toEqual({ 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 }); // v0.77.0
+    expect(B.odds).toEqual({ 1: 0.56, 3: 0.35, 4: 0.08, 5: 0.008, 6: 0.002 }); // v0.79.0
     expect(Object.values(B.odds).reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9);
   });
 
@@ -70,10 +70,9 @@ describe('v0.27.0 — Banner de cartas', () => {
 });
 
 describe('v0.27.0 — cópias repetidas (v0.32.0: guardadas; o Desmanchar direcionado vira XP)', () => {
-  it('XP base = Orbe da raridade + 20% por "+"', () => {
-    expect([1, 2, 3, 4, 5, 6].map((s) => dupBaseXp(s))).toEqual([100, 250, 400, 800, 1500, 3000]);
-    expect(dupBaseXp(3, 1)).toBe(480);
-    expect(dupBaseXp(3, 2)).toBe(560);
+  it('XP base = Orbe da raridade (v0.79.0: sem o bônus do "+")', () => {
+    expect([1, 3, 4, 5, 6].map((s) => dupBaseXp(s))).toEqual([100, 400, 800, 1500, 3000]);
+    expect(dupBaseXp(3, 1)).toBe(400);
   });
 
   it('sorte: 12% ×2 · 5% ×5 · 1% ×10, senão ×1', () => {

@@ -152,7 +152,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'perfurante', 'barreira'],
     palette: { primary: '#6a0572', secondary: '#f7d6ff', hair: '#2b2d42', aura: '#e0aaff', skin: '#f1c27d', eyes: '#c77dff' },
     hairStyle: 4,
-    lore: 'Arquimaga do observatório astral: seu cajado focaliza um feixe arcano que atravessa a fileira inteira.',
+    lore: 'Arquimaga do observatório astral que dispara raios de estrelas com seu cajado, sempre de longe.',
   },
   {
     ...base,
@@ -606,5 +606,6 @@ export function isComingSoon(def: CharacterDef): boolean {
   return def.minStars >= 5 || NEW_IDS.has(def.id);
 }
 export function expectedMaxStars(minStars: number): number {
-  return minStars <= 2 ? 4 : minStars === 3 ? 5 : 6;
+  // v0.79.0: quem nasce Comum ou Raro vai até Lendário; quem nasce Épico ou Lendário chega a Mítico
+  return minStars <= 3 ? 5 : 6;
 }

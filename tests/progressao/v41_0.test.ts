@@ -29,18 +29,17 @@ describe('v0.41.0 — feitiços colecionáveis', () => {
     setSaveKey('kicdl-save-v1');
   });
 
-  it('v0.75.0: todo feitiço nasce Incomum e evolui até o Épico juntando cópias (4 = Raro, 7 = Épico)', () => {
-    for (const s of SPELLS) expect([s.rarity, s.maxRarity]).toEqual([2, 4]);
+  it('v0.79.0: todo feitiço nasce Comum e evolui até o Épico juntando cópias (4 = Raro, 7 = Épico)', () => {
+    for (const s of SPELLS) expect([s.rarity, s.maxRarity]).toEqual([1, 4]);
     expect(SPELLS.length).toBe(19);
-    expect(spellsAt(1)).toEqual([]);
-    for (const r of [2, 3, 4]) expect(spellsAt(r).length).toBe(SPELLS.length);
+    for (const r of [1, 3, 4]) expect(spellsAt(r).length).toBe(SPELLS.length);
     expect(spellsAt(5)).toEqual([]);
-    expect([1, 3, 4, 6, 7, 9].map(spellStars)).toEqual([2, 2, 3, 3, 4, 4]);
+    expect([1, 3, 4, 6, 7, 9].map(spellStars)).toEqual([1, 1, 3, 3, 4, 4]);
   });
 
   it('o Banner sorteia feitiços junto com os personagens da mesma raridade (nada de feitiço no Lendário/Mítico)', () => {
-    for (const id of spellsAt(2)) expect(cardPoolFor(2)).toContain(id); // v0.75.0: feitiço sai sempre Incomum
-    for (const r of [1, 3, 4, 5]) expect(cardPoolFor(r).some(isSpell)).toBe(false);
+    for (const id of spellsAt(1)) expect(cardPoolFor(1)).toContain(id); // v0.79.0: feitiço sai sempre Comum
+    for (const r of [3, 4, 5]) expect(cardPoolFor(r).some(isSpell)).toBe(false);
     const rng = lcg(11);
     const got = pull(BANNERS[0], 10, rng).concat(...Array.from({ length: 30 }, () => pull(BANNERS[0], 10, rng)));
     expect(got.some((c) => isSpell(c.charId))).toBe(true);

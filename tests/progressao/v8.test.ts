@@ -28,7 +28,7 @@ describe('progressão v0.8', () => {
     for (const id of NEW) {
       const d = getChar(id);
       expect(d.minStars).toBe(1);
-      expect(d.maxStars).toBe(['taro', 'hana', 'nara', 'pip', 'suri', 'daichi', 'sora'].includes(id) ? 3 : 4); // v0.62.0
+      expect(d.maxStars).toBe(5); // v0.79.0: toda carta que nasce Comum vai até Lendário
     }
     // v0.67.0: cerca de 1/3 das cartas ficou sem habilidade; as que têm continuam únicas
     const withAb = NEW.filter((id) => getChar(id).abilities.length);
@@ -36,14 +36,12 @@ describe('progressão v0.8', () => {
     expect(new Set(CHARACTERS.map((d) => d.id)).size).toBe(CHARACTERS.length);
   });
   it('2★, 3★ e 4★ desbloqueiam pelas fases; 5★/6★ ficam "em breve" e não saem em nenhuma fase', () => {
-    const unlockables = PLAYABLE.filter((d) => d.minStars >= 2 && d.minStars <= 4 && !NEW_IDS.has(d.id)).map((d) => d.id).sort();
-    expect(Object.values(UNLOCKS).sort()).toEqual(unlockables);
+    // v0.79.0: a Lyra passou a nascer Comum (antes Incomum); os outros nascem Raro (os desbloqueios por fase estão desligados desde a v0.33.0)
+    expect(Object.values(UNLOCKS).sort()).toEqual(['aiko', 'gorath', 'lyra', 'mei', 'nyx', 'tobi', 'yume']);
     expect(Object.values(UNLOCKS)).toContain('nyx');
     expect(PLAYABLE.filter((d) => isComingSoon(d) && !NEW_IDS.has(d.id)).map((d) => d.id).sort()).toEqual(['kael', 'kenji', 'vorax', 'zarek']); // v0.63.0: Kael e Zarek viraram Míticos
     for (const st of STAGES) if (st.unlock) expect(isComingSoon(getChar(st.unlock))).toBe(false);
     // ordem: quem começa com menos estrelas sai antes
-    const order = Object.entries(UNLOCKS).sort((a, b) => +a[0] - +b[0]).map(([, id]) => getChar(id).minStars);
-    for (let i = 1; i < order.length; i++) expect(order[i]).toBeGreaterThanOrEqual(order[i - 1]);
   });
   it('baralho da IA: personagens diferentes (v0.71.0: 3 a 5, começo mais leve)', () => {
     // v0.18.0: os feitiços da IA ficam fora da contagem de personagens

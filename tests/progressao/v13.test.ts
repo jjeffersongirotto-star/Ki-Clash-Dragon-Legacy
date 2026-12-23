@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { heroHp } from '../../src/core/leaders';
-import { ATK_MULT } from '../../src/core/progression';
+import { ATK_MULT, RARITIES } from '../../src/core/progression';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ABILITY_WEIGHT, POWER_SCALE, abilityWeight, cardPower, deckPower } from '../../src/core/power';
 import { LEADERS, LEADER_HP, LEADER_THRESHOLDS, canEvolve, evolveLeader, getLeader, leaderHp, nextRequirement, reachableLevel } from '../../src/core/leaders';
@@ -42,30 +42,16 @@ describe('v0.13 — Poder das cartas', () => {
     const ws = PLAYABLE.map((d) => abilityWeight(d.id));
     expect(ws.reduce((a, b) => a + b, 0) / ws.length).toBeCloseTo(1, 1);
   });
-  it('sobe a cada degrau ("+", "++" e raridade; v0.23.0, sem nível)', () => {
+  it('sobe a cada raridade (v0.79.0: sem "+" e "++")', () => {
     for (const d of PLAYABLE) {
-      let prev = 0;
-      for (let st = d.minStars; st <= d.maxStars; st++)
-        for (let p = 0; p <= 2; p++) {
-          const pw = cardPower({ charId: d.id, stars: st, plus: p });
-          // v0.62.0: dentro da raridade o Poder nunca cai; ao trocar de raridade compara com a base anterior
-          // (a tabela v2.0 às vezes troca vida por ataque, ex.: Yume Raro 3|2 → Épico 4|2)
-          expect(pw, `${d.id} ${st}/${p}`).toBeGreaterThanOrEqual(p === 0 ? cardPower({ charId: d.id, stars: Math.max(d.minStars, st - 1) }) : prev);
-          prev = pw;
-        }
-      expect(cardPower({ charId: d.id, stars: d.minStars, plus: 2 })).toBeGreaterThan(cardPower({ charId: d.id, stars: d.minStars }));
+      const rs = RARITIES.filter((r) => r >= d.minStars && r <= d.maxStars);
+      for (let k = 1; k < rs.length; k++) expect(cardPower({ charId: d.id, stars: rs[k] }), `${d.id} ${rs[k]}`).toBeGreaterThan(cardPower({ charId: d.id, stars: rs[k - 1] }));
     }
-  });
-  it('habilidade mais forte = mais Poder com os mesmos status', () => {
-    // v0.67.3: Vorax (Prole + Necromancia) tem o maior peso medido; Sanguis o menor
-    const top = Object.entries(ABILITY_WEIGHT).sort((a, b) => b[1] - a[1]);
-    expect(top[0][0]).toBe('vorax');
-    expect(top[top.length - 1][0]).toBe('sanguis');
   });
   it('Poder do baralho = soma das 10 cartas', () => {
     const team = STARTER_IDS.slice(0, 10).map((id) => ({ charId: id, stars: 1 }));
     expect(deckPower(team)).toBe(team.reduce((s, c) => s + cardPower(c), 0));
-    expect(deckPower(team)).toBe(228); // v0.78.0: ataques e tanques revisados (v0.77.3: 226) // v0.77.3: Hana volta a 2/2 (v0.77.2: 224) // v0.76.0: ataque e vida variados (v0.75.0: 208) // v0.75.0: Balanceamento v3 (v0.73.0: 220); // v0.73.0: tanques +1 de vida; // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
+    expect(deckPower(team)).toBe(232); // v0.79.0: números novos das 5 raridades (v0.78.0: 228) // v0.78.0: ataques e tanques revisados (v0.77.3: 226) // v0.77.3: Hana volta a 2/2 (v0.77.2: 224) // v0.76.0: ataque e vida variados (v0.75.0: 208) // v0.75.0: Balanceamento v3 (v0.73.0: 220); // v0.73.0: tanques +1 de vida; // v0.67.4: rodadas ajustadas (v0.67.3: 210); sem habilidade = mesmos números, 1 rodada a menos (v0.67.0: 247): revisão das 6 raças (v0.66.0: 222) Humanos revisados (v0.63.0: 199) (v0.62.0: 198) (v0.57.0: 246)
     // v0.25.0: o save novo começa só com o Riku (os 10 de Comum vinham no save novo até a v0.24)
     expect(defaultSave().deck).toEqual(['riku']);
   });

@@ -9,7 +9,7 @@ import type { CardInstance } from '../../src/core/types';
 /** save com o Riku (principal Rara) e cópias guardadas Comuns e Incomuns */
 function withCopies() {
   const d = defaultSave();
-  d.cards.riku = { ...newOwned('riku'), stars: 3, plus: 1 };
+  d.cards.riku = { ...newOwned('riku'), stars: 3, plus: 0 }; // v0.79.0: sem "+"
   d.dupes = { riku: { 1: 2, 2: 1 } };
   d.deck = [];
   d.pick = {};
@@ -90,7 +90,7 @@ describe('v0.71.0 — cada cópia é uma carta própria', () => {
     d.dupes = { riku: { 1: 3 } };
     d.copies = { riku: 3 };
     migrateV71(d, { copies: { riku: 3 } });
-    expect(deckOwnedCopies(d).map((c) => `${c.stars}${c.plus}`)).toEqual(['31', '31', '31']);
+    expect(deckOwnedCopies(d).map((c) => `${c.stars}${c.plus}`)).toEqual(['30', '30', '30']);
     expect(d.dupes!.riku).toEqual({ 1: 1 });
     expect(d.v71).toBe(true);
   });

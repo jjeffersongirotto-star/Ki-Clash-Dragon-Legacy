@@ -184,12 +184,12 @@ describe('v0.16.0 — contas locais e ADM', () => {
     setSaveKey(saveKeyFor(null));
     expect(loadSave().essencias).toBe(defaultSave().essencias);
   });
-  it('perfil ADM: todos os personagens no topo (raridade máxima "++", v0.23.0), fases concluídas, Comandante no máximo', () => {
+  it('perfil ADM: todos os personagens no topo (raridade máxima; v0.79.0 sem "++"), fases concluídas, Comandante no máximo', () => {
     const d = adminSave();
     for (const def of PLAYABLE) {
       const o = d.cards[def.id];
       expect(o.stars).toBe(def.maxStars);
-      expect(o.plus).toBe(2);
+      expect(o.plus).toBe(0);
     }
     // v0.17: baralho de 40 (máximo) = 10 personagens × 3 + feitiços (v0.30.0: vagas de feitiço que sobram vão para o 11º personagem)
     expect(new Set(d.deck).size).toBe(d.deck.length);
@@ -199,6 +199,6 @@ describe('v0.16.0 — contas locais e ADM', () => {
     expect(d.cleared).toEqual(WORLD_STAGES.map((s) => s.id)); // v0.39.0: as 100 fases do mundo
     for (const l of LEADERS) expect(d.leaders![l.id].level).toBe(l.hpByLevel.length);
     setSaveKey(saveKeyFor('adm')); writeSave(d);
-    expect(loadSave().cards.kenji).toMatchObject({ stars: getChar('kenji').maxStars, plus: 2 });
+    expect(loadSave().cards.kenji).toMatchObject({ stars: getChar('kenji').maxStars, plus: 0 });
   });
 });

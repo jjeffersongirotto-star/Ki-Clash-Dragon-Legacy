@@ -311,9 +311,9 @@ describe('categorias e cores', () => {
     expect(tanks.filter((d) => d.abilities.some((a) => ABILITIES[a].resBonus)).length).toBeGreaterThan(tanks.length / 4);
     expect(avg('assassino', hp)).toBeLessThan(avg('dps', hp));
   });
-  it('cores por estrela: 1 cinza … 6 vermelho', () => {
+  it('cores por estrela: 1 verde (v0.79.0) … 6 vermelho', () => {
     expect(Object.keys(STAR_COLORS)).toHaveLength(6);
-    expect(STAR_COLORS[1].label).toBe('cinza');
+    expect(STAR_COLORS[1].label).toBe('verde');
     expect(STAR_COLORS[6].label).toBe('vermelho');
   });
   it('toda habilidade tem nome e descrição em pt-BR', () => {

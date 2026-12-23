@@ -214,7 +214,7 @@ export function showTips(tips: { icon: string; title: string; text: string }[]) 
   document.body.appendChild(box);
 }
 
-/** Fim do tutorial: recompensa (Orbes, Essências e os itens do "+" dos 3) e a Aventura liberada. */
+/** Fim do tutorial: recompensa (Orbes, Essências e os itens do primeiro Despertar) e a Aventura liberada. */
 export function finishTutorial() {
   for (const [id, n] of Object.entries(TUTORIAL_REWARD.orbs)) save.items[id as XpItemId] += n ?? 0;
   save.essencias += TUTORIAL_REWARD.essencias;

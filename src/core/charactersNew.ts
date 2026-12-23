@@ -386,7 +386,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["ataqueCostas", "sangramento"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#39b4df', aura: '#c084fc', skin: '#c4b5fd', eyes: '#ee93b4' },
     hairStyle: 2,
-    lore: "Caçadora que cai do céu atrás das linhas inimigas.",
+    lore: "Guerreira dos cometas cujo machado de cabo longo alcança de longe, e quem ela derruba não volta mais.",
   },
   {
     ...base,
@@ -406,7 +406,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "congelar"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#3218d8', aura: '#c084fc', skin: '#c4b5fd', eyes: '#3004f1' },
     hairStyle: 7,
-    lore: "Pescador de um planeta gelado que dispara arpões que congelam.",
+    lore: "Arpoador de um planeta gelado que acerta de longe com seus arpões certeiros.",
   },
   {
     ...base,
@@ -726,7 +726,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["retaguarda", "lentidao"],
     palette: { primary: '#2dd4bf', secondary: '#94a3b8', hair: '#bcc1bd', aura: '#2dd4bf', skin: '#cbd5e1', eyes: '#b2d496' },
     hairStyle: 7,
-    lore: "Unidade de infiltração que atira nos alvos mais recuados.",
+    lore: "Androide de punhos em brasa que esmaga de perto quem tenta passar pela sua linha.",
   },
   {
     ...base,
@@ -1046,7 +1046,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["diagFrente", "maldicao"],
     palette: { primary: '#f472b6', secondary: '#a78bfa', hair: '#dd295c', aura: '#f472b6', skin: '#f5d0c5', eyes: '#0016ef' },
     hairStyle: 5,
-    lore: "Espadachim arcana com lâmina de névoa que amaldiçoa ao cortar.",
+    lore: "Espadachim arcana que gira sua lâmina de névoa e corta primeiro quem tenta passar por ela.",
   },
   {
     ...base,
@@ -1186,7 +1186,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "sopro", "gritoGuerra"],
     palette: { primary: '#f472b6', secondary: '#a78bfa', hair: '#38c978', aura: '#f472b6', skin: '#f5d0c5', eyes: '#d0c6f0' },
     hairStyle: 7,
-    lore: "Bardo arcano cuja canção cura e inflama a fileira.",
+    lore: "Bardo arcano cuja canção inflama a coragem dos aliados Humanos.",
   },
   {
     ...base,
@@ -1366,7 +1366,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "veneno"],
     palette: { primary: '#fb923c', secondary: '#a16207', hair: '#24bf9e', aura: '#fb923c', skin: '#a3b18a', eyes: '#c0cbb5' },
     hairStyle: 0,
-    lore: "Sapo gordo que cospe ácido venenoso de longe.",
+    lore: "Sapo gordo do pântano que medita sobre as águas e cospe bolhas de ácido de longe.",
   },
   {
     ...base,
@@ -1466,7 +1466,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["vampirismo", "furia"],
     palette: { primary: '#fb923c', secondary: '#a16207', hair: '#82ed11', aura: '#fb923c', skin: '#a3b18a', eyes: '#a2f2b5' },
     hairStyle: 3,
-    lore: "Carniceiro das cavernas que se cura mordendo.",
+    lore: "Carniceiro da floresta que salta de galho em galho e cai sobre a presa com sua adaga.",
   },
   {
     ...base,
@@ -1726,7 +1726,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["ataqueCostas", "sangramento"],
     palette: { primary: '#a3e635', secondary: '#3f3f46', hair: '#29b29b', aura: '#a3e635', skin: '#cfd8c4', eyes: '#f38068' },
     hairStyle: 2,
-    lore: "Sombra que passa pelo chão e corta por trás.",
+    lore: "Barqueira das sombras que desliza pelo rio dos mortos e acerta os vivos de longe.",
   },
   {
     ...base,
@@ -1946,7 +1946,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["furia", "vampirismo", "diagFrente"],
     palette: { primary: '#a3e635', secondary: '#3f3f46', hair: '#f57858', aura: '#a3e635', skin: '#cfd8c4', eyes: '#f8d9cb' },
     hairStyle: 4,
-    lore: "Lorde esqueleto que se fortalece e se cura no meio da batalha.",
+    lore: "Dragão de ossos que cospe chamas verdes e fica mais forte quanto mais mortos-vivos marcham ao seu lado.",
   },
   {
     ...base,

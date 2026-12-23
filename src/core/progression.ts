@@ -39,7 +39,7 @@ export const MAX_STEP = 0;
 /** Degrau (0, 1 ou 2) de uma carta; aceita o "+" antigo (true = 1) de saves e baralhos antigos. */
 export function stepOf(c: { plus?: number | boolean } | undefined): number {
   const p = c?.plus;
-  if (p === true) return 1;
+  if (p === true) return Math.min(1, MAX_STEP); // v0.79.0: sem degraus, sempre 0
   if (typeof p !== 'number' || !Number.isFinite(p)) return 0;
   return Math.max(0, Math.min(MAX_STEP, Math.floor(p)));
 }

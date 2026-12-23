@@ -72,23 +72,24 @@ describe("v0.58.0 editor: abas por raridade", () => {
     )!;
     const d = CHAR_BY_ID[id];
     const lo = d.minStars;
+    const hi = lo === 1 ? 3 : lo + 1; // v0.79.0: a raridade seguinte (sem o Incomum)
     const ab = d.abilities[0];
     const rar = {
       [lo]: { atk: 11, hp: 22, lv: [3], ds: ["texto novo"] },
-      [lo + 1]: { atk: 13, hp: 25, lv: [4], ds: ["texto novo"] },
+      [hi]: { atk: 13, hp: 25, lv: [4], ds: ["texto novo"] },
     };
     applyEdits({
-      [id]: { minStars: lo, maxStars: lo + 1, wait: 2, abilities: [ab], rar },
+      [id]: { minStars: lo, maxStars: hi, wait: 2, abilities: [ab], rar },
     });
     expect(statsFor(d, lo, 0)).toEqual({ atk: 11, hp: 22 }); // v0.75.0: fim do ataque em dobro
-    expect(statsFor(d, lo + 1, 0)).toEqual({ atk: 13, hp: 25 });
+    expect(statsFor(d, hi, 0)).toEqual({ atk: 13, hp: 25 });
     expect(waitFor(id)).toBe(2);
     const j = JSON.parse(
       exportJSON({
-        [id]: { minStars: lo, maxStars: lo + 1, wait: 2, abilities: [ab], rar },
+        [id]: { minStars: lo, maxStars: hi, wait: 2, abilities: [ab], rar },
       }),
     );
-    const h = j[id].raridades[String(lo + 1)].habilidades[0];
+    const h = j[id].raridades[String(hi)].habilidades[0];
     expect(h).toMatchObject({
       id: ab,
       nivel: 4,

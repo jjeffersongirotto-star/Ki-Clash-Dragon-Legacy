@@ -192,10 +192,12 @@ const lerp = <T extends number[]>(pts: [number, T][], v: number): T => {
   return pts[pts.length - 1][1];
 };
 /** Nível de cor da fase (1 a 5). */
-// v0.79.0: o cinza saiu — o nível de cor nunca fica abaixo do verde (as fases que davam cinza dão verde)
-export const stageGearLevel = (stageId: number, diff: Difficulty): number => Math.max(GEAR_MIN_RARITY, lerp(GEAR_CURVE[diff].map(([st, x]) => [st, [x]] as [number, number[]]), stageId)[0]);
+const rawGearLevel = (stageId: number, diff: Difficulty): number => lerp(GEAR_CURVE[diff].map(([st, x]) => [st, [x]] as [number, number[]]), stageId)[0];
+// v0.79.0: o cinza saiu — o nível de cor nunca fica abaixo do verde; as fases que davam cinza dão só verde
+export const stageGearLevel = (stageId: number, diff: Difficulty): number => Math.max(GEAR_MIN_RARITY, rawGearLevel(stageId, diff));
 /** Cor da fase, cor acima e a chance de 0/1/2/3 itens virem na cor acima. */
 export function stageGearOdds(stageId: number, diff: Difficulty): { low: number; high: number; odds: [number, number, number, number] } {
+  if (rawGearLevel(stageId, diff) < GEAR_MIN_RARITY) return { low: GEAR_MIN_RARITY, high: GEAR_MIN_RARITY, odds: [1, 0, 0, 0] };
   const x = Math.round(stageGearLevel(stageId, diff) * 1000) / 1000;
   const low = Math.min(GEAR_MAX_RARITY, Math.floor(x));
   if (low >= GEAR_MAX_RARITY) return { low, high: low, odds: [1, 0, 0, 0] };

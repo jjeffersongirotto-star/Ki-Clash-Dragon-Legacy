@@ -394,7 +394,7 @@ export function grantPlayXp(stageId: number, first = false): string {
   const xp = playXp(stageId) * (first ? FIRST_WIN_XP_MULT : 1);
   let full = 0;
   for (const c of deckOwnedCopies(save)) if (feedXp(c, xp).filled) full++;
-  return `<p class="hint">${ico('evoluir', '📈')} +${xp} XP para cada carta do baralho${full ? ` · ${full} barra(s) cheia(s): suba o degrau em Treinar` : ''}</p>`;
+  return `<p class="hint">${ico('evoluir', '📈')} +${xp} XP para cada carta do baralho${full ? ` · ${full} barra(s) cheia(s): desperte em Treinar` : ''}</p>`;
 }
 
 /** Repetir: recompensa na hora, sem jogar a batalha (gasta 1 vez do dia). */

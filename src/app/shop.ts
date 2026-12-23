@@ -49,7 +49,7 @@ export function shop() {
     shopCat === 'need'
       ? need.size
         ? [...need.values()].map((g) => gearCell(g.id, g.rarity, g.n > 1 ? ` · ${g.n} personagens pedem` : '')).join('')
-        : '<p class="hint">Nenhum item faltando para o próximo degrau dos personagens do seu baralho. 🎉</p>'
+        : '<p class="hint">Nenhum item faltando para o próximo Despertar dos personagens do seu baralho. 🎉</p>'
       : GEAR_SETS[shopCat].map((g) => gearCell(g.id, shopRarity)).join('');
   app.innerHTML = `<div class="screen shop-screen">${topbar(`${ico('loja', '🏪')} Loja`, true, `<span>${gemHTML(fmt(save.gems ?? 0))}</span><span>${goldHTML(fmt(gold))}</span>`)}
   <div class="shop">
