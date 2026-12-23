@@ -12,8 +12,9 @@ import { stepOf } from './progression';
 export interface FoeEntry { charId: string; stars: number; plus?: number | boolean }
 
 export const FIRST_PICK_COUNT = 3;
-// v0.77.0 (pedido do jogador): a recompensa do rival continua com as chances antigas do banner (o banner mudou)
-export const FIRST_PICK_ODDS: Record<number, number> = { 1: 0.25, 2: 0.3, 3: 0.25, 4: 0.15, 5: 0.04, 6: 0.01 };
+// v0.77.0 (pedido do jogador): a recompensa do rival continua com as chances antigas do banner (o banner mudou).
+// v0.79.0 (5 raridades): os 30 do Incomum foram divididos como as cartas que nasciam Incomum (11 de 25 Comum, 14 Raro).
+export const FIRST_PICK_ODDS: Record<number, number> = { 1: 0.38, 3: 0.42, 4: 0.15, 5: 0.04, 6: 0.01 };
 
 export const foePower = (c: FoeEntry) => c.stars * 3 + stepOf(c);
 

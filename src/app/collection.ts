@@ -353,7 +353,7 @@ function copiesSectionHTML(id: string): string {
     .filter(([, k]) => k > 0)
     .sort((a, b) => +b[0] - +a[0])
     .map(([r, k]) => row({ stars: +r, plus: 0 }, k, ' · guardada', `<button class="btn small primary" data-cpickbox="${r}" ${canAdd ? '' : 'disabled'} title="Pôr uma cópia no baralho">＋</button>`, `data-ctrainbox="${r}"`));
-  return `<div class="copy-list"><div class="copy-head">${ico('colecao', '🃏')} Suas cópias <small>(cada uma é uma carta própria: cor, "+" e XP dela · no baralho: ${picked.length}/${MAX_COPIES})</small></div>${[...used, ...box].join('')}${full && !picked.length ? '<p class="hint warn">Baralho cheio: tire uma carta para abrir espaço.</p>' : ''}</div>`;
+  return `<div class="copy-list"><div class="copy-head">${ico('colecao', '🃏')} Suas cópias <small>(cada uma é uma carta própria: cor e XP dela · no baralho: ${picked.length}/${MAX_COPIES})</small></div>${[...used, ...box].join('')}${full && !picked.length ? '<p class="hint warn">Baralho cheio: tire uma carta para abrir espaço.</p>' : ''}</div>`;
 }
 
 export function cardDetail(id: string, previewStars?: number) {

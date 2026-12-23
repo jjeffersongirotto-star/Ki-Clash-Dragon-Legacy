@@ -15,11 +15,26 @@ import type { CharacterDef } from './types';
  * - Até a v0.22.0: nível 1..60 (8% por nível), cor +15% e "+" +10% (veja o REGRAS.md).
  */
 
-export const TIER_NAMES: Record<number, string> = { 1: 'Comum', 2: 'Incomum', 3: 'Raro', 4: 'Épico', 5: 'Lendário', 6: 'Mítico' };
+/*
+ * v0.79.0 (pedido do jogador): 5 raridades — o Incomum saiu, junto com o "+" e o "++". A carta só sobe trocando de
+ * raridade (uma barra e um Despertar por raridade). Os códigos continuam os mesmos (1 Comum · 3 Raro · 4 Épico ·
+ * 5 Lendário · 6 Mítico; o 2 não é mais usado), para as habilidades e os saves antigos não mudarem de número.
+ */
+export const TIER_NAMES: Record<number, string> = { 1: 'Comum', 3: 'Raro', 4: 'Épico', 5: 'Lendário', 6: 'Mítico' };
+/** As 5 raridades, em ordem. */
+export const RARITIES = [1, 3, 4, 5, 6] as const;
+/** Próxima raridade (Comum → Raro → Épico → Lendário → Mítico). */
+export const nextRarity = (stars: number) => (stars <= 1 ? 3 : Math.min(6, stars + 1));
+/** Raridade anterior. */
+export const prevRarity = (stars: number) => (stars <= 3 ? 1 : stars - 1);
+/** Posição da raridade (0 Comum … 4 Mítico). */
+export const rarityRank = (stars: number) => (stars <= 1 ? 0 : Math.max(1, Math.min(4, stars - 2)));
+/** Código válido mais perto: o Incomum antigo (2) vira Raro. */
+export const normRarity = (stars: number) => (stars <= 1 ? 1 : stars === 2 ? 3 : Math.min(6, Math.floor(stars)));
 
-/** Degraus por raridade (base, "+", "++") */
-export const STEPS_PER_RARITY = 3;
-export const MAX_STEP = STEPS_PER_RARITY - 1;
+/** v0.79.0: não há mais degraus dentro da raridade ("+" e "++" saíram). */
+export const STEPS_PER_RARITY = 1;
+export const MAX_STEP = 0;
 
 /** Degrau (0, 1 ou 2) de uma carta; aceita o "+" antigo (true = 1) de saves e baralhos antigos. */
 export function stepOf(c: { plus?: number | boolean } | undefined): number {
@@ -29,17 +44,26 @@ export function stepOf(c: { plus?: number | boolean } | undefined): number {
   return Math.max(0, Math.min(MAX_STEP, Math.floor(p)));
 }
 
-/** Nome do degrau, ex.: "Raro", "Raro+" ou "Raro++" */
-export function tierLabel(stars: number, step: number = 0): string {
-  return `${TIER_NAMES[Math.max(1, Math.min(6, stars))]}${'+'.repeat(Math.max(0, Math.min(MAX_STEP, step)))}`;
+/** Nome da raridade, ex.: "Raro" (v0.79.0: sem "+") */
+export function tierLabel(stars: number, _step: number = 0): string {
+  return TIER_NAMES[normRarity(stars)];
 }
 
-/** Índice global do degrau (0 = Comum, 1 = Comum+, 2 = Comum++, 3 = Incomum, ...) */
-export function stepIndex(stars: number, step = 0): number {
-  return (stars - 1) * STEPS_PER_RARITY + Math.max(0, Math.min(MAX_STEP, step));
+/**
+ * ESCALA DE FORÇA (degrau antigo: (raridade − 1) × 3 + degrau, 0 … 17). Continua sendo a régua da escada dos inimigos
+ * (ladderSteps.ts, hardDecks.ts) e do nível das habilidades. v0.79.0: uma carta numa raridade vale o topo antigo dela
+ * ("++"), porque o "+" e o "++" viraram parte do salto de raridade.
+ */
+export function stepIndex(stars: number, _step = 0): number {
+  return (normRarity(stars) - 1) * 3 + 2;
 }
-/** Raridade e degrau a partir do índice global */
-export const fromStepIndex = (i: number) => ({ stars: Math.floor(i / STEPS_PER_RARITY) + 1, plus: i % STEPS_PER_RARITY });
+/** Primeiro degrau da escala em que a raridade aparece (piso de uma carta nos inimigos). */
+export const rarityFloorStep = (stars: number) => (normRarity(stars) <= 1 ? 0 : (normRarity(stars) - 1) * 3);
+/**
+ * Raridade de uma carta inimiga num degrau da escala: até 5 é Comum (o Incomum antigo virou Comum), depois cada 3
+ * degraus uma raridade (6–8 Raro, 9–11 Épico, 12–14 Lendário, 15+ Mítico).
+ */
+export const fromStepIndex = (i: number) => ({ stars: i < 6 ? 1 : Math.min(6, Math.floor(i / 3) + 1), plus: 0 });
 
 /** Crescimento de ataque e vida por degrau (v0.23.0): Mítico base ≈ 10,5× o Comum base. */
 export const STEP_GROWTH = 1.17;
@@ -62,12 +86,13 @@ export function statsBase(def: CharacterDef, stars: number, step = 0): { atk: nu
   // dá +1 de ataque só na raridade máxima da carta (nas outras, o "++" melhora a habilidade). Fora da faixa, a raridade mais perto.
   const b = BALANCE_V2[def.id];
   if (b) {
-    const r = Math.max(b.min, Math.min(b.max, stars));
-    const [atk, hp] = b.stats[r];
-    const g = Math.max(0, Math.min(MAX_STEP, step));
+    const r = Math.max(b.min, Math.min(b.max, normRarity(stars)));
+    const [atk, hp] = b.stats[r] ?? b.stats[b.min];
+    // v0.79.0: sem "+" e "++" — os números da tabela já são os da raridade
+    void step;
     const t2 = TEMP_STATS[def.id]?.[r]; // TEMP card balance editor
     const base = t2 ? { atk: t2.atk, hp: t2.hp } : { atk, hp };
-    return { atk: Math.max(1, base.atk + (g === MAX_STEP && r === b.max ? 1 : 0)), hp: Math.max(1, base.hp + (g >= 1 ? 1 : 0)) };
+    return { atk: Math.max(1, base.atk), hp: Math.max(1, base.hp) };
   }
   const m = statMultiplier(stars, step);
   const t = TEMP_STATS[def.id]?.[stars]; // TEMP card balance editor
@@ -96,9 +121,19 @@ export const STEP_BAR_RATIO = [0.3, 0.6, 1];
  */
 export const STEP_BAR = STEP_BAR_RATIO.map((r) => (r * STEP_BAR_V23.reduce((a, b) => a + b, 0)) / STEP_BAR_RATIO.reduce((a, b) => a + b, 0));
 
-/** XP para encher a barra do degrau (a barra cheia libera o Despertar seguinte; o XP não muda os status). */
-export function stepXp(stars: number, step = 0): number {
-  return Math.round(rarityBaseXp(stars) * STEP_BAR[Math.max(0, Math.min(MAX_STEP, step))]);
+/** Até a v0.78: XP da barra de cada degrau (base, "+", "++") — usado só para converter saves antigos. */
+export function oldStepXp(stars: number, step = 0): number {
+  return Math.round(rarityBaseXp(stars) * STEP_BAR[Math.max(0, Math.min(2, step))]);
+}
+/**
+ * v0.79.0: XP da barra de cada raridade (a barra cheia libera o Despertar para a próxima). Do Raro para cima é a soma
+ * dos 3 degraus antigos daquela raridade; o Comum fica em 9.000 (decisão do jogador: o 1º Despertar sai por volta da
+ * fase 3 a 4 do Fácil).
+ */
+export const RARITY_BAR: Record<number, number> = { 1: 9000, 3: 45341, 4: 140828, 5: 437381, 6: 0 };
+/** XP para encher a barra da raridade (o XP não muda os status). */
+export function stepXp(stars: number, _step = 0): number {
+  return RARITY_BAR[normRarity(stars)] ?? 0;
 }
 
 /** v0.24.0: converte a barra de uma carta da v0.23.0 mantendo a MESMA fração de progresso no degrau. */
@@ -151,32 +186,34 @@ export function feedXp(card: OwnedCard, amount: number): { filled: boolean; wast
   return { filled: !was && card.xp >= cap, wasted: Math.max(0, total - cap) };
 }
 
-/** Essências do Despertar: base → "+" = 4 × raridade · "+" → "++" = 5 × raridade · "++" → próxima raridade = 6 × raridade. */
-export function ascendCostFor(stars: number, step = 0): number {
-  return stars * (4 + Math.max(0, Math.min(MAX_STEP, step)));
+/** Até a v0.78: Essências de cada degrau (base → "+" = 4 × raridade, → "++" = 5 ×, → próxima = 6 ×). Só para saves. */
+export const oldAscendCost = (stars: number, step = 0) => stars * (4 + Math.max(0, Math.min(2, step)));
+/** v0.79.0: Essências do Despertar de cada raridade (Comum → Raro 30 · Raro → Épico 45 · Épico → Lendário 60 · Lendário → Mítico 75). */
+export const RARITY_ESSENCES: Record<number, number> = { 1: 30, 3: 45, 4: 60, 5: 75, 6: 0 };
+export function ascendCostFor(stars: number, _step = 0): number {
+  return RARITY_ESSENCES[normRarity(stars)] ?? 0;
 }
 
 export function ascendCost(card: { stars: number; plus?: number | boolean }): number {
   return ascendCostFor(card.stars, stepOf(card));
 }
 
-/** Já está no último degrau (raridade máxima com "++")? */
+/** Já está na raridade máxima da carta? */
 export function isMaxTier(card: { charId: string; stars: number; plus?: number | boolean }): boolean {
-  return card.stars >= getChar(card.charId).maxStars && stepOf(card) >= MAX_STEP;
+  return card.stars >= getChar(card.charId).maxStars;
 }
 
 /** Próximo degrau do Despertar (ou null no topo). */
 export function nextTier(card: { charId: string; stars: number; plus?: number | boolean }): { stars: number; plus: number } | null {
   if (isMaxTier(card)) return null;
-  const st = stepOf(card);
-  return st < MAX_STEP ? { stars: card.stars, plus: st + 1 } : { stars: card.stars + 1, plus: 0 };
+  return { stars: nextRarity(card.stars), plus: 0 };
 }
 
 export function canAscend(card: OwnedCard): boolean {
   return barFull(card);
 }
 
-/** Despertar: sobe 1 degrau (base → "+" → "++" → próxima raridade). Exige a barra cheia e as Essências; a barra zera. */
+/** Despertar: sobe para a próxima raridade. Exige a barra cheia e as Essências; a barra zera. */
 export function ascend(card: OwnedCard, essences: number): { ok: boolean; cost: number } {
   const cost = ascendCost(card);
   if (!canAscend(card) || essences < cost) return { ok: false, cost };
@@ -218,7 +255,6 @@ export function migrateOldCard(old: { charId: string; level?: number; xp?: numbe
  */
 export const XP_ITEMS = [
   { id: 'orbe1', rarity: 1, name: 'Orbe Comum', xp: 100, icon: '🔮' },
-  { id: 'orbe2', rarity: 2, name: 'Orbe Incomum', xp: 250, icon: '🔮' },
   { id: 'orbe3', rarity: 3, name: 'Orbe Raro', xp: 400, icon: '🔮' },
   { id: 'orbe4', rarity: 4, name: 'Orbe Épico', xp: 800, icon: '🔮' },
   { id: 'orbe5', rarity: 5, name: 'Orbe Lendário', xp: 1500, icon: '🔮' },
@@ -226,10 +262,45 @@ export const XP_ITEMS = [
 ] as const;
 export type XpItemId = (typeof XP_ITEMS)[number]['id'];
 export type OrbBag = Partial<Record<XpItemId, number>>;
-export const orbXp = (id: XpItemId) => XP_ITEMS.find((o) => o.id === id)!.xp;
+export const orbXp = (id: XpItemId) => XP_ITEMS.find((o) => o.id === id)?.xp ?? 0;
+/** v0.79.0: Orbe da raridade (o Incomum saiu: pede-se o Raro no lugar). */
+export const orbOf = (stars: number) => `orbe${normRarity(Math.max(1, Math.min(6, stars)))}` as XpItemId;
+/** v0.79.0: XP de um Orbe Incomum antigo (saiu do jogo; os que o jogador tinha viram outros Orbes com o mesmo XP). */
+export const LEGACY_ORB2_XP = 250;
 /** XP total de um conjunto de Orbes */
 export const bagXp = (bag: OrbBag) => Object.entries(bag).reduce((n, [id, k]) => n + orbXp(id as XpItemId) * (k ?? 0), 0);
 /** v0.22.0: conversão sem perder XP — 📜 Pergaminho → Orbe Comum, 💎 Cristal → Orbe Raro, 🔮 antigo → Orbe Lendário */
 export const LEGACY_ITEM_TO_ORB: Record<string, XpItemId> = { pergaminho: 'orbe1', cristal: 'orbe3', orbe: 'orbe5' };
 /** XP por jogar (v0.22.0): todo o baralho ganha isto ao VENCER jogando a fase (derrota e Repetir não dão). */
 export const playXp = (stageId: number) => 15 + 5 * stageId;
+
+/**
+ * v0.79.0 — conversão de uma carta salva antes das 5 raridades (pedido do jogador: ninguém desce de cor e o que foi
+ * pago nos degraus "+" e "++" volta):
+ * - Incomum (2) vira Raro (3), também nas cartas que agora nascem Comum (a carta Incomum já pagou o Comum inteiro);
+ * - o XP já colocado na raridade (barras dos degraus vencidos + barra atual) vai para a barra nova; na raridade máxima
+ *   da carta (sem barra) ele volta como XP (Orbes);
+ * - as Essências e os itens gastos no "+" e no "++" voltam (`refundSteps`, itens em gear.ts).
+ * `oldPlus` = degrau antigo (0, 1, 2).
+ */
+export function migrateCard079(old: { charId: string; xp?: number; stars: number; plus?: number | boolean }): { card: OwnedCard; xpBack: number; essences: number; oldStars: number; oldPlus: number } {
+  const def = getChar(old.charId);
+  const oldStars = Math.max(1, Math.min(6, Math.floor(old.stars) || def.minStars));
+  const p = old.plus === true ? 1 : typeof old.plus === 'number' && Number.isFinite(old.plus) ? Math.max(0, Math.min(2, Math.floor(old.plus))) : 0;
+  const stars = Math.max(def.minStars, Math.min(def.maxStars, normRarity(oldStars)));
+  let spent = Math.max(0, Math.floor(old.xp ?? 0));
+  let essences = 0;
+  for (let k = 0; k < p; k++) {
+    spent += oldStepXp(oldStars, k);
+    essences += oldAscendCost(oldStars, k);
+  }
+  const card: OwnedCard = { charId: old.charId, xp: 0, stars, plus: 0 };
+  let xpBack = 0;
+  if (isMaxTier(card)) xpBack = spent;
+  else {
+    const cap = cardBarXp(card);
+    card.xp = Math.min(cap, spent);
+    xpBack = spent - card.xp;
+  }
+  return { card, xpBack, essences, oldStars, oldPlus: p };
+}

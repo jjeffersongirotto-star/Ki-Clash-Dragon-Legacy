@@ -10,7 +10,7 @@ import { GEAR_BY_ID, GEAR_MAX_RARITY, addGear, type GearBag } from './gear';
 import type { XpItemId } from './progression';
 
 export const GEAR_PRICE: Record<number, number> = { 1: 40, 2: 100, 3: 250, 4: 600, 5: 1500 };
-export const ORB_PRICE: Record<XpItemId, number> = { orbe1: 30, orbe2: 75, orbe3: 120, orbe4: 240, orbe5: 450, orbe6: 900 };
+export const ORB_PRICE: Record<XpItemId, number> = { orbe1: 30, orbe3: 120, orbe4: 240, orbe5: 450, orbe6: 900 };
 
 export type BuyResult = { ok: true; cost: number } | { ok: false; cost: number; reason: 'ouro' | 'invalido' };
 

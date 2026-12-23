@@ -31,7 +31,8 @@ export const RACE_INFO: Record<Race, { label: string; icon: string; color: strin
 
 /** Cor da carta pelo TIER (campo `stars`, 1..6). v0.10: não há mais estrelas — o nome do tier é TIER_NAMES em progression.ts */
 export const STAR_COLORS: Record<number, { color: string; glow: string; label: string }> = {
-  1: { color: '#9aa3ad', glow: '#d0d6dd', label: 'cinza' },
+  // v0.79.0 (pedido do jogador): o Comum é verde (o cinza saiu junto com o Incomum)
+  1: { color: '#3fbf5f', glow: '#8dffab', label: 'verde' },
   2: { color: '#3fbf5f', glow: '#8dffab', label: 'verde' },
   3: { color: '#2f8fff', glow: '#9ccaff', label: 'azul' },
   4: { color: '#a24dff', glow: '#d6adff', label: 'roxo' },
