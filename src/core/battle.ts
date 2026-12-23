@@ -656,6 +656,16 @@ export function attack(state: BattleState, ctx: Ctx, u: Unit, target: Unit | 'he
     if (dist >= 2) atk += pw(u, 'olhoAguia');
     if (hasRangeBonus(target)) atk += pw(u, 'cacaMagos');
     if (target.hp >= target.maxHp) atk += pw(u, 'surpresa');
+    // v0.79.0: Estilhaçar (+X em quem está congelado, lento ou atordoado)
+    if (isHindered(target)) atk += pw(u, 'estilhacar');
+    // v0.79.0: Banquete Tóxico (+X em quem está envenenado, queimando ou sangrando; cura 1)
+    if (u.abilities.includes('banqueteToxico') && (effectOf(target, 'veneno') || effectOf(target, 'queimadura') || effectOf(target, 'sangramento'))) {
+      atk += pw(u, 'banqueteToxico');
+      if (u.hp < u.maxHp) {
+        u.hp += 1;
+        ctx.emit(state, { type: 'heal', uid: u.uid, amount: 1, text: `  🦂 ${nameOf(u)} se alimenta do veneno e recupera 1.` });
+      }
+    }
   }
   // v0.30.0: Golpe pelas Costas (+1 em quem está atrás, na mesma fileira) e Golpe Crítico (dobro)
   const behind = target.row === u.row && (target.col - u.col) * dir(u.side) < 0;
@@ -833,6 +843,29 @@ function onHit(state: BattleState, ctx: Ctx, u: Unit, t: Unit, secondary: boolea
   }
 }
 
+/**
+ * v0.79.0: Contágio — com alguém do outro lado que tenha a habilidade em campo, a maldição de quem cai passa para o
+ * inimigo mais próximo dele; com a variação da Pira, as queimaduras passam para todos os vizinhos (até 3 em cada).
+ */
+function spreadContagion(state: BattleState, ctx: Ctx, victim: Unit) {
+  const holders = state.units.filter((a) => a.hp > 0 && a.side !== victim.side && a.abilities.includes('contagio'));
+  if (!holders.length) return;
+  const curse = victim.effects?.find((e) => e.kind === 'maldicao' && e.turns > 0);
+  const near = (a: Unit) => Math.max(Math.abs(a.row - victim.row), Math.abs(a.col - victim.col));
+  const mates = state.units.filter((a) => a !== victim && a.hp > 0 && a.side === victim.side);
+  if (curse) {
+    const next = mates.sort((a, b) => near(a) - near(b))[0];
+    if (next) {
+      ctx.emit(state, { type: 'effect', uid: next.uid, kind: 'habilidade', text: `🦠 A maldição de ${nameOf(victim)} passa para ${nameOf(next)}.` });
+      addEffect(state, ctx, next, 'maldicao', curse.amount, curse.turns);
+    }
+  }
+  const burn = victim.effects?.find((e) => e.kind === 'queimadura' && e.turns > 0);
+  if (burn && holders.some((h) => hasTweak(h.charId, 'contagioFogo'))) {
+    for (const n of mates.filter((a) => near(a) <= 1)) addEffect(state, ctx, n, 'queimadura', burn.amount, burn.turns, 3);
+  }
+}
+
 function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
   victim.hp = 0;
   state.units = state.units.filter((x) => x !== victim);
@@ -841,6 +874,7 @@ function kill(state: BattleState, ctx: Ctx, victim: Unit, killer?: Unit) {
   const st = state.stats?.[enemyOf(victim.side)];
   if (st && !victim.isMinion) st.kills++;
   ctx.emit(state, { type: 'death', uid: victim.uid, text: `✖ ${nameOf(victim)} foi derrotado.` });
+  spreadContagion(state, ctx, victim);
   // v0.30.0: Ressurreição guarda as cartas derrotadas; Fúria e Vingança somam ataque; Explosão ao morrer
   if (!victim.isMinion && victim.card && !(killer && killer.abilities.includes('golpeFinal'))) ((state.fallen ??= { player: [], enemy: [] })[victim.side] ??= []).push({ ...victim.card });
   // v0.64.5: Vampirismo da Vharga — ao derrotar um inimigo, cura toda a vida
@@ -932,10 +966,37 @@ function healRow(state: BattleState, ctx: Ctx, u: Unit) {
   const hurt = state.units
     .filter((a) => a !== u && a.side === u.side && a.hp > 0 && a.row === u.row && a.hp < a.maxHp)
     .sort((a, b) => b.maxHp - b.hp - (a.maxHp - a.hp) || a.hp - b.hp)[0];
-  if (!hurt) return;
+  const over = u.abilities.includes('curaTransbordante') ? pw(u, 'curaTransbordante') : 0;
+  if (!hurt) {
+    // v0.79.0: Cura Transbordante — sem ninguém ferido, 1 de escudo no aliado mais à frente da fileira
+    if (over) {
+      const front = state.units.filter((a) => a !== u && a.side === u.side && a.hp > 0 && a.row === u.row).sort((a, b) => (b.col - a.col) * dir(u.side))[0];
+      if (front) overflowShield(state, ctx, front, 1, over);
+    }
+    return;
+  }
   const h = Math.min(amount, hurt.maxHp - hurt.hp);
   hurt.hp += h;
   ctx.emit(state, { type: 'heal', uid: hurt.uid, amount: h, text: `🍃 ${nameOf(u)} cura ${nameOf(hurt)} em ${h}.` });
+  // v0.79.0: Cura Transbordante — a cura que sobra vira escudo (até o teto)
+  if (over && amount > h) overflowShield(state, ctx, hurt, amount - h, over);
+}
+
+/** v0.79.0: escudo da Cura Transbordante — soma no escudo do aliado sem passar de `cap`. */
+function overflowShield(state: BattleState, ctx: Ctx, a: Unit, amount: number, cap: number) {
+  const cur = effectOf(a, 'escudo')?.amount ?? 0;
+  const add = Math.min(amount, Math.max(0, cap - cur));
+  if (add > 0) addEffect(state, ctx, a, 'escudo', add, 99);
+}
+
+/** v0.79.0: Pouso Pesado — ao cair de um Salto, X de dano físico em cada inimigo ao redor (a resistência reduz). */
+function heavyLanding(state: BattleState, ctx: Ctx, u: Unit) {
+  const v = u.abilities.includes('pousoPesado') ? pw(u, 'pousoPesado') : 0;
+  if (!v) return;
+  const near = state.units.filter((e) => e.side !== u.side && e.hp > 0 && Math.abs(e.row - u.row) <= 1 && Math.abs(e.col - u.col) <= 1);
+  if (!near.length) return;
+  ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `💥 ${nameOf(u)} cai pesado no meio dos inimigos!` });
+  for (const e of near) if (e.hp > 0) applyDamage(state, ctx, e, computeDamage(v, 'fisico', e), 'fisico', { side: u.side, unit: u }, ' 💥');
 }
 
 /** Golpe completo de uma unidade: alvo principal + efeitos de habilidade. */
@@ -1132,6 +1193,8 @@ export function act(state: BattleState, ctx: Ctx, u: Unit) {
   if (t && canLeapOver(state, u, t)) {
     // Salto Vendaval (v0.15.2/v0.15.4): salta por cima do inimigo da frente e ataca com investida ao cair
     const jumped = moveUnit(state, ctx, u, { leapFront: true });
+    if (jumped) heavyLanding(state, ctx, u);
+    if (u.hp <= 0 || state.winner || !state.units.includes(u)) return;
     t = findTarget(state, u);
     if (t) strikeTurn(state, ctx, u, t, (jumped ? pw(u, 'salto') : 0) + bonus0);
     return;
@@ -1142,6 +1205,7 @@ export function act(state: BattleState, ctx: Ctx, u: Unit) {
   }
   const jumped = moveUnit(state, ctx, u, moveOpts);
   bleedOnMove();
+  if (jumped && u.hp > 0) heavyLanding(state, ctx, u);
   if (u.hp <= 0 || state.winner || !state.units.includes(u)) return;
   t = findTarget(state, u);
   if (t) strikeTurn(state, ctx, u, t, (jumped ? pw(u, 'salto') : 0) + bonus0);
@@ -1293,6 +1357,16 @@ export function deploy(state: BattleState, side: Side, handIndex: number, row: n
 
 /** v0.30.0: habilidades ao entrar em campo — Escudo de Entrada e Clone. */
 export function onEnter(state: BattleState, ctx: Ctx, u: Unit) {
+  // v0.79.0: Atraso — a carta de personagem da mão inimiga com menos espera espera X a mais
+  const late = u.abilities.includes('atraso') ? pw(u, 'atraso') : 0;
+  if (late) {
+    const foeHand = (state.decks[enemyOf(u.side)]?.hand ?? []).filter((h) => !isSpell(h.charId));
+    const soon = foeHand.sort((a, b) => waitOf(a) - waitOf(b))[0];
+    if (soon) {
+      soon.wait = waitOf(soon) + late;
+      ctx.emit(state, { type: 'effect', uid: u.uid, kind: 'habilidade', text: `⏳ ${nameOf(u)} atrasa ${getChar(soon.charId).name}: +${late} de espera.` });
+    }
+  }
   // v0.67.0: Preparação — a carta da mão com mais espera perde X rodadas
   const prep = pw(u, 'preparacao');
   if (prep) {

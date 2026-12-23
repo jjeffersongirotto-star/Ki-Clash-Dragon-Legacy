@@ -48,7 +48,15 @@ export function allyBuff(state: BattleState, u: Unit): number {
   let g = 0;
   for (const a of state.units)
     if (a !== u && a.hp > 0 && a.side === u.side && a.row === u.row && a.abilities.includes('gritoGuerra')) g = Math.max(g, pw(a, 'gritoGuerra'));
-  return b + g + raceAuraAtk(state, u) + raceCountAtk(state, u);
+  return b + g + raceAuraAtk(state, u) + raceCountAtk(state, u) + mixedPactAtk(state, u);
+}
+
+/** v0.79.0: Pacto Misto — +1 de ataque por raça diferente da dele entre os aliados em campo (até o valor da habilidade). */
+export function mixedPactAtk(state: BattleState, u: Unit): number {
+  if (!u.abilities.includes('pactoMisto')) return 0;
+  const own = CHAR_BY_ID[u.charId]?.race;
+  const races = new Set(state.units.filter((a) => a !== u && a.hp > 0 && a.side === u.side && !a.isMinion).map((a) => CHAR_BY_ID[a.charId]?.race).filter((r) => r && r !== own));
+  return Math.min(pw(u, 'pactoMisto'), races.size);
 }
 
 /** v0.75.0: habilidades que contam a raça (Disciplina, Constelação…) — +1 de ataque a cada `power` outros aliados da raça. */

@@ -115,6 +115,13 @@ export const ABILITY_INFO: Record<AbilityId, { g: AbilityGroup; b: string }> = {
   escudoGrupo: { g: H, b: 'Ao entrar, dá escudo aos aliados vizinhos' },
   redeReparos: { g: H, b: 'Conserta um pouco da vida dos Androides aliados a cada turno' },
   tempestadeArcana: { g: L, b: 'De tempos em tempos causa dano mágico em todos os inimigos' },
+  pousoPesado: { g: P, b: 'Ao cair do Salto, causa dano em volta' },
+  curaTransbordante: { g: H, b: 'A cura que sobra vira escudo' },
+  estilhacar: { g: H, b: 'Bate mais forte em quem está congelado, lento ou atordoado' },
+  banqueteToxico: { g: P, b: 'Bate mais forte em quem está envenenado, queimando ou sangrando, e se cura' },
+  contagio: { g: H, b: 'A maldição de quem cai passa para outro inimigo' },
+  atraso: { g: H, b: 'Ao entrar, atrasa uma carta da mão inimiga' },
+  pactoMisto: { g: H, b: 'Ganha ataque com aliados de outras raças' },
 } as Record<AbilityId, { g: AbilityGroup; b: string }>;
 export const groupOf = (id: string): AbilityGroup => ABILITY_INFO[id as AbilityId]?.g ?? 'hibrido';
 export const blurbOf = (id: string): string => ABILITY_INFO[id as AbilityId]?.b ?? '';

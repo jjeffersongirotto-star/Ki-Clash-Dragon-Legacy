@@ -38,7 +38,9 @@ export interface BalanceEntry {
 }
 
 /** Variações de habilidade só de uma carta. */
-export type CardTweak = 'couracaMagica' | 'execucao13' | 'predadorVidaCheia' | 'emboscadaComAliado' | 'retaguardaSemPerfurar' | 'furiaSemLimite' | 'vampirismoTotal' | 'inabalavelSemMagia' | 'explosaoCell';
+export type CardTweak = 'couracaMagica' | 'execucao13' | 'predadorVidaCheia' | 'emboscadaComAliado' | 'retaguardaSemPerfurar' | 'furiaSemLimite' | 'vampirismoTotal' | 'inabalavelSemMagia' | 'explosaoCell'
+  // v0.79.0: Contágio da Pira — as queimaduras de quem cai passam para todos os inimigos vizinhos (até 3 em cada)
+  | 'contagioFogo';
 /** A unidade/carta tem essa variação? */
 export const hasTweak = (charId: string, t: CardTweak) => !!BALANCE_V2[charId]?.tweaks?.includes(t);
 

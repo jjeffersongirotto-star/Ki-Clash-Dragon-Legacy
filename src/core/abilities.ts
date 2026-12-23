@@ -727,6 +727,14 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 2 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
   redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
   tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
+  // v0.79.0: habilidades novas de Lendário e Mítico (pedido do jogador: a raridade muda o papel da carta)
+  pousoPesado: { id: 'pousoPesado', name: 'Pouso Pesado', description: 'Ao cair de um Salto, causa dano em cada inimigo ao redor.', icon: '💥' },
+  curaTransbordante: { id: 'curaTransbordante', name: 'Cura Transbordante', description: 'A cura que sobra vira escudo no aliado.', icon: '🫧' },
+  estilhacar: { id: 'estilhacar', name: 'Estilhaçar', description: 'Causa mais dano em quem está congelado, lento ou atordoado.', icon: '🧊' },
+  banqueteToxico: { id: 'banqueteToxico', name: 'Banquete Tóxico', description: 'Causa mais dano em quem está envenenado, queimando ou sangrando, e se cura.', icon: '🦂' },
+  contagio: { id: 'contagio', name: 'Contágio', description: 'Quando um inimigo amaldiçoado cai, a maldição passa para o inimigo mais próximo.', icon: '🦠' },
+  atraso: { id: 'atraso', name: 'Atraso', description: 'Ao entrar em campo, a carta da mão inimiga mais perto de entrar espera 1 rodada a mais.', icon: '⏳' },
+  pactoMisto: { id: 'pactoMisto', name: 'Pacto Misto', description: 'Ganha ataque para cada raça diferente da dela entre os aliados em campo.', icon: '🤝' },
   pulsoVital: {
     id: 'pulsoVital',
     name: 'Pulso Vital',
@@ -833,6 +841,14 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 2 rodadas (a primeira ao agir pela 1ª vez), puxa o inimigo de maior ataque no seu alcance para a casa livre logo à frente dos seus aliados daquela fileira; depois ataca normalmente.' },
   redeReparos: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno, todos os Androides aliados em campo (inclusive ele) recuperam ${v} de vida.` },
   tempestadeArcana: { v: [1, 1, 1, 1, 1, 2], text: (v) => `A cada 3 rodadas (a primeira ao agir pela 1ª vez), causa ${v} de dano mágico em todos os inimigos em campo.` },
+  // v0.79.0
+  pousoPesado: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Ao cair de um Salto, causa ${v} de dano físico em cada inimigo ao redor (inclusive diagonais e a outra fileira); depois ataca normalmente.` },
+  curaTransbordante: { v: [2, 2, 2, 2, 2, 2], text: (v) => `A cura que sobra (o aliado já fica com a vida cheia) vira escudo nele, até ${v}. Sem ninguém ferido na fileira, dá 1 de escudo ao aliado mais à frente dela.` },
+  estilhacar: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Causa +${v} de dano em quem está congelado, lento ou atordoado.` },
+  banqueteToxico: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Causa +${v} de dano em quem está envenenado, queimando ou sangrando, e recupera 1 de vida.` },
+  contagio: { text: () => 'Quando um inimigo amaldiçoado cai, a maldição dele passa para o inimigo mais próximo (uma vez por inimigo; a maldição não soma).' },
+  atraso: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Ao entrar em campo, a carta de personagem da mão inimiga com menos espera espera ${v} rodada a mais.` },
+  pactoMisto: { v: [2, 2, 2, 2, 2, 2], text: (v) => `Ganha +1 de ataque para cada raça diferente da dela entre os aliados em campo (até +${v}).` },
 };
 for (const [id, t] of Object.entries(V65_TABLE) as [AbilityId, V65][]) {
   const a = ABILITIES[id];
@@ -957,6 +973,13 @@ const SHORT: Partial<Record<AbilityId, (v: number, s: number) => string>> = {
   redeReparos: (v) => `Androides aliados recuperam ${v} de vida a cada turno.`,
   escudoGrupo: (v) => `Ao entrar, os aliados vizinhos ganham um escudo de ${v}.`,
   tempestadeArcana: (v) => `A cada 3 rodadas, causa ${v} de dano em todos os inimigos.`,
+  pousoPesado: (v) => `Ao cair do Salto, causa ${v} em cada inimigo ao redor.`,
+  curaTransbordante: (v) => `A cura que sobra vira escudo (até ${v}).`,
+  estilhacar: (v) => `+${v} de dano em quem está congelado, lento ou atordoado.`,
+  banqueteToxico: (v) => `+${v} de dano em quem está envenenado, queimando ou sangrando; cura 1.`,
+  contagio: () => 'Quando um inimigo amaldiçoado cai, a maldição passa para o inimigo mais próximo.',
+  atraso: (v) => `Ao entrar, a carta inimiga mais perto de entrar espera ${pl(v, 'rodada')} a mais.`,
+  pactoMisto: (v) => `+1 de ataque por raça diferente entre os aliados (até +${v}).`,
 };
 for (const [id, [one, many]] of Object.entries(RACE_ONE)) SHORT[id as AbilityId] = (v) => (v > 1 ? `+1 de ataque a cada 2 aliados ${many} em campo.` : `+1 de ataque a cada aliado ${one} em campo.`);
 for (const [id, who] of Object.entries(RACE_HAND)) SHORT[id as AbilityId] = (v) => `Ao entrar, as cartas ${who} da mão esperam ${pl(v, 'rodada')} a menos.`;
