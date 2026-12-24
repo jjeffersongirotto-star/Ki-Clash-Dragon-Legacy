@@ -12,7 +12,8 @@ Pedidos do jogador (propostas do Balanceador, da Economia e do Revisor, conferid
 - **Feitiços** nascem Comum e vão até Épico. **Orbe Incomum** saiu. **Tutorial** dá o primeiro Despertar de um personagem.
 - **Quem já jogava não perde nada:** Incomum vira Raro, o XP vai para a barra nova, e as Essências e os itens gastos no "+" e no "++" voltam; Orbes Incomum e itens cinza viram outros com o mesmo valor.
 - **Histórias** corrigidas: Lyra, Bufo, Ghul, Drakon, Isel, Orun, Vex-4, Lethe, Velka e Dorian.
-- **Fases:** baralhos do Normal e do Difícil gerados de novo e as 300 fases ajustadas uma vez só, no fim.
+- **Fases:** baralhos do Normal e do Difícil gerados de novo e as 300 fases ajustadas na simulação (4 jogadores) para as raridades novas. As 10 primeiras do Fácil não mudam.
+- **Ícone do Atraso** espelhado (a seta aponta para trás).
 
 ## [0.78.0] — 19/12/2026 · Ataques misturados, tanques revisados e Vorax como o "Cell"
 Pedidos do jogador (análise carta por carta, revisada pelo agente Balanceador):
