@@ -161,6 +161,8 @@ A partir do **turno 8**, todas as unidades dos dois lados ganham **+1 de ataque*
 | ☠️ | Necromante | Vorax, Yume Caçadora, Cria Sombria |
 
 ## 10. Raridades (tiers) e o degrau "+"
+> **v0.79.0:** são **5 raridades** (Comum verde, Raro, Épico, Lendário, Mítico): o **Incomum saiu**, junto com o **"+" e o "++"**. Veja a seção **"5 raridades, sem Incomum e sem '+'/'++' (v0.79.0)"**. O texto abaixo é histórico.
+
 > **v0.23.0:** cada raridade agora tem **3 degraus** (base, **"+"** e **"++"**) e a carta **não tem mais nível**. O "+" não é mais um bônus de +10% num status só: cada degrau dá +17% de ataque e de vida. Veja a **seção 22**. O texto abaixo vale **até a v0.22.0**.
 
 > **v0.21.0 — nome:** o jogo agora chama o tier da carta de **raridade** (Comum, Incomum, Raro, Épico, Lendário, Mítico) em todas as telas. Cada raridade continua sendo mostrada por uma **cor**. Nas seções escritas antes da v0.21.0, "cor da carta" quer dizer **raridade**.
@@ -778,6 +780,8 @@ Vitória ao chegar, fases 1 a 10:
 
 ## 22. Carta sem nível: degraus "+" e "++" (v0.23.0)
 ### Raridade e degrau
+> **v0.79.0:** os degraus "+" e "++" saíram; a carta só sobe trocando de raridade (seção da v0.79.0).
+
 - A carta **não tem mais nível numerado** (acabou o "Nv." e o nível 60/65). Cada **raridade** tem **3 degraus**: **base → "+" → "++"** → próxima raridade. Ex.: Raro → Raro+ → Raro++ → Épico.
 - O **topo** de cada personagem é a **raridade máxima "++"** (ex.: quem vai até Épico termina em **Épico++**).
 - Na carta, a **estrela dourada** do canto (antes o nível) mostra o **degrau**: **"+"** ou **"++"**; no degrau base ela não aparece. O nome da raridade na carta também mostra o degrau (ex.: **Raro++**).
@@ -1971,6 +1975,35 @@ Detalhes carta por carta em `docs/balanceamento-v3.md`, por raça em `docs/balan
   - `COPIADOR_MAX = 2`: Copiador, personagens diferentes, +1 de ataque por cópia.
   - `FOLD_EVERY = 2`: Dobra Espacial, rodadas.
 - Golpe pelas Costas 2,2,2,3,3,3: em quem está atrás dele na fileira ou vizinho de outro aliado dele. Maré Implacável 3,3,4,4,5,5. Instinto Predador 2,2,2,3,3,3.
+
+### 5 raridades, sem Incomum e sem "+"/"++" (v0.79.0)
+Pedido do jogador: deixar a evolução mais simples e cada raridade mais marcante.
+- **Raridades:** Comum (verde) · Raro (azul) · Épico (roxo) · Lendário (laranja) · Mítico (vermelho). O Incomum saiu; o Comum passou a ser verde.
+- **Sem degraus:** a carta só sobe trocando de raridade, com **uma barra de XP e um Despertar por raridade**. O que o "+" (vida) e o "++" (ataque no topo) davam virou parte do salto de raridade.
+- **Até onde cada carta vai:** toda carta sobe até **Lendário**; as que já chegavam a Mítico continuam sendo as únicas que chegam lá (52). Quem nasce Comum ou Raro vai até Lendário; quem nasce Épico ou Lendário chega a Mítico.
+- **As 25 que nasciam Incomum:** nascem Comum Lyra, Yuna, Orun, Thessa, Zynna, Kraz-9, Cryo-6, Isel, Bufo, Ghul e Lethe; nascem Raro Aiko, Gorath, Mei, Yume, Tobi, Akemi, Rin, Velka, Vex-4, Bastion-2, Dorian, Cador, Lamenta e Drakon. Ficam 35 que nascem Comum e 33 que nascem Raro.
+- **Números:** cada carta tem ataque e vida próprios em cada raridade da faixa nova, conferidos carta por carta (a mesma carta sempre melhora; quem nasce numa raridade acima vale mais, na maioria dos casos, que quem evoluiu até ali). Gorath: espera 2. Valores em `BALANCE_V2`.
+- **Habilidades:** os valores por raridade perderam a posição do Incomum. Tambor, Chamado da Matilha e Preparo Estelar ficam em 1 até o Lendário (2 só no Mítico). Sede Eterna drena 2 no Lendário e 3 no Mítico.
+- **Barra e Despertar:** Comum → Raro 9.000 de XP e 30 Essências · Raro → Épico 45.341 e 45 · Épico → Lendário 140.828 e 60 · Lendário → Mítico 437.381 e 75.
+- **Itens:** 4 cores (verde Comum, azul Raro, roxo Épico, laranja Lendário); o cinza saiu. O Despertar pede **12 itens**: metade da cor da carta e metade da cor de cima (Comum → Raro: 12 verdes; Lendária e Mítica: só laranja). A primeira região do Fácil dá só verde. Fusão: azul 10, roxo 20, laranja 40 Essências (o verde não tem fusão). Loja: verde 100, azul 250, roxo 600, laranja 1.500 de Ouro.
+- **Banner:** Comum 56 · Raro 35 · Épico 8 · Lendário 0,8 · Mítico 0,2 em cada 100. No Comum, 1 carta em 5 é feitiço. **Recompensa do rival:** Comum 38 · Raro 42 · Épico 15 · Lendário 4 · Mítico 1.
+- **Feitiços:** nascem Comum (com os números do antigo Incomum) e sobem até Épico (4 cópias = Raro, 7 = Épico).
+- **Orbes:** o Orbe Incomum saiu; os outros têm o mesmo XP e o mesmo preço.
+- **Tutorial:** dá o bastante para 1 personagem fazer o primeiro Despertar (9.000 de XP, 30 Essências e 12 verdes).
+- **Quem já tinha o jogo:** nenhuma carta desce de cor. Incomum vira Raro (também nas que agora nascem Comum). O XP colocado na raridade vai para a barra nova (na raridade máxima, volta em Orbes). As Essências e os itens gastos nos degraus "+" e "++" voltam. Cópias guardadas Incomum viram Raro; Orbes Incomum viram outros Orbes com o mesmo XP; itens cinza viram verdes, 1 por 1.
+- **Inimigos:** a escala de força dos inimigos continua em degraus (0 a 17): até o degrau 5 as cartas inimigas são Comuns, depois cada 3 degraus uma raridade; as cartas do rival se espalham ±1,5 degrau em volta do da fase. Os baralhos do Normal e do Difícil foram gerados de novo, e as 300 fases foram ajustadas uma vez só, no fim.
+
+### Habilidades novas de Lendário e Mítico (v0.79.0)
+Pedido do jogador: cada raridade muda o papel da carta. A força da habilidade nova segue a raridade de nascimento (Comum e Raro: algo simples; Épico: um pouco melhor; Lendário: algo que quebra uma regra). 41 das 120 cartas mudam; as outras já ficam mais fortes sozinhas no Lendário (corte duplo, habilidades de raça, Veneno 2…).
+- **Pouso Pesado** (Riku, Thessa — Lendário): ao cair de um Salto, 1 de dano físico em cada inimigo ao redor; depois ataca normalmente.
+- **Cura Transbordante** (Sora, Medi-3 — Lendário): a cura do Sopro que sobra vira escudo no aliado (até 2); sem ninguém ferido na fileira, 1 de escudo no aliado mais à frente.
+- **Estilhaçar** (Suri, Morv — Lendário): +1 de dano em quem está congelado, lento ou atordoado.
+- **Banquete Tóxico** (Ghul no Lendário, +1; Skarr no Mítico, +2): mais dano em quem está envenenado, queimando ou sangrando, e se cura 1.
+- **Contágio** (Emi no Lendário; Kaela e Pira no Mítico): quando um inimigo amaldiçoado cai, a maldição passa para o inimigo mais próximo; na Pira, as queimaduras de quem cai também passam para todos os vizinhos (até 3 em cada).
+- **Atraso** (Omega-9 no Mítico, no lugar da Barreira): ao entrar em campo, a carta de personagem da mão inimiga com menos espera espera 1 rodada a mais.
+- **Pacto Misto** (Mímesis no Mítico, no lugar da Investida): +1 de ataque por raça diferente da dela entre os aliados em campo (até +2).
+- **Habilidades que já existiam, no Lendário:** Ren Caça-Conjuradores · Hana Precisão · Taro Escudo de Entrada · Yuna e Pip Purificar · Toru Guarda · Cryo-6 e Orun Congelar · Lyra Feixe Perfurante · Quorr Provocar · Bram Barreira · Grub Sangramento · Bufo Perfurar · Ossian e Echo-5 Golpe Atravessado · Grav Renascer · Lethe e Nalia Olho de Águia · Wex Maldição · Tobi Grito de Guerra · Spike-11 Ombrada · Varo Reflexo · Dorian Sopro · Fenra Chamado da Matilha · Spindra Veneno. **No Mítico:** Nhyra Evasão · Krag Onda de Choque.
+- **Histórias** que combinam com a habilidade: Lyra, Bufo, Ghul, Drakon, Isel, Orun, Vex-4, Lethe, Velka e Dorian.
 
 ### Ataques misturados, tanques revisados e Vorax como o "Cell" (v0.78.0)
 Pedido do jogador: muitas cartas com 1 e 2 de ataque e tanques com vida demais. Análise **carta por carta** (ataque, vida, habilidades, espera, função, raça e sinergia, alcance, dano, evolução, história), sem regra fixa para todas.

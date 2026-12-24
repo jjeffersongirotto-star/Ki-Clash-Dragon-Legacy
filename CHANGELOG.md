@@ -2,6 +2,18 @@
 
 Toda PR deve adicionar uma entrada aqui e atualizar o [REGRAS.md](REGRAS.md). Horários em Brasília (UTC−3).
 
+## [0.79.0] — 24/12/2026 · 5 raridades e habilidades novas de Lendário e Mítico
+Pedidos do jogador (propostas do Balanceador, da Economia e do Revisor, conferidas carta por carta):
+- **5 raridades:** Comum (agora verde), Raro, Épico, Lendário e Mítico. O Incomum saiu, junto com o "+" e o "++": a carta só sobe trocando de raridade, com uma barra e um Despertar por raridade (Comum → Raro 9.000 de XP e 30 Essências; depois 45.341/45, 140.828/60 e 437.381/75).
+- **Toda carta sobe até Lendário**; as 52 que chegavam a Mítico continuam chegando. Das 25 que nasciam Incomum, 11 nascem Comum e 14 nascem Raro. Números novos carta por carta em cada raridade (Gorath com espera 2).
+- **Habilidades novas** no Lendário ou no Mítico para 41 cartas: Pouso Pesado, Cura Transbordante, Estilhaçar, Banquete Tóxico, Contágio, Atraso e Pacto Misto, além de habilidades que já existiam (todas as cartas que chegavam ao Lendário sem habilidade ganham uma).
+- **Itens com 4 cores** (o cinza saiu): o Despertar pede 12 itens; o Comum evolui só com verdes; a primeira região do Fácil dá só verde.
+- **Banner:** Comum 56 · Raro 35 · Épico 8 · Lendário 0,8 · Mítico 0,2 em cada 100 (no Comum, 1 carta em 5 é feitiço). **Recompensa do rival:** Comum 38 · Raro 42 · Épico 15 · Lendário 4 · Mítico 1.
+- **Feitiços** nascem Comum e vão até Épico. **Orbe Incomum** saiu. **Tutorial** dá o primeiro Despertar de um personagem.
+- **Quem já jogava não perde nada:** Incomum vira Raro, o XP vai para a barra nova, e as Essências e os itens gastos no "+" e no "++" voltam; Orbes Incomum e itens cinza viram outros com o mesmo valor.
+- **Histórias** corrigidas: Lyra, Bufo, Ghul, Drakon, Isel, Orun, Vex-4, Lethe, Velka e Dorian.
+- **Fases:** baralhos do Normal e do Difícil gerados de novo e as 300 fases ajustadas uma vez só, no fim.
+
 ## [0.78.0] — 19/12/2026 · Ataques misturados, tanques revisados e Vorax como o "Cell"
 Pedidos do jogador (análise carta por carta, revisada pelo agente Balanceador):
 - **Menos cartas com 1 de ataque a cada raridade:** Comum 13 → 8 de 24, Incomum 16 → 7 de 49, Raro 12 → 6, Épico 13 → 7, Lendário 3 → 0. Curandeiros que ficam atrás e tanques com habilidade de defesa continuam com 1.
