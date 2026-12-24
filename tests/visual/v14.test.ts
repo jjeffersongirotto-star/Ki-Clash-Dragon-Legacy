@@ -72,7 +72,7 @@ describe('v0.14 — padrão de carta', () => {
     for (const svg of [drop, heart, ...Object.values(ICONS)]) expect(svg).not.toMatch(/<animate|@keyframes|filter=/);
   });
   it('v0.14.3: cartas pequenas (compacta) também têm a fileira de habilidades', () => {
-    expect(cardHTML({ charId: 'riku', stars: 1 }, { compact: true })).toContain('class="ck-abil n1"');
+    expect(cardHTML({ charId: 'riku', stars: 1 }, { compact: true })).toContain('class="ck-abil n2"'); // v0.79.0: Salto + Pouso Pesado (no Lendário)
     expect(getChar('riku').abilities.length).toBeGreaterThan(0);
   });
   it('v0.14.1: fileira de habilidades fica DENTRO da moldura, depois da cápsula', () => {

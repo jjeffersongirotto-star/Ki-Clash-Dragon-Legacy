@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Ctx, act, applyDamage, attack, canMulligan, castSpell, createBattle, deploy, effectiveAtk, mulligan, placeUnit, spellTargets, waitFor } from '../../src/core/battle';
 import { auraRing } from '../../src/core/battleRules';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
+import { abilitiesAt } from '../../src/core/characters';
 import { PLAYABLE, getChar } from '../../src/core/characters';
 import { createDeck } from '../../src/core/deck';
 import { playerMulligan, replayMatch } from '../../src/core/match';
@@ -30,11 +31,12 @@ describe('v0.67.0 — tabela das 6 raças', () => {
     for (const d of PLAYABLE.filter((x) => x.category === 'assassino')) expect(d.abilities, d.id).toContain('diagFrente');
     expect(getChar('kael').range).toBe(4);
   });
-  it('cerca de 1/3 das cartas de cada tipo sem habilidade', () => {
+  it('cerca de 1/3 das cartas de cada tipo sem habilidade na raridade em que nascem', () => {
     // v0.75.0: os lutadores sem habilidade ganharam habilidades de raça ou o Salto Vendaval (Balanceamento v3)
+    // v0.79.0: toda carta ganha uma habilidade até o Lendário; a conta olha a raridade de nascimento
     for (const cat of ['tanque', 'arqueiro', 'mago'] as const) {
       const all = PLAYABLE.filter((d) => d.category === cat);
-      const none = all.filter((d) => d.abilities.length === 0).length;
+      const none = all.filter((d) => abilitiesAt(d, d.minStars).length === 0).length;
       expect(none / all.length, cat).toBeGreaterThan(0.2);
       expect(none / all.length, cat).toBeLessThanOrEqual(0.5); // v0.67.9: o Daisuke saiu dos arqueiros (virou assassino)
     }

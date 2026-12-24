@@ -406,7 +406,7 @@ export const NEW_CHARACTERS: CharacterDef[] = [
     abilities: ["longoAlcance", "congelar"],
     palette: { primary: '#c084fc', secondary: '#7dd3fc', hair: '#3218d8', aura: '#c084fc', skin: '#c4b5fd', eyes: '#3004f1' },
     hairStyle: 7,
-    lore: "Arpoador de um planeta gelado que acerta de longe com seus arpões certeiros.",
+    lore: "Arpoador de um planeta gelado que acerta de longe com seus arpões; no auge, eles congelam quem acertam.",
   },
   {
     ...base,

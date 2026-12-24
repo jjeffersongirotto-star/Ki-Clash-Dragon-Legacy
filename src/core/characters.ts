@@ -152,7 +152,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'perfurante', 'barreira'],
     palette: { primary: '#6a0572', secondary: '#f7d6ff', hair: '#2b2d42', aura: '#e0aaff', skin: '#f1c27d', eyes: '#c77dff' },
     hairStyle: 4,
-    lore: 'Arquimaga do observatório astral que dispara raios de estrelas com seu cajado, sempre de longe.',
+    lore: 'Arquimaga do observatório astral que dispara raios de estrelas com seu cajado; no auge do poder, o feixe atravessa a fileira inteira.',
   },
   {
     ...base,
