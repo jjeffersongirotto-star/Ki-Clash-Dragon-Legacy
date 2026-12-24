@@ -30,7 +30,7 @@ describe('v0.67.8 — editor TEMP dos feitiços', () => {
     applySpellEdits({});
     expect(SPELL_NUM.investida).toBe(3); // v0.75.0: dano fixo
     expect(waitFor('f-investida')).toBe(2);
-    expect(SPELL_BY_ID['f-investida'].rarity).toBe(2);
+    expect(SPELL_BY_ID['f-investida'].rarity).toBe(1); // v0.79.0: nasce Comum
     expect(SPELL_BY_ID['f-investida'].categories).toEqual(['dps']);
   });
   it('o arquivo traz só os feitiços mudados, com o original', () => {
@@ -50,7 +50,7 @@ describe('v0.67.8 — editor TEMP dos feitiços', () => {
     applySpellEdits({ 'f-cura': { rarity: 3, maxRarity: 2 } }); // final abaixo da inicial = sem final
     expect(SPELL_BY_ID['f-cura'].maxRarity).toBeUndefined();
     applySpellEdits({});
-    expect(SPELL_BY_ID['f-cura'].rarity).toBe(2); // v0.75.0: todo feitiço vai do Incomum ao Épico
+    expect(SPELL_BY_ID['f-cura'].rarity).toBe(1); // v0.79.0: todo feitiço vai do Comum ao Épico
     expect(SPELL_BY_ID['f-cura'].maxRarity).toBe(4);
   });
 });

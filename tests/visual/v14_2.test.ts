@@ -14,12 +14,12 @@ const EMB: Record<string, string> = { dps, mago, arqueiro, assassino, tanque, su
 
 describe('v0.14.2 — acabamento da carta (prévia v14.2f)', () => {
   it('topo: ⚡Poder sozinho na pílula e degrau na estrela dourada (v0.23.0: "+"/"++", sem "Nv.")', () => {
-    const h = cardHTML({ charId: 'lyra', stars: 2, plus: 2 }, { power: 10000 });
+    const h = cardHTML({ charId: 'lyra', stars: 3, plus: 2 }, { power: 10000 });
     expect(h).not.toContain('ck-pow'); // v0.42.2: o Poder saiu do topo da carta
     // v0.28.7: a estrela do degrau saiu; o canto mostra o ícone do grupo e o degrau fica em "Incomum++"
     expect(h).not.toContain('ck-star');
     expect(h).toContain('<div class="ck-cat" title="Mago">');
-    expect(h).toContain('<div class="ck-rar">Incomum++</div>');
+    expect(h).toContain('<div class="ck-rar">Raro</div>'); // v0.79.0: sem "+"
     expect(h).not.toContain('Nv.');
     expect(h).not.toContain('ck-lvp');
     expect(h).not.toContain('ck-lv"');

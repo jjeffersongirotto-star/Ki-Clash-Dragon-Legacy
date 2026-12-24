@@ -34,7 +34,7 @@ describe('v0.69.0 — cores dos itens por faixa', () => {
   });
 
   it('onde conseguir: cor da fase × só com chance', () => {
-    const src = gearSources('elmo', 1);
+    const src = gearSources('elmo', 2); // v0.79.0: verde (o cinza saiu)
     expect(src).toEqual([{ diff: 'facil', stages: [1, 11], chance: [] }]);
     const az = gearSources('elmo', 3).find((s) => s.diff === 'facil')!;
     expect(az.chance).toEqual([]); // v0.72.0: o azul só tem chance nas fases 12–19 (o elmo cai na 1, 11, 21…)
@@ -46,18 +46,20 @@ describe('v0.69.0 — cores dos itens por faixa', () => {
 describe('v0.69.0 — fusão e cadeado', () => {
   it('3 iguais → 1 da cor acima, pagando Essências; precisa ter ganho o item nessa cor', () => {
     const bag: GearBag = {};
-    addGear(bag, 'elmo', 1, 4);
+    // v0.79.0: o verde é a cor mais baixa (sem fusão); 3 verdes viram 1 azul
+    addGear(bag, 'elmo', 2, 4);
     const w = { essencias: 100 };
     const seen: string[] = [];
-    expect(fuseGear(bag, w, seen, 'elmo', 2)).toMatchObject({ ok: false, reason: 'cadeado' });
-    markGearSeen(seen, 'elmo', 2);
-    expect(isGearUnlocked(seen, 'elmo', 2)).toBe(true);
-    expect(isGearUnlocked(seen, 'armadura', 2)).toBe(false); // por item, não por cor
-    expect(fuseGear(bag, w, seen, 'elmo', 2)).toEqual({ ok: true, cost: FUSE_COST[2] });
-    expect(gearCount(bag, 'elmo', 1)).toBe(1);
+    expect(fuseGear(bag, w, seen, 'elmo', 3)).toMatchObject({ ok: false, reason: 'cadeado' });
+    markGearSeen(seen, 'elmo', 3);
+    expect(isGearUnlocked(seen, 'elmo', 3)).toBe(true);
+    expect(isGearUnlocked(seen, 'armadura', 3)).toBe(false); // por item, não por cor
+    expect(fuseGear(bag, w, seen, 'elmo', 3)).toEqual({ ok: true, cost: FUSE_COST[3] });
     expect(gearCount(bag, 'elmo', 2)).toBe(1);
-    expect(w.essencias).toBe(95);
-    expect(fuseGear(bag, w, seen, 'elmo', 2)).toMatchObject({ ok: false, reason: 'itens' });
-    expect(FUSE_COST).toEqual({ 2: 5, 3: 10, 4: 20, 5: 40 });
+    expect(gearCount(bag, 'elmo', 3)).toBe(1);
+    expect(w.essencias).toBe(90);
+    expect(fuseGear(bag, w, seen, 'elmo', 3)).toMatchObject({ ok: false, reason: 'itens' });
+    expect(fuseGear(bag, w, seen, 'elmo', 2)).toMatchObject({ ok: false, reason: 'invalido' });
+    expect(FUSE_COST).toEqual({ 3: 10, 4: 20, 5: 40 });
   });
 });

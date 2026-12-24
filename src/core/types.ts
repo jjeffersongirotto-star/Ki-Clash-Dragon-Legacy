@@ -119,7 +119,15 @@ export type AbilityId =
   | 'dobraEspacial'
   | 'redeReparos'
   | 'escudoGrupo'
-  | 'tempestadeArcana';
+  | 'tempestadeArcana'
+  // v0.79.0: habilidades novas de Lendário e Mítico
+  | 'pousoPesado'
+  | 'curaTransbordante'
+  | 'estilhacar'
+  | 'banqueteToxico'
+  | 'contagio'
+  | 'atraso'
+  | 'pactoMisto';
 
 /** v0.17.0: efeitos com duração (contador de rodadas) */
 export type EffectKind = 'veneno' | 'queimadura' | 'atordoado' | 'escudo' | 'anjo'

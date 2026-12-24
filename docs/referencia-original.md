@@ -9,6 +9,6 @@ Para cada carta: dados do original → carta nossa → o que mudamos de propósi
 
 - **Original:** Prole e Explosão de 8 ao morrer; espera 9.
 - **Nosso (v0.78.0):** Vorax, Lendário 4/22 e Mítico 6/23; Prole + Explosão de 8 (`explosaoCell`); alcance 4.
-- **Mudanças de propósito:** vida limitada pelo teto dos tanques (Lendário 23, pedido do Jefferson). A Explosão ainda causa dano físico; está em discussão se passa a mágico.
+- **Mudanças de propósito:** vida limitada pelo teto dos tanques (Lendário 23, pedido do Jefferson). A Explosão causa dano **mágico** desde a v0.78.0 (ele é mago).
 
 <!-- Próximas cartas: adicionar quando o Jefferson mandar as imagens. -->

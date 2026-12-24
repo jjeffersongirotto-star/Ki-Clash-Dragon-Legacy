@@ -16,7 +16,7 @@ describe('v0.64.5 — ajustes do jogador no editor', () => {
     expect(v('kael')).toEqual([7, 4, 'magico']); // v0.75.0: Balanceamento v3
     expect(getChar('hayato').abilities).not.toContain('critico');
     expect(getChar('zarek').abilities).not.toContain('critico');
-    expect(getChar('mimic').abilities).toEqual(['copiador', 'anular', 'investida']); // v0.67.0: Investida abre no Mítico
+    expect(getChar('mimic').abilities).toEqual(['copiador', 'anular', 'pactoMisto']); // v0.79.0: Pacto Misto no Mítico (antes Investida)
     expect([getChar('titanx').wait, getChar('aethra').wait, getChar('mimic').wait]).toEqual([5, 8, 6]); // v0.75.0
     expect(abilityListHTML(getChar('vharga'), 6)).toContain('toda a vida');
   });

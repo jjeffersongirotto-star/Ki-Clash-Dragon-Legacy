@@ -75,7 +75,7 @@ describe('v0.75.0 — Balanceamento v3', () => {
   });
 
   it('feitiço: evolui pelas cópias e a raça favorita ganha bônus (Chuva de Flechas: Humano 2, outros 1)', () => {
-    expect([1, SPELL_RARO_COPIES - 1, SPELL_RARO_COPIES, SPELL_EPICO_COPIES].map(spellStars)).toEqual([2, 2, 3, 4]);
+    expect([1, SPELL_RARO_COPIES - 1, SPELL_RARO_COPIES, SPELL_EPICO_COPIES].map(spellStars)).toEqual([1, 1, 3, 4]); // v0.79.0: nasce Comum
     const shot = (archer: string) => {
       const s = empty();
       placeUnit(s, c(archer), 'player', 0, 0);
@@ -97,9 +97,10 @@ describe('v0.75.0 — Balanceamento v3', () => {
 
   it('rival com raridades misturadas: em volta do degrau da fase, as primeiras cartas acima e as últimas abaixo', () => {
     const steps = Array.from({ length: 10 }, (_, k) => spreadStep(5.5, k, 10));
-    expect(steps).toEqual([6, 6, 6, 6, 6, 5, 5, 5, 5, 5]);
+    // v0.79.0: espalha ±1,5 degrau (cada raridade ocupa 3), para a troca de raridade chegar aos poucos
+    expect(steps).toEqual([7, 7, 6, 6, 6, 5, 5, 5, 4, 4]);
     const at5 = Array.from({ length: 10 }, (_, k) => spreadStep(5, k, 10));
-    expect(Math.max(...at5) - Math.min(...at5)).toBe(2); // já tem cartas Raras (degrau 6) antes da fase "virar" Raro
+    expect(Math.max(...at5)).toBeGreaterThanOrEqual(6); // já tem cartas Raras (degrau 6) antes da fase "virar" Raro
     expect(Math.abs(at5.reduce((a, b) => a + b, 0) / 10 - 5)).toBeLessThanOrEqual(0.1);
   });
 });

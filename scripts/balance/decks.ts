@@ -17,6 +17,7 @@ import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { PLAYABLE } from '../../src/core/characters';
 import { RACE_COUNT, RACE_PREP } from '../../src/core/abilities';
 import { enemyCard } from '../../src/core/campaign';
+import { fromStepIndex } from '../../src/core/progression';
 import { cardPower } from '../../src/core/power';
 import { shuffle } from '../../src/core/rng';
 import type { CardInstance, CharacterDef } from '../../src/core/types';
@@ -29,7 +30,8 @@ const CANDS = Number(process.env.CANDS ?? 28);
 const TOP = Number(process.env.TOP ?? 6);
 const MUT = Number(process.env.MUT ?? 10);
 
-const rarityOf = (s: number) => Math.max(1, Math.min(6, Math.floor(s / 3) + 1));
+// v0.79.0: raridade das cartas na faixa (até o degrau 5 é Comum; depois a cada 3 degraus)
+const rarityOf = (s: number) => fromStepIndex(Math.floor(s)).stars;
 const RACES = ['humano', 'androide', 'extraterrestre', 'mago', 'monstro', 'necromante'];
 const ATTRITION = new Set(['veneno', 'queimadura', 'maldicao', 'lentidao', 'sangramento', 'sopro', 'lotus', 'ondaCurativa', 'regeneracao', 'dominio', 'sifao', 'pressao']);
 const WALL = new Set(['provocar', 'protetor', 'guarda', 'inabalavel', 'espinhos', 'cascaReativa', 'couracaAdaptativa']);

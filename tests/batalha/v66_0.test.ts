@@ -38,6 +38,9 @@ describe('v0.66.0 — revisão dos Humanos e Aura de raça', () => {
 
   it('v0.67.0: subir de raridade sempre aumenta a força (2 × ataque + vida)', () => {
     const force = (id: string, r: number) => 2 * BALANCE_V2[id].stats[r][0] + BALANCE_V2[id].stats[r][1];
-    for (const d of PLAYABLE.filter((x) => x.race === 'humano')) for (let r = d.minStars + 1; r <= d.maxStars; r++) expect(force(d.id, r), d.id).toBeGreaterThan(force(d.id, r - 1));
+    for (const d of PLAYABLE.filter((x) => x.race === 'humano')) {
+      const rs = [1, 3, 4, 5, 6].filter((r) => r >= d.minStars && r <= d.maxStars); // v0.79.0: sem o Incomum
+      for (let k = 1; k < rs.length; k++) expect(force(d.id, rs[k]), d.id).toBeGreaterThan(force(d.id, rs[k - 1]));
+    }
   });
 });

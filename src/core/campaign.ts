@@ -1,6 +1,6 @@
 import type { CardInstance } from './types';
 import { LADDER_STEPS } from './ladderSteps';
-import { fromStepIndex, stepIndex } from './progression';
+import { fromStepIndex, nextRarity, orbOf, prevRarity, rarityFloorStep, stepIndex } from './progression';
 import { DECK_SLOTS, MAX_COPIES, copiesOf } from './deck';
 import { LEADER_HP, heroHp } from './leaders';
 /** v0.70.0: vida do Comandante do jogador por nível da escala de 10 níveis (v0.62.0) — referência da vida do inimigo (não muda com os 30 níveis). */
@@ -10,7 +10,7 @@ import { cardPower } from './power';
 import { COMMANDER_LOOK, isCleanCommander } from './commanders';
 import { PLAYABLE, getChar } from './characters';
 import { shuffle } from './rng';
-import { bagXp, orbXp, type XpItemId } from './progression';
+import { bagXp, orbXp } from './progression';
 import { REGIONS, STAGES_PER_REGION, WORLD_NAMES, WORLD_STAGE_COUNT, localOf, regionOf } from './world';
 import type { OrbBag } from './progression';
 
@@ -159,7 +159,8 @@ export const ENEMY_STEPS = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
  */
 export function enemyCard(charId: string, target: number, bonus = 0): CardInstance {
   const def = getChar(charId);
-  const lo = stepIndex(def.minStars, 0);
+  // v0.79.0: piso = primeiro degrau da escala em que a raridade mínima aparece; topo = a raridade máxima
+  const lo = rarityFloorStep(def.minStars);
   const hi = stepIndex(def.maxStars, 2);
   // v0.67.1: o bônus de dificuldade soma ao degrau da fase (não ao piso da carta): um Lendário no Normal fica Lendário
   const g = Math.min(hi, Math.max(lo, Math.floor(target) + Math.max(0, Math.floor(bonus))));
@@ -185,17 +186,19 @@ export function poolAtRarity(i: number, pool: string[], r: number): string[] {
  * primeiras cartas (o Comandante à frente) ficam até 1 degrau acima e as últimas até 1 abaixo; a média continua sendo o
  * degrau da fase. Assim a troca de raridade (Incomum → Raro…) chega aos poucos, ao longo de várias fases.
  */
-export const ENEMY_STEP_SPREAD = 1;
+// v0.79.0: sem "+" e "++", cada raridade ocupa 3 degraus da escala; espalhar ±1,5 faz a troca de raridade chegar aos
+// poucos (antes ±1 bastava, porque cada degrau mudava os números)
+export const ENEMY_STEP_SPREAD = 1.5;
 export const spreadStep = (s: number, k: number, n: number) => Math.round(s + ENEMY_STEP_SPREAD - (2 * ENEMY_STEP_SPREAD * (k + 0.5)) / Math.max(1, n));
 
-/** v0.75.0: raridade dos feitiços do rival pelo degrau da fase (Incomum até o Raro; Raro no Épico; Épico no Lendário+). */
-export const enemySpellStars = (step: number) => Math.max(2, Math.min(4, Math.floor(step / 3)));
+/** v0.75.0: raridade dos feitiços do rival pelo degrau da fase (v0.79.0: Comum até o Raro; Raro no Épico; Épico no Lendário+). */
+export const enemySpellStars = (step: number) => (step < 9 ? 1 : step < 12 ? 3 : 4);
 
 /** Baralho da IA na fase `i`: os personagens da fase (v0.33.0: 3 a 10) com 3 cópias (no degrau da fase + `bonus`) e os feitiços da fase com 2 cópias. */
 export function enemyDeckFor(i: number, target = WORLD_STEPS[i], spellIds = WORLD_SPELLS[i], bonus = 0, poolOverride?: string[]): CardInstance[] {
   // v0.39.0: fases 11–100 (regiões 2–10) com os baralhos gerados em `worldPlan`
   const base = poolOverride ?? (i < POOLS.length ? POOLS[i] : worldPlan().pools[i - POOLS.length]);
-  const pool = bonus > 0 ? poolAtRarity(i, base, Math.max(1, Math.min(6, Math.floor((target + bonus) / 3) + 1))) : base;
+  const pool = bonus > 0 ? poolAtRarity(i, base, fromStepIndex(Math.floor(target + bonus)).stars) : base;
   if (new Set(pool).size !== pool.length || pool.length > DECK_SLOTS) throw new Error(`Fase ${i + 1}: a IA precisa de até ${DECK_SLOTS} personagens diferentes`);
   const frac = target - Math.floor(target);
   // degrau quebrado: espalha o degrau a mais entre as cartas (k-ésima carta sobe quando a conta "vira")
@@ -242,7 +245,7 @@ export function fitDeckSize(deck: CardInstance[], size: number): CardInstance[] 
     const g = stepIndex(mid.stars, Number(mid.plus ?? 0));
     const used = new Set(deck.map((c) => c.charId));
     const st = { seed: deck.reduce((h, c) => (h * 31 + c.charId.length * 7 + c.charId.charCodeAt(0)) % 1000003, 17) };
-    const cand = shuffle(PLAYABLE.filter((d) => !used.has(d.id) && stepIndex(d.minStars, 0) <= g && stepIndex(d.maxStars, 2) >= g).map((d) => d.id), st);
+    const cand = shuffle(PLAYABLE.filter((d) => !used.has(d.id) && rarityFloorStep(d.minStars) <= g && stepIndex(d.maxStars, 2) >= g).map((d) => d.id), st);
     for (const id of cand) {
       if (room <= 0) break;
       const k = Math.min(MAX_COPIES, room);
@@ -261,13 +264,23 @@ export function fitDeckSize(deck: CardInstance[], size: number): CardInstance[] 
 export const STAGE_AI = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const STAGE_AI_V37 = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3];
 
+/**
+ * Orbes da região 1 (v0.22.0: o antigo 📜 vira Orbes Comuns; 💎 e 🔮 viravam Orbes Incomuns). v0.79.0: o Orbe Incomum
+ * saiu — o mesmo XP vem em Orbes Raros (o resto em Comuns).
+ */
+function region1Orbs(i: number): OrbBag {
+  const oldIncomum = Math.round(((1 + Math.floor(i / 2)) * 400 + (i >= 5 ? 1500 : 0)) / 250) * 250;
+  const raro = Math.floor(oldIncomum / 400);
+  return { orbe1: 4 + i * 2 + Math.round((oldIncomum - raro * 400) / 100), ...(raro > 0 ? { orbe3: raro } : {}) };
+}
+
 export const STAGES: Stage[] = NAMES.map((name, i) => ({
   id: i + 1,
   name,
   enemyHeroHp: heroHp(enemyLeaderHp(i)),
   enemyDeck: enemyDeckFor(i, ENEMY_STEPS[i], ENEMY_SPELLS[i]),
   // v0.22.0: mesmo XP de antes em Orbes — o antigo 📜 (4 + 2i) vira Orbes Comuns; 💎 (1 + i/2) e 🔮 (fase 6+) viram Orbes Incomuns
-  rewards: { essencias: 6 + i * 3, orbs: { orbe1: 4 + i * 2, orbe2: Math.round(((1 + Math.floor(i / 2)) * 400 + (i >= 5 ? 1500 : 0)) / 250) } },
+  rewards: { essencias: 6 + i * 3, orbs: region1Orbs(i) },
   unlock: STAGE_PACKS ? UNLOCKS[i + 1] : undefined,
   pack: STAGE_PACKS ? stagePack(i + 1) : [],
   aiLevel: STAGE_AI[i],
@@ -346,7 +359,8 @@ const WORLD_SPELL_POOL = ['f-raio', 'f-tremor', 'f-muralha', 'f-cura', 'f-bola-f
 export const worldAiLevel = (region: number, local: number) => Math.max(1, Math.min(3, Math.floor(1 + (region - 2) * 0.5 + (local - 1) / 4.5)));
 
 const lerp = ([a, b]: [number, number], local: number) => a + ((b - a) * (local - 1)) / (STAGES_PER_REGION - 1);
-const rarityOfStep = (t: number) => Math.max(1, Math.min(6, Math.floor(t / 3) + 1));
+// v0.79.0: raridade das cartas num degrau da escala (até 5 Comum; depois a cada 3 degraus)
+const rarityOfStep = (t: number) => fromStepIndex(Math.floor(t)).stars;
 /** O personagem chega à raridade `r` (começa nela ou abaixo e termina nela ou acima)? */
 const fits = (id: string, r: number) => getChar(id).minStars <= r && getChar(id).maxStars >= r;
 
@@ -431,7 +445,7 @@ export function worldPlan(): WorldPlan {
     // Comandante: recorte limpo, chega à raridade da fase, ainda não usado nesta região; prefere o que nunca foi usado
     // (ou foi usado há mais tempo) e a raça da região
     // (quem nunca foi Comandante vale mais do que a raça da região; quem termina 1 raridade abaixo da fase ainda serve)
-    const reach = (id: string) => (fits(id, r) ? 0 : getChar(id).maxStars >= r - 1 && getChar(id).minStars <= r ? 50 : 1000);
+    const reach = (id: string) => (fits(id, r) ? 0 : getChar(id).maxStars >= prevRarity(r) && getChar(id).minStars <= r ? 50 : 1000);
     const score = (id: string) => reach(id) + (races.includes(getChar(id).race) ? 0 : 20) + (lastUsed.has(id) ? 100 + lastUsed.get(id)! / 1000 : 0);
     const cmd = shuffle(clean.filter((id) => !inRegion.has(id)), st).sort((a, b) => score(a) - score(b))[0];
     commanders.push(cmd);
@@ -468,7 +482,7 @@ export function worldPlan(): WorldPlan {
     if (i < 0 || !clean.includes(want)) continue;
     const region = regionOf(i + POOLS.length + 1);
     const r = rarityOfStep(lerp(WORLD_STEP_RANGE[region - 2], localOf(i + POOLS.length + 1)));
-    if (getChar(want).minStars > r + 1 || getChar(want).maxStars < r - 1) continue;
+    if (getChar(want).minStars > nextRarity(r) || getChar(want).maxStars < prevRarity(r)) continue;
     const casts = (p: string[]) => spells[i].every((sid) => getSpell(sid).categories.some((c) => p.some((id) => getChar(id).category === c)));
     const at = pools[i].indexOf(want);
     let pool: string[] | undefined;
@@ -525,8 +539,12 @@ function worldRewards(i: number): Stage['rewards'] {
   const base = STAGES[localOf(i + 1) - 1].rewards;
   const xp = bagXp(base.orbs) * Math.pow(WORLD_XP_GROWTH, region - 1);
   const t = regionOrbTier(region);
-  const lo = `orbe${t}` as XpItemId, hi = `orbe${t + 1}` as XpItemId;
-  return { essencias: 6 + i * 3, orbs: { [lo]: Math.max(1, Math.round((xp * 0.6) / orbXp(lo))), [hi]: Math.max(1, Math.round((xp * 0.4) / orbXp(hi))) } };
+  // v0.79.0: sem Orbe Incomum (vira o Raro); se as duas raridades caírem no mesmo Orbe, as quantidades somam
+  const lo = orbOf(t), hi = orbOf(t + 1 === 2 ? 3 : t + 1);
+  const orbs: OrbBag = {};
+  orbs[lo] = (orbs[lo] ?? 0) + Math.max(1, Math.round((xp * 0.6) / orbXp(lo)));
+  orbs[hi] = (orbs[hi] ?? 0) + Math.max(1, Math.round((xp * 0.4) / orbXp(hi)));
+  return { essencias: 6 + i * 3, orbs };
 }
 
 /** As 100 fases do mundo (as 10 primeiras são `STAGES`, a região 1). */

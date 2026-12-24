@@ -319,15 +319,15 @@ describe('v0.30.0 — habilidades novas', () => {
     attack(s, new Ctx(), a, t);
     expect(s.units.includes(t)).toBe(false);
   });
-  it('Sede Eterna: drena 2 extra e, ao derrotar, passa a Marca da Sede', () => {
+  it('Sede Eterna: drena 3 extra no Mítico (v0.79.0; 2 no Lendário) e, ao derrotar, passa a Marca da Sede', () => {
     const s = empty();
     const v = unit(s, 'player', 0, 3, ['sedeEterna'], { atk: 3, hp: 20, stars: 6 });
     v.hp = 10;
     const ally = unit(s, 'player', 1, 3);
     const t = unit(s, 'enemy', 0, 4, [], { hp: 30 });
     attack(s, new Ctx(), v, t);
-    expect(t.hp).toBe(25);
-    expect(v.hp).toBe(12);
+    expect(t.hp).toBe(24); // v0.79.0: o Mítico vale o antigo Mítico++ (drena 3)
+    expect(v.hp).toBe(13);
     const weak = unit(s, 'enemy', 0, 5, [], { hp: 1 });
     t.hp = 0;
     s.units = s.units.filter((u) => u !== t);

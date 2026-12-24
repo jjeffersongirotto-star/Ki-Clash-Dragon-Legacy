@@ -6,16 +6,16 @@ import { SPELLS, isSpell, spellStars } from '../core/spells';
 import type { CardInstance } from '../core/types';
 import { DEFAULT_LEADER, LEADERS, reachableLevel } from '../core/leaders';
 import { deckPower } from '../core/power';
-import { LEGACY_ITEM_TO_ORB, MAX_STEP, XP_ITEMS, ascendCostFor, migrateBarV24, migrateOldCard, newOwned, stepOf, type OwnedCard, type XpItemId } from '../core/progression';
+import { LEGACY_ITEM_TO_ORB, LEGACY_ORB2_XP, MAX_STEP, XP_ITEMS, ascendCostFor, migrateBarV24, migrateCard079, migrateOldCard, newOwned, normRarity, orbXp, stepOf, type OwnedCard, type XpItemId } from '../core/progression';
 import { normalizeTower, type TowerState } from '../core/tower';
 import { normalizeMissions, type MissionState } from '../core/missions';
 import { normalizeDeckSlots, type DeckSlots, type SavedDeck } from '../core/deckSlots';
-import { addGear, charGear, gearKey, normalizeGear, stageGearIds, stageGearRarity, normalizeGearSeen, reqRarity, type GearBag, type GearSeen } from '../core/gear';
+import { addGear, charGear, oldStepGear, gearKey, normalizeGear, stageGearIds, stageGearRarity, normalizeGearSeen, reqRarity, type GearBag, type GearSeen } from '../core/gear';
 import { DIFFICULTIES, clearedIn, regionUnlocked, type DailyUse, type Difficulty } from '../core/adventure';
 import { REGION_COUNT, WORLD_STAGE_COUNT } from '../core/world';
 import { TUTORIAL_STARTER, TUT_BATTLE1, TUT_DONE } from '../core/tutorial';
 import { convertOldXp, levelFromXp, newProfile, normalizeProfile, type ProfileState } from '../core/profile';
-import { addDupe, dupeCount, takeDupe, type Dupes, type SpellBag } from '../core/banner';
+import { addDupe, dupeCount, takeDupe, xpToOrbs, type Dupes, type SpellBag } from '../core/banner';
 import { compactCopies, normalizeCopies, ownedCopyCount, pickOf, pickStrongest, pickedCards, setPickCount, unpickWeakest } from '../core/copies';
 
 export interface SaveData {
@@ -96,6 +96,8 @@ export interface SaveData {
   v63?: boolean;
   /** v0.67.0: revisão das 6 raças — cartas que trocaram de raridade (Shin, Sayuri, Zynna, Yume) já ajustadas */
   v67?: boolean;
+  /** v0.79.0: 5 raridades (sem Incomum, sem "+"/"++") — cartas, cópias, Orbes e itens já convertidos */
+  v79?: boolean;
   /** v0.68.0: curva de XP de perfil nova — XP convertido mantendo o nível */
   v68?: boolean;
   /** v0.69.0: cadeado dos itens — o que já estava na mochila foi liberado */
@@ -199,6 +201,7 @@ export function defaultSave(): SaveData {
     v62: true,
     v63: true,
     v67: true,
+    v79: true,
     v68: true,
     v69: true,
     v70: true,
@@ -390,6 +393,8 @@ export function loadSave(): SaveData {
       migrateV63(merged, d); // mesma regra: quem ficou abaixo da nova mínima sobe; quem passou do novo topo volta com reembolso
       merged.v67 = true;
     }
+    if (!d.v79) migrateV79(merged, d); // antes da conferência das cartas (migrateV23), que já não conhece o "+"
+    merged.v79 = true;
     merged.v23 = !!d.v23; // o padrão (defaultSave) já vem convertido; vale o que estava salvo
     merged.v24 = !!d.v24;
     migrateV23(merged);
@@ -511,6 +516,50 @@ function capAboveMax(merged: SaveData, raw: Partial<SaveData>): void {
   }
 }
 
+/**
+ * v0.79.0 (pedido do jogador) — 5 raridades, sem "+" e "++". Ninguém desce de cor e o que foi pago volta:
+ * - cada carta (a principal e as cópias usadas) passa pela conversão de `migrateCard079`: o Incomum vira Raro, o XP
+ *   colocado na raridade vai para a barra nova (na raridade máxima volta em Orbes) e as Essências e os itens gastos nos
+ *   degraus "+" e "++" voltam;
+ * - cópias guardadas Incomum viram Raro (em `normalizeDupes`);
+ * - Orbes Incomum viram Orbes maiores com o mesmo XP (o resto vai para o cofre do Desmanchar);
+ * - itens cinza viram verdes, 1 por 1 (em `normalizeGear`).
+ * Muda `raw.items` e `raw.gear`, que são lidos depois.
+ */
+export function migrateV79(merged: SaveData, raw: Partial<SaveData>): SaveData {
+  let xpBack = 0;
+  let essencias = 0;
+  const gear: GearBag = normalizeGear(raw.gear);
+  const conv = (c: OwnedCard | undefined, id: string): OwnedCard | undefined => {
+    if (!c || !CHAR_BY_ID[id]) return c;
+    const r = migrateCard079({ ...c, charId: id });
+    xpBack += r.xpBack;
+    essencias += r.essences;
+    for (const g of oldStepGear(id, r.oldStars, r.oldPlus)) addGear(gear, g.id, g.rarity);
+    return r.card;
+  };
+  for (const id of Object.keys(merged.cards)) merged.cards[id] = conv(merged.cards[id], id)!;
+  const extra = raw.extra as SaveData['extra'];
+  if (extra && typeof extra === 'object') for (const [id, row] of Object.entries(extra)) if (Array.isArray(row)) extra[id] = row.map((c) => conv(c, id)!).filter(Boolean);
+  // Orbes Incomum: o XP deles volta em Orbes (mesmo XP)
+  const items = { ...((raw.items as Record<string, unknown>) ?? {}) };
+  const o2 = Math.max(0, Math.floor(Number(items.orbe2) || 0));
+  delete items.orbe2;
+  xpBack += o2 * LEGACY_ORB2_XP;
+  const back = xpToOrbs(xpBack);
+  let rest = xpBack;
+  for (const [k, n] of Object.entries(back) as [XpItemId, number][]) {
+    items[k] = (Math.max(0, Math.floor(Number(items[k]) || 0)) + n) as unknown;
+    rest -= n * orbXp(k);
+  }
+  merged.genXp = Math.max(0, Math.floor((merged.genXp ?? 0) + Math.max(0, rest)));
+  raw.items = items as SaveData['items'];
+  merged.essencias = (merged.essencias ?? 0) + essencias;
+  raw.gear = gear;
+  merged.v79 = true;
+  return merged;
+}
+
 export function migrateV23(d: SaveData): SaveData {
   for (const [id, c] of Object.entries(d.cards)) {
     const old = c as unknown as LegacyCard;
@@ -582,7 +631,7 @@ export function normalizeDupes(v: unknown, cards: Record<string, OwnedCard>): Du
     for (const [r, k] of Object.entries(row as Record<string, unknown>)) {
       const stars = Math.floor(Number(r));
       const n = Math.floor(Number(k));
-      if (stars >= 1 && stars <= 6 && n > 0) addDupe(out, id, stars, n);
+      if (stars >= 1 && stars <= 6 && n > 0) addDupe(out, id, clampStars(id, stars), n); // v0.79.0: Incomum vira Raro
     }
   }
   return out;
@@ -608,7 +657,8 @@ export function migrateV32(merged: SaveData, raw: Partial<SaveData>): SaveData {
 /** raridade válida para o personagem (dentro da faixa mínima–máxima dele) */
 const clampStars = (id: string, st: number) => {
   const def = CHAR_BY_ID[id];
-  return Math.max(def.minStars, Math.min(def.maxStars, Number.isFinite(st) ? st : def.minStars));
+  // v0.79.0: o Incomum (2) saiu — vira Raro
+  return Math.max(def.minStars, Math.min(def.maxStars, Number.isFinite(st) ? normRarity(st) : def.minStars));
 };
 /**
  * v0.71.0 — cada cópia é uma carta própria. Save antigo: as cópias que o baralho usava (todas na cor da carta)

@@ -104,18 +104,19 @@ describe('v0.77.2 — suportes ajudam os outros', () => {
     expect(toru.effects?.find((e) => e.kind === 'escudo')?.amount).toBe(3);
     expect(odo.effects?.some((e) => e.kind === 'escudo') ?? false).toBe(false);
   });
-  it('Gorath com Inabalável (v0.78.0: Incomum 1/10, Raro 1/12, Épico 1/16, nos tetos de vida dos tanques)', async () => {
+  it('Gorath com Inabalável (v0.79.0: nasce Raro — Raro 1/12, Épico 1/15, Lendário 2/20 — com espera 2)', async () => {
     const { BALANCE_V2 } = await import('../../src/core/balanceV2');
-    expect(BALANCE_V2.gorath.stats).toEqual({ 2: [1, 10], 3: [1, 12], 4: [1, 16] });
+    expect(BALANCE_V2.gorath.stats).toEqual({ 3: [1, 12], 4: [1, 15], 5: [2, 20] });
+    expect(BALANCE_V2.gorath.wait).toBe(2);
     expect(BALANCE_V2.gorath.ab).toContain('inabalavel');
   });
 });
 
 describe('v0.77.3 — Wex corrigido; demais cartas de longe como antes da v0.77.2', () => {
-  it('Wex C 2/2 · I 2/3 · R 3/3 · É 4/3; Nalia e Hana com os números antigos', async () => {
+  it('Wex C 2/2 · R 3/3 · É 4/3 (v0.79.0: + Lendário 5/4); Nalia e Hana (números da v0.79.0)', async () => {
     const { BALANCE_V2 } = await import('../../src/core/balanceV2');
-    expect(BALANCE_V2.wex.stats).toEqual({ 1: [2, 2], 2: [2, 3], 3: [3, 3], 4: [4, 3] });
-    expect(BALANCE_V2.nalia.stats).toEqual({ 3: [2, 4], 4: [4, 4], 5: [5, 4] });
-    expect(BALANCE_V2.hana.stats).toEqual({ 1: [2, 2], 2: [3, 2], 3: [4, 2] });
+    expect(BALANCE_V2.wex.stats).toEqual({ 1: [2, 2], 3: [3, 3], 4: [4, 3], 5: [5, 4] });
+    expect(BALANCE_V2.nalia.stats).toEqual({ 3: [4, 3], 4: [4, 5], 5: [5, 5] });
+    expect(BALANCE_V2.hana.stats).toEqual({ 1: [2, 2], 3: [4, 2], 4: [5, 2], 5: [5, 3] });
   });
 });

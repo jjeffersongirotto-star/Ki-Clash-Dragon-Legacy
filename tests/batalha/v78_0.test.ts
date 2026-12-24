@@ -3,12 +3,15 @@ import { BALANCE_V2 } from '../../src/core/balanceV2';
 import { getChar } from '../../src/core/characters';
 
 describe('v0.78.0 — ataques misturados e tanques revisados', () => {
-  it('menos cartas com 1 de ataque a cada raridade, do Comum ao Lendário', () => {
+  it('menos cartas com 1 de ataque a cada raridade, do Comum ao Lendário (fora os tanques, que podem ficar com 1)', () => {
+    // v0.79.0: os tanques que nascem Comum agora chegam ao Épico com 1 de ataque (tanque com defesa pode ficar com 1,
+    // regra da v0.78.0); a conta olha as outras funções
     const share = (r: number) => {
-      const st = Object.values(BALANCE_V2).flatMap((b) => (b.stats[r] ? [b.stats[r]] : []));
+      const st = Object.entries(BALANCE_V2).flatMap(([id, b]) => (b.stats[r] && (b.cat ?? getChar(id).category) !== 'tanque' ? [b.stats[r]] : []));
       return st.filter(([a]) => a === 1).length / st.length;
     };
-    for (let r = 2; r <= 5; r++) expect(share(r), `raridade ${r}`).toBeLessThanOrEqual(share(r - 1));
+    const rs = [1, 3, 4, 5]; // v0.79.0: sem o Incomum
+    for (let k = 1; k < rs.length; k++) expect(share(rs[k]), `raridade ${rs[k]}`).toBeLessThanOrEqual(share(rs[k - 1]));
   });
   it('tanques dentro dos tetos de vida (Comum 8, Incomum 10, Raro 12, Épico 16, Lendário 23)', () => {
     const cap: Record<number, number> = { 1: 8, 2: 10, 3: 12, 4: 16, 5: 23 };

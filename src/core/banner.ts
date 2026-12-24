@@ -17,7 +17,7 @@
  */
 import { PLAYABLE } from './characters';
 import { SPELL_EPICO_COPIES, isSpell, spellsAt } from './spells';
-import { XP_ITEMS, feedXp, newOwned, orbXp, type OrbBag, type OwnedCard, type XpItemId } from './progression';
+import { XP_ITEMS, feedXp, newOwned, orbOf, orbXp, type OrbBag, type OwnedCard, type XpItemId } from './progression';
 
 export interface Banner {
   id: string;
@@ -50,8 +50,9 @@ export const BANNERS: Banner[] = [
     featuredRarity: 5,
     price1: 300,
     price10: 2700,
-    // v0.77.0 (pedido do jogador): Comum 44 · Incomum 27 · Raro 20 · Épico 8 · Lendário 0,8 · Mítico 0,2 (em 100)
-    odds: { 1: 0.44, 2: 0.27, 3: 0.2, 4: 0.08, 5: 0.008, 6: 0.002 },
+    // v0.79.0 (5 raridades): Comum 56 · Raro 35 · Épico 8 · Lendário 0,8 · Mítico 0,2 (em 100). Os 27 do Incomum
+    // foram divididos como as cartas que nasciam Incomum: 11 de 25 para o Comum, 14 de 25 para o Raro.
+    odds: { 1: 0.56, 3: 0.35, 4: 0.08, 5: 0.008, 6: 0.002 },
     guarantee10: 4,
   },
 ];
@@ -74,8 +75,12 @@ export function rollRarity(odds: Record<number, number>, rng: () => number, min 
 export const poolFor = (r: number) => PLAYABLE.filter((c) => c.minStars <= r && r <= c.maxStars).map((c) => c.id);
 
 /** v0.41.0: cartas que podem sair numa raridade: personagens e os feitiços dessa raridade. */
-// v0.75.0: todo feitiço nasce Incomum (evolui juntando cópias) — no Banner, só sai na raridade Incomum
-export const cardPoolFor = (r: number) => [...poolFor(r), ...(r === 2 ? spellsAt(r) : [])];
+// v0.79.0: todo feitiço nasce Comum (evolui juntando cópias) — no Banner, só sai na raridade Comum
+export const cardPoolFor = (r: number) => [...poolFor(r), ...(r === SPELL_BIRTH ? spellsAt(r) : [])];
+/** v0.79.0: raridade em que os feitiços nascem (antes Incomum). */
+export const SPELL_BIRTH = 1;
+/** v0.79.0: no Comum, 1 carta em 5 é feitiço (cada feitiço sai quase com a mesma chance de antes). */
+export const SPELL_SHARE = 0.2;
 
 /**
  * v0.77.0 (pedido do jogador): dentro de cada raridade, dois grupos com chance fixa; dentro do grupo, todos iguais.
@@ -93,8 +98,8 @@ export function rarityGroups(r: number): { share: number; ids: string[] }[] {
       { share: 0.5, ids: can.filter((c) => c.minStars === 5).map((c) => c.id) },
       { share: 0.5, ids: can.filter((c) => c.minStars <= 4).map((c) => c.id) },
     ];
-  const base = [...can.filter((c) => c.minStars === r).map((c) => c.id), ...(r === 2 ? spellsAt(r) : [])];
-  if (r <= 1) return [{ share: 1, ids: base }];
+  const base = can.filter((c) => c.minStars === r).map((c) => c.id);
+  if (r <= 1) return [{ share: 1 - SPELL_SHARE, ids: base }, { share: SPELL_SHARE, ids: spellsAt(r) }];
   return [
     { share: 1 - EVOLVED_SHARE, ids: base },
     { share: EVOLVED_SHARE, ids: can.filter((c) => c.minStars < r).map((c) => c.id) },
@@ -175,7 +180,8 @@ export function dupMultiplier(rng: () => number): number {
 }
 
 /** XP base da cópia: Orbe da raridade da carta convertida + 20% por "+". */
-export const dupBaseXp = (stars: number, plus = 0) => Math.round(orbXp(`orbe${Math.min(6, Math.max(1, stars))}` as XpItemId) * (1 + DUP_PLUS_BONUS * plus));
+/** v0.79.0: sem "+"/"++", a cópia vale o Orbe da raridade dela (o bônus do "+" saiu). */
+export const dupBaseXp = (stars: number, _plus = 0) => orbXp(orbOf(stars));
 
 /** v0.28.3: parte do XP de cópia que passa da barra cheia e volta como Orbes. */
 export const DUP_OVERFLOW_REFUND = 0.25;

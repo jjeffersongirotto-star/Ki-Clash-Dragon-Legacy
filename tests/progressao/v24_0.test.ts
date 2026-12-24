@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { GEAR, GEAR_CATEGORIES, GEAR_SETS, stageGearRarity, stageGearChance, STAGE_GEAR, addGear, ascendWithGear, charGear, gearCount, gearNeeded, hasGearFor, normalizeGear, stageGearDrop, type GearBag } from '../../src/core/gear';
-import { CHAR_BY_ID, PLAYABLE, getChar } from '../../src/core/characters';
+import { CHAR_BY_ID, PLAYABLE } from '../../src/core/characters';
 import { FIRST_WIN_XP_MULT, rewardsFor } from '../../src/core/adventure';
-import { STEP_BAR, cardBarXp, migrateBarV24, newOwned, stepXp } from '../../src/core/progression';
+import { cardBarXp, newOwned } from '../../src/core/progression';
 import { STAGES } from '../../src/core/campaign';
 import { adminSave } from '../../src/ui/accounts';
 import { defaultSave } from '../../src/ui/save';
@@ -36,22 +36,6 @@ describe('v0.24.0 — itens de ascensão', () => {
     expect(new Set(mages).size).toBeGreaterThan(1);
   });
 
-  it('carta Comum: "+" 2 cinza + 1 verde · "++" 2 cinza + 2 verde · Despertar 2 cinza + 3 verde; Lendária e Mítica só laranja', () => {
-    const c = { charId: 'riku', stars: 1, plus: 0 };
-    const count = (n: { rarity: number }[], r: number) => n.filter((x) => x.rarity === r).length;
-    for (const [plus, green] of [[0, 1], [1, 2], [2, 3]]) {
-      const n = gearNeeded({ ...c, plus });
-      expect(count(n, 1)).toBe(2);
-      expect(count(n, 2)).toBe(green);
-    }
-    const raro = gearNeeded({ ...c, stars: 3, plus: 2 });
-    expect(count(raro, 3)).toBe(2);
-    expect(count(raro, 4)).toBe(3);
-    expect(gearNeeded({ charId: 'kenji', stars: 5, plus: 2 }).every((n) => n.rarity === 5)).toBe(true);
-    expect(gearNeeded({ charId: 'kenji', stars: 6, plus: 0 }).every((n) => n.rarity === 5)).toBe(true);
-    const top = getChar('riku');
-    expect(gearNeeded({ charId: 'riku', stars: top.maxStars, plus: 2 })).toEqual([]);
-  });
 
   it('Despertar pede barra cheia, Essências e os itens; gasta os itens', () => {
     const card = newOwned('riku');
@@ -60,11 +44,11 @@ describe('v0.24.0 — itens de ascensão', () => {
     card.xp = cardBarXp(card);
     expect(ascendWithGear(card, 0, bag).reason).toBe('essencias');
     expect(ascendWithGear(card, 999, bag).reason).toBe('itens');
-    for (const n of gearNeeded(card)) addGear(bag, n.id, n.rarity);
+    for (const n of gearNeeded(card)) addGear(bag, n.id, n.rarity, n.n);
     expect(hasGearFor(bag, card)).toBe(true);
     const need = gearNeeded(card);
     expect(ascendWithGear(card, 999, bag).ok).toBe(true);
-    expect(card.plus).toBe(1);
+    expect(card).toMatchObject({ stars: 3, plus: 0 }); // v0.79.0: o Despertar leva à próxima raridade
     for (const n of need) expect(gearCount(bag, n.id, n.rarity)).toBe(0);
   });
 
@@ -87,8 +71,8 @@ describe('v0.24.0 — itens de ascensão', () => {
     }
   });
 
-  it('cor do item (v0.72.0: curva de cor): Fácil 1 cinza/verde · Normal 1 azul/roxo · Difícil 1 roxo/laranja', () => {
-    const exp = { facil: [1, 2], normal: [3, 4], dificil: [4, 5] } as const;
+  it('cor do item (v0.72.0: curva de cor): Fácil 1 só verde · Normal 1 azul/roxo · Difícil 1 roxo/laranja', () => {
+    const exp = { facil: [2, 2], normal: [3, 4], dificil: [4, 5] } as const; // v0.79.0: sem cinza; a região 1 do Fácil dá só verde
     for (const d of ['facil', 'normal', 'dificil'] as const) {
       const [lo, hi] = exp[d];
       expect(stageGearRarity(1, d)).toEqual([lo, hi]);
@@ -115,32 +99,13 @@ describe('v0.24.0 — itens de ascensão', () => {
   it('save novo e saves antigos começam sem itens; mochila inválida é limpa', () => {
     expect(defaultSave().gear).toEqual({});
     expect(normalizeGear(undefined)).toEqual({});
-    expect(normalizeGear({ 'elmo:1': 2, 'xx:1': 3, 'elmo:9': 1, 'arco:2': -1, 'arco:3': 1.7, 'capa:6': 1 })).toEqual({ 'elmo:1': 2, 'arco:3': 1 });
+    expect(normalizeGear({ 'elmo:1': 2, 'xx:1': 3, 'elmo:9': 1, 'arco:2': -1, 'arco:3': 1.7, 'capa:6': 1 })).toEqual({ 'elmo:2': 2, 'arco:3': 1 }); // v0.79.0: cinza vira verde
   });
 
   it('ADM tem itens de sobra (99 de cada item em cada cor)', () => {
     const d = adminSave();
-    for (const g of GEAR) for (const r of [1, 2, 3, 4, 5]) expect(gearCount(d.gear, g.id, r)).toBe(99);
+    for (const g of GEAR) for (const r of [2, 3, 4, 5]) expect(gearCount(d.gear, g.id, r)).toBe(99);
     expect(Object.keys(CHAR_BY_ID).length).toBeGreaterThan(0);
-  });
-});
-
-describe('v0.24.0 — barras de XP 3 / 6 / 10', () => {
-  it('"+" = 30% e "++" = 60% do XP do Despertar; XP total da raridade igual ao da v0.23.0', () => {
-    expect(STEP_BAR[0] / STEP_BAR[2]).toBeCloseTo(0.3);
-    expect(STEP_BAR[1] / STEP_BAR[2]).toBeCloseTo(0.6);
-    expect(STEP_BAR.reduce((a, b) => a + b, 0)).toBeCloseTo(3.75);
-    for (const s of [1, 2, 3, 4, 5]) expect(stepXp(s, 0) / stepXp(s, 2)).toBeCloseTo(0.3, 2);
-  });
-
-  it('carta da v0.23.0 mantém a fração da barra', () => {
-    const c = migrateBarV24({ charId: 'riku', stars: 1, plus: 0, xp: 0 });
-    expect(c.xp).toBe(0);
-    const old = Math.round(stepXp(1, 2) / STEP_BAR[2] * 1); // barra base antiga = 1 × custo base
-    const half = migrateBarV24({ charId: 'riku', stars: 1, plus: 0, xp: Math.round(old / 2) });
-    expect(half.xp / cardBarXp(half)).toBeCloseTo(0.5, 2);
-    const full = migrateBarV24({ charId: 'riku', stars: 1, plus: 0, xp: old });
-    expect(full.xp).toBe(cardBarXp(full));
   });
 });
 
@@ -149,6 +114,6 @@ describe('v0.24.1 — bônus da primeira vitória', () => {
     expect(FIRST_WIN_XP_MULT).toBe(2);
     const bag: GearBag = {};
     for (const g of [...rewardsFor(3, 'facil', () => 0.05).gear, ...stageGearDrop(3, 'facil', () => 0.05)]) addGear(bag, g.id, g.rarity);
-    for (const id of STAGE_GEAR[2]) expect(gearCount(bag, id, 1)).toBe(2);
+    for (const id of STAGE_GEAR[2]) expect(gearCount(bag, id, 2)).toBe(2); // v0.79.0: verde (o cinza saiu)
   });
 });

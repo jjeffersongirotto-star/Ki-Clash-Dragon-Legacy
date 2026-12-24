@@ -7,7 +7,7 @@ describe('v0.28.3 — XP de cópia que passa da barra cheia vira Orbe (25%)', ()
     expect(xpToOrbs(0)).toEqual({});
     expect(xpToOrbs(99)).toEqual({});
     expect(xpToOrbs(100)).toEqual({ orbe1: 1 });
-    expect(xpToOrbs(250)).toEqual({ orbe2: 1 });
+    expect(xpToOrbs(250)).toEqual({ orbe1: 2 }); // v0.79.0: sem Orbe Incomum
     expect(xpToOrbs(4650)).toEqual({ orbe6: 1, orbe5: 1, orbe1: 1 });
     expect(xpToOrbs(1299)).toEqual({ orbe4: 1, orbe3: 1 });
     // nunca devolve mais XP do que o valor informado, e perde menos de 100

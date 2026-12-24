@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Ctx, act, applyDamage, attack, canMulligan, castSpell, createBattle, deploy, effectiveAtk, mulligan, placeUnit, spellTargets, waitFor } from '../../src/core/battle';
 import { auraRing } from '../../src/core/battleRules';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
+import { abilitiesAt } from '../../src/core/characters';
 import { PLAYABLE, getChar } from '../../src/core/characters';
 import { createDeck } from '../../src/core/deck';
 import { playerMulligan, replayMatch } from '../../src/core/match';
@@ -17,23 +18,25 @@ describe('v0.67.0 — tabela das 6 raças', () => {
       const b = BALANCE_V2[d.id];
       expect(b.wait, d.id).toBeGreaterThanOrEqual(1);
       expect(b.wait, d.id).toBeLessThanOrEqual(d.id === 'vorax' ? 9 : 8); // v0.67.5: Vorax espera 9 (referência do "Cell")
-      for (let r = b.min + 1; r <= b.max; r++) expect(2 * b.stats[r][0] + b.stats[r][1], `${d.id}@${r}`).toBeGreaterThan(2 * b.stats[r - 1][0] + b.stats[r - 1][1]);
+      const rs = [1, 3, 4, 5, 6].filter((r) => r >= b.min && r <= b.max); // v0.79.0: sem o Incomum
+      for (let k = 1; k < rs.length; k++) expect(2 * b.stats[rs[k]][0] + b.stats[rs[k]][1], `${d.id}@${rs[k]}`).toBeGreaterThan(2 * b.stats[rs[k - 1]][0] + b.stats[rs[k - 1]][1]);
     }
   });
   it('trocas de tipo e de raridade', () => {
     expect(['ren', 'velka', 'zarek', 'vharga'].map((id) => getChar(id).category)).toEqual(['dps', 'dps', 'dps', 'dps']);
     expect(getChar('lethe').category).toBe('arqueiro');
     expect(getChar('kenji').category).toBe('tanque');
-    expect([getChar('shin').minStars, getChar('shin').maxStars, getChar('sayuri').minStars, getChar('sayuri').maxStars]).toEqual([1, 4, 4, 6]);
+    expect([getChar('shin').minStars, getChar('shin').maxStars, getChar('sayuri').minStars, getChar('sayuri').maxStars]).toEqual([1, 5, 4, 6]); // v0.79.0: o Shin vai até Lendário
     expect(PLAYABLE.filter((d) => d.category === 'assassino').length).toBe(11);
     for (const d of PLAYABLE.filter((x) => x.category === 'assassino')) expect(d.abilities, d.id).toContain('diagFrente');
     expect(getChar('kael').range).toBe(4);
   });
-  it('cerca de 1/3 das cartas de cada tipo sem habilidade', () => {
+  it('cerca de 1/3 das cartas de cada tipo sem habilidade na raridade em que nascem', () => {
     // v0.75.0: os lutadores sem habilidade ganharam habilidades de raça ou o Salto Vendaval (Balanceamento v3)
+    // v0.79.0: toda carta ganha uma habilidade até o Lendário; a conta olha a raridade de nascimento
     for (const cat of ['tanque', 'arqueiro', 'mago'] as const) {
       const all = PLAYABLE.filter((d) => d.category === cat);
-      const none = all.filter((d) => d.abilities.length === 0).length;
+      const none = all.filter((d) => abilitiesAt(d, d.minStars).length === 0).length;
       expect(none / all.length, cat).toBeGreaterThan(0.2);
       expect(none / all.length, cat).toBeLessThanOrEqual(0.5); // v0.67.9: o Daisuke saiu dos arqueiros (virou assassino)
     }

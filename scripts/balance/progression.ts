@@ -206,7 +206,7 @@ function gainGear(p: Player, id: string, rarity: number) {
 }
 /** v0.69.0: tenta conseguir 1 (id, cor) por fusão (3 da cor de baixo, que pode vir de outra fusão), se liberado. */
 function fuseFor(p: Player, id: string, r: number, depth = 0): boolean {
-  if (r < 2 || depth > 2 || !isGearUnlocked(p.seen, id, r) || p.ess < FUSE_COST[r]) return false;
+  if (!FUSE_COST[r] || depth > 2 || !isGearUnlocked(p.seen, id, r) || p.ess < FUSE_COST[r]) return false;
   while (gearCount(p.gear, id, r - 1) < FUSE_INPUT) if (!fuseFor(p, id, r - 1, depth + 1)) return false;
   if (p.ess < FUSE_COST[r]) return false;
   p.ess -= FUSE_COST[r];
@@ -219,14 +219,14 @@ function shopBuy(p: Player) {
   const ready = team(p).filter((c) => canAscend(c) && p.ess >= ascendCost(c) && !hasGearFor(p.gear, c));
   // v0.69.0: primeiro a fusão (guardando as Essências do Despertar)
   for (const c of ready)
-    for (const g of gearNeeded(c)) if (gearCount(p.gear, g.id, g.rarity) < 1) { p.ess -= ascendCost(c); fuseFor(p, g.id, g.rarity); p.ess += ascendCost(c); }
+    for (const g of gearNeeded(c)) while (gearCount(p.gear, g.id, g.rarity) < g.n) { p.ess -= ascendCost(c); const ok = fuseFor(p, g.id, g.rarity); p.ess += ascendCost(c); if (!ok) break; } // v0.79.0: n itens de cada
   if (!SIM_SHOP) return;
-  const priced = ready.filter((c) => !hasGearFor(p.gear, c)).map((c) => { const miss = gearNeeded(c).filter((g) => gearCount(p.gear, g.id, g.rarity) < 1); return { miss, cost: miss.reduce((n, g) => n + GEAR_PRICE[g.rarity], 0) }; }).sort((a, b) => a.cost - b.cost);
+  const priced = ready.filter((c) => !hasGearFor(p.gear, c)).map((c) => { const miss = gearNeeded(c).map((g) => ({ ...g, k: g.n - gearCount(p.gear, g.id, g.rarity) })).filter((g) => g.k > 0); return { miss, cost: miss.reduce((n, g) => n + GEAR_PRICE[g.rarity] * g.k, 0) }; }).sort((a, b) => a.cost - b.cost);
   for (const { miss, cost } of priced) {
     if (miss.some((g) => !isGearUnlocked(p.seen, g.id, g.rarity))) continue; // v0.69.0: cadeado da Loja
     if (p.gold < cost) continue;
     p.gold -= cost;
-    for (const g of miss) addGear(p.gear, g.id, g.rarity);
+    for (const g of miss) addGear(p.gear, g.id, g.rarity, g.k);
   }
 }
 

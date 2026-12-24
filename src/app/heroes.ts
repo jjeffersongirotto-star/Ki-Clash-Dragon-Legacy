@@ -42,7 +42,7 @@ const goalHTML = (g: Goal) => {
 const F: HeroFilter = {};
 type FKey = keyof HeroFilter;
 const FLABEL: Record<FKey, string> = { race: 'Grupo', cat: 'Tipo', rarity: 'Raridade', atk: 'Ataque', hp: 'Vida', wait: 'Rodadas' };
-const RAR_NAMES = ['', 'Comum', 'Incomum', 'Raro', 'Épico', 'Lendário', 'Mítico'];
+const RAR_NAMES = ['', 'Comum', '', 'Raro', 'Épico', 'Lendário', 'Mítico'];
 const chips = (kind: FKey, keys: (string | number)[], label: (k: string) => string) => {
   const cur = F[kind];
   return `<div class="hr-chips" role="radiogroup"><span class="hr-chips-l">${FLABEL[kind]}</span><button type="button" class="hr-chip${cur ? '' : ' on'}" data-fk="${kind}" data-fv="">Todos</button>${keys.map((k) => `<button type="button" class="hr-chip${String(cur ?? '') === String(k) ? ' on' : ''}" data-fk="${kind}" data-fv="${k}">${label(String(k))}</button>`).join('')}</div>`;
@@ -69,8 +69,8 @@ export function heroes() {
   app.innerHTML = `<div class="screen heroes">${topbar('Heróis')}
     ${nClaim ? `<div class="hr-claimall"><button class="btn primary" id="hrClaimAll">🎁 Resgatar todos (${nClaim})</button></div>` : ''}
     <section class="hr-head"><b>Todos os personagens</b>${goalHTML(all)}</section>
-    <div class="hr-filters">${chips('race', RACE_ORDER, (k) => `${raceIcon(k)} ${RACE_INFO[k as keyof typeof RACE_INFO].label}`)}${chips('cat', CAT_ORDER, (k) => `${catIcon(k)} ${CATEGORY_INFO[k as keyof typeof CATEGORY_INFO].label}`)}${chips('rarity', [1, 2, 3, 4, 5, 6], (k) => `<i class="hr-rdot s${k}"></i>${RAR_NAMES[+k]}`)}${chips('atk', ATK_RANGES, (k) => `⚔️ ${k}`)}${chips('hp', HP_RANGES, (k) => `❤️ ${k}`)}${chips('wait', WAIT_VALUES, (k) => `💧 ${k}`)}${anyFilter() ? '<button type="button" class="btn small" id="hrClearF">Limpar filtros</button>' : ''}</div>
-    <p class="hint">Cada raridade acende sozinha: ter a Comum não acende a Incomum. Toda raridade nova dá um prêmio para resgatar.</p>
+    <div class="hr-filters">${chips('race', RACE_ORDER, (k) => `${raceIcon(k)} ${RACE_INFO[k as keyof typeof RACE_INFO].label}`)}${chips('cat', CAT_ORDER, (k) => `${catIcon(k)} ${CATEGORY_INFO[k as keyof typeof CATEGORY_INFO].label}`)}${chips('rarity', [1, 3, 4, 5, 6], (k) => `<i class="hr-rdot s${k}"></i>${RAR_NAMES[+k]}`)}${chips('atk', ATK_RANGES, (k) => `⚔️ ${k}`)}${chips('hp', HP_RANGES, (k) => `❤️ ${k}`)}${chips('wait', WAIT_VALUES, (k) => `💧 ${k}`)}${anyFilter() ? '<button type="button" class="btn small" id="hrClearF">Limpar filtros</button>' : ''}</div>
+    <p class="hint">Cada raridade acende sozinha: ter a Comum não acende a Rara. Toda raridade nova dá um prêmio para resgatar.</p>
     ${filterHeroes(heroGroups(), F).length ? '' : '<p class="hint">Nenhum personagem com esse filtro.</p>'}
     ${filterHeroes(heroGroups(), F).map((g) => `<section class="hr-group"><h3 class="sec-title">${raceIcon(g.race)} ${RACE_INFO[g.race as keyof typeof RACE_INFO].label}${goalHTML(goals[`g:${g.race}`])}</h3>
       ${g.types.map((t) => `<div class="hr-type"><h4>${catIcon(t.cat)} ${CATEGORY_INFO[t.cat as keyof typeof CATEGORY_INFO].label}${goalHTML(goals[`t:${g.race}:${t.cat}`])}</h4><div class="hr-rows">${t.chars.map((c) => row(c.id)).join('')}</div></div>`).join('')}

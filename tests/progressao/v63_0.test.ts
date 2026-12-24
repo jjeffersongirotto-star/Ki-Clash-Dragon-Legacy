@@ -29,14 +29,14 @@ describe('v0.63.0 — trocas de raridade, Regra de Origem, Espera e habilidades 
     expect(range('hayato')).toEqual([5, 6]); // v0.67.0: ninguém nasce Mítico
     expect(range('aya')).toEqual([5, 6]);
     expect(range('daisuke')).toEqual([5, 6]);
-    expect(range('rin')).toEqual([2, 4]);
+    expect(range('rin')).toEqual([3, 5]); // v0.79.0: nasce Raro e vai até Lendário
     expect(range('zarek')).toEqual([5, 6]); // v0.67.0: ninguém nasce Mítico
     expect(range('nhyra')).toEqual([4, 6]);
-    expect(range('zynna')).toEqual([2, 4]); // v0.67.0: vaga I→É (era da Velka)
+    expect(range('zynna')).toEqual([1, 5]); // v0.79.0: nasce Comum e vai até Lendário
     expect(range('trokk')).toEqual([5, 6]);
     expect(range('ghor')).toEqual([5, 6]); // v0.67.0: ninguém nasce Mítico
     expect(range('thane')).toEqual([4, 6]);
-    expect([range('wex'), range('lamenta'), range('nocturna'), range('pira'), range('vorax')]).toEqual([[1, 4], [2, 4], [4, 6], [5, 6], [5, 6]]);
+    expect([range('wex'), range('lamenta'), range('nocturna'), range('pira'), range('vorax')]).toEqual([[1, 5], [3, 5], [4, 6], [5, 6], [5, 6]]);
     expect(getChar('ysmera').category).toBe('suporte');
     expect(getChar('odo').category).toBe('suporte');
     expect(getChar('kael').category).toBe('dps');
@@ -46,7 +46,11 @@ describe('v0.63.0 — trocas de raridade, Regra de Origem, Espera e habilidades 
 
   it('v0.67.0: a força (2 × ataque + vida) sempre cresce ao subir de raridade', () => {
     const force = (id: string, r: number) => 2 * BALANCE_V2[id].stats[r][0] + BALANCE_V2[id].stats[r][1];
-    for (const d of PLAYABLE) for (let r = d.minStars + 1; r <= d.maxStars; r++) expect(force(d.id, r), `${d.id} @${r}`).toBeGreaterThan(force(d.id, r - 1));
+    // v0.79.0: raridades 1, 3, 4, 5, 6 (sem o Incomum)
+    for (const d of PLAYABLE) {
+      const rs = [1, 3, 4, 5, 6].filter((r) => r >= d.minStars && r <= d.maxStars);
+      for (let k = 1; k < rs.length; k++) expect(force(d.id, rs[k]), `${d.id} @${rs[k]}`).toBeGreaterThan(force(d.id, rs[k - 1]));
+    }
     void total;
   });
 

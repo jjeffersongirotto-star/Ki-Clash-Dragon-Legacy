@@ -31,7 +31,8 @@ export const RACE_INFO: Record<Race, { label: string; icon: string; color: strin
 
 /** Cor da carta pelo TIER (campo `stars`, 1..6). v0.10: não há mais estrelas — o nome do tier é TIER_NAMES em progression.ts */
 export const STAR_COLORS: Record<number, { color: string; glow: string; label: string }> = {
-  1: { color: '#9aa3ad', glow: '#d0d6dd', label: 'cinza' },
+  // v0.79.0 (pedido do jogador): o Comum é verde (o cinza saiu junto com o Incomum)
+  1: { color: '#3fbf5f', glow: '#8dffab', label: 'verde' },
   2: { color: '#3fbf5f', glow: '#8dffab', label: 'verde' },
   3: { color: '#2f8fff', glow: '#9ccaff', label: 'azul' },
   4: { color: '#a24dff', glow: '#d6adff', label: 'roxo' },
@@ -151,7 +152,7 @@ const BASE_CHARACTERS: CharacterDef[] = [
     abilities: ['longoAlcance', 'perfurante', 'barreira'],
     palette: { primary: '#6a0572', secondary: '#f7d6ff', hair: '#2b2d42', aura: '#e0aaff', skin: '#f1c27d', eyes: '#c77dff' },
     hairStyle: 4,
-    lore: 'Arquimaga do observatório astral: seu cajado focaliza um feixe arcano que atravessa a fileira inteira.',
+    lore: 'Arquimaga do observatório astral que dispara raios de estrelas com seu cajado; no auge do poder, o feixe atravessa a fileira inteira.',
   },
   {
     ...base,
@@ -605,5 +606,6 @@ export function isComingSoon(def: CharacterDef): boolean {
   return def.minStars >= 5 || NEW_IDS.has(def.id);
 }
 export function expectedMaxStars(minStars: number): number {
-  return minStars <= 2 ? 4 : minStars === 3 ? 5 : 6;
+  // v0.79.0: quem nasce Comum ou Raro vai até Lendário; quem nasce Épico ou Lendário chega a Mítico
+  return minStars <= 3 ? 5 : 6;
 }

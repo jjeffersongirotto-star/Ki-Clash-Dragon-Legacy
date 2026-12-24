@@ -214,7 +214,7 @@ export function showTips(tips: { icon: string; title: string; text: string }[]) 
   document.body.appendChild(box);
 }
 
-/** Fim do tutorial: recompensa (Orbes, Essências e os itens do "+" dos 3) e a Aventura liberada. */
+/** Fim do tutorial: recompensa (Orbes, Essências e os itens do primeiro Despertar) e a Aventura liberada. */
 export function finishTutorial() {
   for (const [id, n] of Object.entries(TUTORIAL_REWARD.orbs)) save.items[id as XpItemId] += n ?? 0;
   save.essencias += TUTORIAL_REWARD.essencias;
@@ -259,7 +259,7 @@ export function bannerGuide() {
     save.tutBanner = false;
     persist();
     resultModalWith(
-      `<h2 class="win">${ico('tutorial', '🎓')} Tutorial concluído!</h2><p class="hint">Em <b>${ico('treinar', '🔥')} Treinar</b>, use os Orbes para encher a barra de XP e depois <b>Desperte</b> cada personagem para o "+" com os itens. Depois, vá para a <b>⚔ Aventura</b>. Personagens e feitiços novos vêm do <b>${ico('banner', '🎴')} Banner</b> (com Ouro de Dragão ou ${gemHTML()} Gemas, que as fases 3, 6, 9 e 10 dão na primeira vitória); as fases 2, 5 e 8 dão um <b>✦ feitiço</b> na primeira vitória.</p><p class="hint">🃏 O baralho começa com até <b>10 cartas</b> e o limite sobe <b>+5 a cada 5 fases</b> do Fácil (até 40). O rival sempre luta com o mesmo número de cartas.</p>`,
+      `<h2 class="win">${ico('tutorial', '🎓')} Tutorial concluído!</h2><p class="hint">Em <b>${ico('treinar', '🔥')} Treinar</b>, use os Orbes para encher a barra de XP e depois <b>Desperte</b> um personagem para a próxima raridade com os itens. Depois, vá para a <b>⚔ Aventura</b>. Personagens e feitiços novos vêm do <b>${ico('banner', '🎴')} Banner</b> (com Ouro de Dragão ou ${gemHTML()} Gemas, que as fases 3, 6, 9 e 10 dão na primeira vitória); as fases 2, 5 e 8 dão um <b>✦ feitiço</b> na primeira vitória.</p><p class="hint">🃏 O baralho começa com até <b>10 cartas</b> e o limite sobe <b>+5 a cada 5 fases</b> do Fácil (até 40). O rival sempre luta com o mesmo número de cartas.</p>`,
       [{ label: `${ico('treinar', '🔥')} Treinar`, primary: true, run: () => train() }, { label: 'Base', run: home }],
     );
   };

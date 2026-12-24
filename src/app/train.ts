@@ -3,13 +3,13 @@
  * v0.28.1: separado do main.ts (organização do código, sem mudar o jogo).
  */
 import { CATEGORY_INFO, getChar } from '../core/characters';
-import { MAX_STEP, TIER_NAMES, XP_ITEMS, ascendCost, ascendCostFor, barFull, canAscend, cardBarXp, feedXp, isMaxTier, nextTier, statsFor, stepOf, stepXp, tierLabel, xpProgress, type OwnedCard, type XpItemId } from '../core/progression';
+import { RARITIES, TIER_NAMES, nextRarity, XP_ITEMS, ascendCost, ascendCostFor, barFull, canAscend, cardBarXp, feedXp, isMaxTier, nextTier, statsFor, stepOf, stepXp, tierLabel, xpProgress, type OwnedCard, type XpItemId } from '../core/progression';
 import { portraitHTML, unitSpriteHTML } from '../ui/art';
 import { abilityListHTML, catIcon, gearHTML, orbHTML, cardHTML, categoryHTML, esc, raceHTML, starStyle, tierHTML, essIcon } from '../ui/components';
 import { ico } from '../ui/icons';
 import { leaveBattleMode } from '../ui/orientation';
 import { bindGearTaps, gearTapHTML } from './gearItem';
-import { GEAR_CATEGORIES, GEAR_PER_STEP, GEAR_RARITIES, GEAR_SETS, reqRarity, ascendWithGear, charGear, gearCount, gearNeeded, hasGearFor } from '../core/gear';
+import { GEAR_CATEGORIES, GEAR_PER_STEP, GEAR_RARITIES, GEAR_SETS, ascendWithGear, gearCount, gearNeeded, hasGearFor } from '../core/gear';
 import { app, save, trainSel, trainRef, setTrainSel, persist, track } from './state';
 import { bestCopy, copyAt, copyList, materialize, pickOf } from '../core/copies';
 import { cardPower } from '../core/power';
@@ -17,22 +17,20 @@ import { dupBaseXp, feedCopy, takeDupe } from '../core/banner';
 import { topbar, bindNav, modal, closeModal, bakeAllGrid } from './ui';
 
 // ---------------- TREINO ----------------
-/** Escada de Despertar do personagem: cada degrau com o tamanho da barra de XP e as Essências para subir (v0.23.0). */
+/** Escada de Despertar do personagem: cada raridade com o tamanho da barra de XP e o que o Despertar pede (v0.79.0: sem "+"/"++"). */
 export function ladderHTML(card: { charId: string; stars: number; plus?: number | boolean }): string {
   const def = getChar(card.charId);
   const rows: string[] = [];
-  const cur = { s: card.stars, p: stepOf(card) };
-  for (let s = def.minStars; s <= def.maxStars; s++) {
-    for (let p = 0; p <= MAX_STEP; p++) {
-      const isCur = s === cur.s && p === cur.p;
-      const done = s < cur.s || (s === cur.s && p < cur.p);
-      const last = s === def.maxStars && p === MAX_STEP;
-      const up = last ? '—' : `${essIcon()} ${ascendCostFor(s, p)} + ${GEAR_PER_STEP[p]} itens → ${p === MAX_STEP ? `<b>${tierLabel(s + 1)}</b> <small>(nova raridade: habilidades e visual)</small>` : `<b>${tierLabel(s, p + 1)}</b>`}`;
-      rows.push(`<tr class="${isCur ? 'cur' : done ? 'done' : ''}" style="${starStyle(s)}"><td><span class="tier-dot"></span>${tierLabel(s, p)}${isCur ? ' <small>(atual)</small>' : ''}</td><td>${last ? '—' : stepXp(s, p).toLocaleString('pt-BR')}</td><td>${up}</td></tr>`);
-    }
+  for (const s of RARITIES.filter((r) => r >= def.minStars && r <= def.maxStars)) {
+    const isCur = s === card.stars;
+    const done = s < card.stars;
+    const last = s === def.maxStars;
+    const up = last ? '—' : `${essIcon()} ${ascendCostFor(s)} + ${GEAR_PER_STEP[0]} itens → <b>${tierLabel(nextRarity(s))}</b> <small>(números, habilidades e visual)</small>`;
+    rows.push(`<tr class="${isCur ? 'cur' : done ? 'done' : ''}" style="${starStyle(s)}"><td><span class="tier-dot"></span>${tierLabel(s)}${isCur ? ' <small>(atual)</small>' : ''}</td><td>${last ? '—' : stepXp(s).toLocaleString('pt-BR')}</td><td>${up}</td></tr>`);
   }
-  return `<details class="ladder" open><summary>${ico('escada', '🪜')} Escada de Despertar</summary><table><thead><tr><th>Degrau</th><th>Barra de XP</th><th>Despertar</th></tr></thead><tbody>${rows.join('')}</tbody></table>
-    <p class="hint">Itens de ascensão de ${esc(getChar(card.charId).name)} na raridade ${TIER_NAMES[card.stars]} (1 de cada; alguns são da raridade <b>um acima</b> da carta): <b>"+"</b> ${charGear(card.charId).plus.map((r) => gearHTML(r.id, reqRarity(r, card.stars))).join('')} · <b>"++"</b> ${charGear(card.charId).plus2.map((r) => gearHTML(r.id, reqRarity(r, card.stars))).join('')} · <b>nova raridade</b> ${charGear(card.charId).awaken.map((r) => gearHTML(r.id, reqRarity(r, card.stars))).join('')}</p>
+  const need = gearNeeded(card);
+  return `<details class="ladder" open><summary>${ico('escada', '🪜')} Escada de Despertar</summary><table><thead><tr><th>Raridade</th><th>Barra de XP</th><th>Despertar</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    ${need.length ? `<p class="hint">Itens de ascensão do próximo Despertar de ${esc(def.name)} (${TIER_NAMES[card.stars]} → ${TIER_NAMES[nextRarity(card.stars)]}): ${need.map((n) => `${gearHTML(n.id, n.rarity)}×${n.n}`).join(' ')}</p>` : ''}
 </details>`;
 }
 
@@ -43,7 +41,7 @@ export function gearBagDialog() {
     const owned = GEAR_SETS[cat].flatMap((g) => GEAR_RARITIES.filter((r) => gearCount(bag, g.id, r) > 0).map((r) => gearTapHTML(g.id, r, gearCount(bag, g.id, r))));
     return `<div class="gear-cat">${catIcon(cat)} ${CATEGORY_INFO[cat].label}: <small>${GEAR_SETS[cat].map((g) => g.name).join(', ')}</small></div><div class="gear-bag">${owned.join('') || '<small>nenhum ainda</small>'}</div>`;
   }).join('');
-  modal(`<h2>${ico('inventario', '🎒')} Itens de ascensão</h2><p class="hint">Cada fase dá 3 itens. A cor do fundo é a raridade (cinza, verde, azul, roxo, laranja). Cada degrau pede 3 / 4 / 5 itens ("+" / "++" / nova raridade): 1 / 2 / 3 deles da raridade <b>um acima</b> da carta e 2 da raridade dela (cartas Lendárias e Míticas: só laranja). Cores: <b>Fácil</b> cinza até azul (roxo só no fim) · <b>Normal</b> azul a laranja · <b>Difícil</b> roxo e laranja. <b>Toque num item</b> para fundir (3 iguais → 1 da cor acima, com Essências) e ver onde conseguir.</p>${rows}<div class="row"><button class="btn primary" data-m="close">Fechar</button></div>`, (m) => {
+  modal(`<h2>${ico('inventario', '🎒')} Itens de ascensão</h2><p class="hint">Cada fase dá 3 itens. A cor do fundo é a raridade (verde, azul, roxo, laranja). Cada Despertar pede 12 itens: metade da raridade da carta e metade da raridade <b>um acima</b> (carta Comum: só verdes; Lendárias e Míticas: só laranja). Cores: <b>Fácil</b> verde até azul (roxo só no fim) · <b>Normal</b> azul a laranja · <b>Difícil</b> roxo e laranja. <b>Toque num item</b> para fundir (3 iguais → 1 da cor acima, com Essências) e ver onde conseguir.</p>${rows}<div class="row"><button class="btn primary" data-m="close">Fechar</button></div>`, (m) => {
     m.querySelector('[data-m=close]')!.addEventListener('click', closeModal);
     bindGearTaps(m, gearBagDialog);
   });
@@ -73,8 +71,8 @@ export function train() {
     : '';
   const ascendBtn = nt
     ? `${needHTML}<button class="btn primary" id="ascend" ${canAscend(card) && gearOk && save.essencias >= ascendCost(card) ? '' : 'disabled'}>✨ Subir para ${ntLabel} (${essIcon()} ${ascendCost(card)})</button>
-       <p class="hint">${full ? '' : 'Encha a barra de XP para subir o degrau. '}${gearOk ? '' : `<span class="warn">Faltam itens de ascensão (as fases dão itens; veja quais em ${ico('inventario', '🎒')} Itens).</span> `}${nt.stars === card.stars ? `${ntLabel} ${nt.plus === 1 ? 'dá +1 de vida' : card.stars >= getChar(card.charId).maxStars ? 'dá +1 de ataque' : 'prepara a próxima raridade'} (visual igual).` : `${ntLabel} é uma <b>nova raridade</b>: evolui roupa, armadura, aura, habilidades e status.`}${save.essencias < ascendCost(card) ? ` <span class="warn">Você tem ${essIcon()} ${save.essencias}.</span>` : ''}</p>`
-    : '<p class="hint">Raridade máxima com "++": este personagem chegou ao topo!</p>';
+       <p class="hint">${full ? '' : 'Encha a barra de XP para despertar a próxima raridade. '}${gearOk ? '' : `<span class="warn">Faltam itens de ascensão (as fases dão itens; veja quais em ${ico('inventario', '🎒')} Itens).</span> `}${nt.stars === card.stars ? `${ntLabel} ${nt.plus === 1 ? 'dá +1 de vida' : card.stars >= getChar(card.charId).maxStars ? 'dá +1 de ataque' : 'prepara a próxima raridade'} (visual igual).` : `${ntLabel} é uma <b>nova raridade</b>: evolui roupa, armadura, aura, habilidades e status.`}${save.essencias < ascendCost(card) ? ` <span class="warn">Você tem ${essIcon()} ${save.essencias}.</span>` : ''}</p>`
+    : '<p class="hint">Raridade máxima: este personagem chegou ao topo!</p>';
   app.innerHTML = `<div class="screen">${topbar('Treinar')}
     <div class="row"><button class="btn small" id="gearBag">🎒 Itens de ascensão</button></div>
     <div class="train-list">${Object.values(save.cards)
@@ -99,7 +97,7 @@ export function train() {
         <div class="orb-feed">${orbFeedHTML(card)}</div>
         ${dupeFeedHTML(card)}
         ${ascendBtn}
-        ${top || full ? '' : `<p class="hint">Alimente Orbes 🔮 até encher a barra (o XP que passar do cheio se perde). Com a barra cheia, suba o degrau com Essências ${essIcon()}.</p>`}
+        ${top || full ? '' : `<p class="hint">Alimente Orbes 🔮 até encher a barra (o XP que passar do cheio se perde). Com a barra cheia, desperte a próxima raridade com Essências ${essIcon()}.</p>`}
         ${ladderHTML(card)}
       </div>
     </div></div>`;
@@ -154,7 +152,7 @@ const pickXp = () => XP_ITEMS.reduce((a, it) => a + (orbPick[it.id as XpItemId] 
 const pickCount = () => XP_ITEMS.reduce((a, it) => a + (orbPick[it.id as XpItemId] ?? 0), 0);
 
 function xpBarInner(card: OwnedCard): string {
-  if (isMaxTier(card)) return '<i style="width:100%"></i><span>TOPO: RARIDADE MÁXIMA "++"</span>';
+  if (isMaxTier(card)) return '<i style="width:100%"></i><span>TOPO: RARIDADE MÁXIMA</span>';
   const cap = cardBarXp(card);
   if (barFull(card)) return '<i style="width:100%"></i><span>BARRA CHEIA: PODE SUBIR O DEGRAU</span>';
   const pct = Math.round(xpProgress(card) * 100);
@@ -306,7 +304,7 @@ function copyTabsHTML(id: string, sel: number): string {
 
 /**
  * Animação do Despertar. Nova cor: visual antigo → clarão → novo visual.
- * Degrau "+"/"++": o visual é o mesmo; mostra só o selo e o bônus de status.
+ * (Até a v0.78 havia os degraus "+"/"++", com o mesmo visual.)
  */
 export function evolutionReveal(charId: string, from: { stars: number; plus: number }, to: { stars: number; plus: number }, before: { atk: number; hp: number }) {
   const def = getChar(charId);
@@ -324,7 +322,7 @@ export function evolutionReveal(charId: string, from: { stars: number; plus: num
     </div>
     <div class="evo-name">${esc(def.name)}</div>
     <div class="evo-stars">${tierHTML(from.stars, from.plus)} <span>➜</span> ${tierHTML(to.stars, to.plus)}</div>
-    <div class="evo-stats">${newColour ? `Ataque <b>${st.atk}</b> · Vida <b>${st.hp}</b> · nova raridade: habilidades e visual evoluem` : `${gain} · habilidades e visual iguais`}</div>
+    <div class="evo-stats">${newColour ? `${gain} · nova raridade: habilidades e visual evoluem` : `${gain} · habilidades e visual iguais`}</div>
     <button class="btn primary">Continuar</button>
   </div><button class="btn small evo-close" aria-label="Fechar">✕</button>`;
   document.body.appendChild(bg);

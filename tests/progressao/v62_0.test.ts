@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defaultSave, loadSave } from '../../src/ui/save';
-import { getChar } from '../../src/core/characters';
-import { ascendCostFor } from '../../src/core/progression';
-import { gearCount, charGear, reqRarity } from '../../src/core/gear';
 import { furyBonus } from '../../src/core/battle';
 import { LEADER_HP } from '../../src/core/leaders';
 import { BALANCE_V2 } from '../../src/core/balanceV2';
@@ -34,22 +31,6 @@ describe('v0.62.0 — balanceamento v2.0 (escala enxuta)', () => {
         expect(hp).toBeLessThanOrEqual(30); // v0.66.0: revisão por raça (Humanos: tanques até 26)
       }
     }
-  });
-  it('Nara em Épico+ volta para Raro++ e devolve Essências e itens dos Despertares acima do topo', () => {
-    const s = defaultSave();
-    s.cards.nara = { charId: 'nara', stars: 4, plus: 1, xp: 10 };
-    s.dupes = { nara: { 4: 2, 3: 1 } };
-    s.essencias = 0;
-    delete (s as Partial<typeof s>).v62;
-    localStorage.setItem(KEY, JSON.stringify(s));
-    const d = loadSave();
-    expect(getChar('nara').maxStars).toBe(3);
-    expect(d.cards.nara).toMatchObject({ stars: 3, plus: 2 });
-    // Despertares feitos acima do topo: Raro++ → Épico e Épico → Épico+
-    expect(d.essencias).toBe(ascendCostFor(3, 2) + ascendCostFor(4, 0));
-    const g = charGear('nara');
-    for (const r of g.awaken) expect(gearCount(d.gear, r.id, reqRarity(r, 3)), r.id).toBeGreaterThanOrEqual(1);
-    expect(d.dupes!.nara).toEqual({ 3: 3 });
   });
   it('save já convertido não ganha reembolso de novo', () => {
     const s = defaultSave();

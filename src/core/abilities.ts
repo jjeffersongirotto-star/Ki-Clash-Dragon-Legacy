@@ -651,8 +651,9 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
     name: 'Sede Eterna',
     description: 'Cada ataque tira vida EXTRA do alvo e cura ele mesmo nessa quantidade. Ao derrotar um inimigo, passa a "Marca da Sede" para o aliado mais próximo, que também tira 1 de vida extra por ataque e se cura (mas não passa a marca adiante).',
     icon: '🧛',
-    scaling: '2 de vida extra (Mítico e Mítico+) · 3 (Mítico++).',
-    power: (_s, g) => (g >= 17 ? 3 : 2),
+    scaling: '2 de vida extra (Lendário) · 3 (Mítico).',
+    // v0.79.0: o Mítico vale o antigo Mítico++ (3)
+    power: (s) => (s >= 6 ? 3 : 2),
     powerLabel: (p) => `drena ${p}`,
   },
   marcaSede: {
@@ -726,6 +727,14 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
   dobraEspacial: { id: 'dobraEspacial', name: 'Dobra Espacial', description: 'A cada 2 rodadas, puxa o inimigo de maior ataque no alcance para a casa livre logo à frente dos seus aliados daquela fileira.', icon: '🌌' },
   redeReparos: { id: 'redeReparos', name: 'Rede de Reparos', description: 'No início do turno, todos os Androides aliados em campo recuperam vida.', icon: '🛠️' },
   tempestadeArcana: { id: 'tempestadeArcana', name: 'Tempestade Arcana', description: 'A cada 3 rodadas, causa dano mágico em todos os inimigos em campo.', icon: '🌩️' },
+  // v0.79.0: habilidades novas de Lendário e Mítico (pedido do jogador: a raridade muda o papel da carta)
+  pousoPesado: { id: 'pousoPesado', name: 'Pouso Pesado', description: 'Ao cair de um Salto, causa dano em cada inimigo ao redor.', icon: '💥' },
+  curaTransbordante: { id: 'curaTransbordante', name: 'Cura Transbordante', description: 'A cura que sobra vira escudo no aliado.', icon: '🫧' },
+  estilhacar: { id: 'estilhacar', name: 'Estilhaçar', description: 'Causa mais dano em quem está congelado, lento ou atordoado.', icon: '🧊' },
+  banqueteToxico: { id: 'banqueteToxico', name: 'Banquete Tóxico', description: 'Causa mais dano em quem está envenenado, queimando ou sangrando, e se cura.', icon: '🦂' },
+  contagio: { id: 'contagio', name: 'Contágio', description: 'Quando um inimigo amaldiçoado cai, a maldição passa para o inimigo mais próximo.', icon: '🦠' },
+  atraso: { id: 'atraso', name: 'Atraso', description: 'Ao entrar em campo, a carta da mão inimiga mais perto de entrar espera 1 rodada a mais.', icon: '⏳' },
+  pactoMisto: { id: 'pactoMisto', name: 'Pacto Misto', description: 'Ganha ataque para cada raça diferente da dela entre os aliados em campo.', icon: '🤝' },
   pulsoVital: {
     id: 'pulsoVital',
     name: 'Pulso Vital',
@@ -741,7 +750,9 @@ export const ABILITIES: Record<AbilityId, AbilityDef> = {
 };
 
 // ---------- v0.65.0: valores claros por raridade (Comum · Incomum · Raro · Épico · Lendário · Mítico), sem tetos padrão ----------
-const RAR = ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário', 'Mítico'];
+// v0.79.0: a 2ª posição (Incomum) não é mais usada — as raridades são Comum, Raro, Épico, Lendário e Mítico.
+// Tambor, Preparo Estelar e Chamado da Matilha ficam em 1 até o Lendário (2 só no Mítico), decisão do jogador.
+const RAR = ['Comum', '', 'Raro', 'Épico', 'Lendário', 'Mítico'];
 const at = (vals: number[], s: number) => vals[Math.max(1, Math.min(6, s)) - 1];
 const n = (v: number) => String(v).replace('.', ',');
 type V65 = { v?: number[]; text: (v: number, s: number) => string; unit?: string };
@@ -755,7 +766,7 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   sopro: { v: [1, 1, 1, 2, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida do aliado mais ferido da própria fileira (qualquer distância).` },
   lotus: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No início da sua ação, cura ${v} de vida dos 2 aliados vizinhos mais feridos (inclusive diagonais e a outra fileira).` },
   regeneracao: { v: [1, 1, 1, 1, 2, 2], text: (v) => `No fim de cada turno dele, recupera ${v} de vida.` },
-  tambor: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Os aliados vizinhos (inclusive diagonais e a outra fileira) ganham +${v} de ataque. Dois tambores não se somam.` },
+  tambor: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Os aliados vizinhos (inclusive diagonais e a outra fileira) ganham +${v} de ataque. Dois tambores não se somam.` },
   gritoGuerra: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Enquanto estiver vivo, os aliados da mesma fileira ganham +${v} de ataque (soma com o Tambor de Guerra).` },
   sifao: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Enquanto estiver em campo, todos os inimigos perdem ${v} de ataque.` },
   dominio: { v: [1, 1, 1, 1, 1, 1], text: () => 'Enquanto estiver em campo, todos os inimigos perdem 1 de ataque, e cada golpe dele tira mais 1 de ataque do alvo (sem limite).' },
@@ -822,14 +833,22 @@ const V65_TABLE: Partial<Record<AbilityId, V65>> = {
   reiMatilha: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Monstros em campo.' : 'Ganha +1 de ataque a cada outro aliado Monstros em campo.' },
   legiao: { v: [2, 2, 2, 2, 1, 1], text: (v) => v > 1 ? 'Ganha +1 de ataque a cada 2 outros aliados Necromantes em campo.' : 'Ganha +1 de ataque a cada outro aliado Necromantes em campo.' },
   treinamento: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Humanas da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
-  prepEstelar: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Extraterrestres da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  prepEstelar: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Ao entrar em campo, as cartas Extraterrestres da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   linhaMontagem: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Androides da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   estudoArcano: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Magos Arcanos da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
-  chamadoMatilha: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Monstros da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
+  chamadoMatilha: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Ao entrar em campo, as cartas Monstros da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   chamadoSombrio: { v: [1, 1, 1, 1, 2, 2], text: (v) => `Ao entrar em campo, as cartas Necromantes da mão perdem ${v} rodada${v > 1 ? 's' : ''} de espera.` },
   dobraEspacial: { v: [1, 1, 1, 1, 1, 1], text: () => 'A cada 2 rodadas (a primeira ao agir pela 1ª vez), puxa o inimigo de maior ataque no seu alcance para a casa livre logo à frente dos seus aliados daquela fileira; depois ataca normalmente.' },
   redeReparos: { v: [1, 1, 1, 1, 1, 2], text: (v) => `No início do turno, todos os Androides aliados em campo (inclusive ele) recuperam ${v} de vida.` },
   tempestadeArcana: { v: [1, 1, 1, 1, 1, 2], text: (v) => `A cada 3 rodadas (a primeira ao agir pela 1ª vez), causa ${v} de dano mágico em todos os inimigos em campo.` },
+  // v0.79.0
+  pousoPesado: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Ao cair de um Salto, causa ${v} de dano físico em cada inimigo ao redor (inclusive diagonais e a outra fileira); depois ataca normalmente.` },
+  curaTransbordante: { v: [2, 2, 2, 2, 2, 2], text: (v) => `A cura que sobra (o aliado já fica com a vida cheia) vira escudo nele, até ${v}. Sem ninguém ferido na fileira, dá 1 de escudo ao aliado mais à frente dela.` },
+  estilhacar: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Causa +${v} de dano em quem está congelado, lento ou atordoado.` },
+  banqueteToxico: { v: [1, 1, 1, 1, 1, 2], text: (v) => `Causa +${v} de dano em quem está envenenado, queimando ou sangrando, e recupera 1 de vida.` },
+  contagio: { text: () => 'Quando um inimigo amaldiçoado cai, a maldição dele passa para o inimigo mais próximo (uma vez por inimigo; a maldição não soma).' },
+  atraso: { v: [1, 1, 1, 1, 1, 1], text: (v) => `Ao entrar em campo, a carta de personagem da mão inimiga com menos espera espera ${v} rodada a mais.` },
+  pactoMisto: { v: [2, 2, 2, 2, 2, 2], text: (v) => `Ganha +1 de ataque para cada raça diferente da dela entre os aliados em campo (até +${v}).` },
 };
 for (const [id, t] of Object.entries(V65_TABLE) as [AbilityId, V65][]) {
   const a = ABILITIES[id];
@@ -838,14 +857,14 @@ for (const [id, t] of Object.entries(V65_TABLE) as [AbilityId, V65][]) {
   if (t.v) {
     const vals = t.v;
     a.power = (s) => at(vals, s);
-    a.scaling = vals.map((v, i) => `${RAR[i]} ${n(v)}`).join(' · ');
+    a.scaling = vals.map((v, i) => `${RAR[i]} ${n(v)}`).filter((_, i) => i !== 1).join(' · '); // v0.79.0: sem o Incomum
   } else {
     a.power = undefined;
     a.scaling = undefined;
   }
   a.description = t.text(at(t.v ?? [0, 0, 0, 0, 0, 0], 6), 6);
 }
-// Sede Eterna: o valor depende também do degrau (Mítico++ drena 3)
+// Sede Eterna: drena 2 no Lendário e 3 no Mítico (v0.79.0; antes 3 só no Mítico++)
 ABILITIES.sedeEterna.legacyDescription = ABILITIES.sedeEterna.description;
 ABILITIES.sedeEterna.text = (v) =>
   `Cada ataque tira ${v} de vida extra do alvo e cura ele mesmo nessa quantidade. Ao derrotar um inimigo, passa a Marca da Sede ao aliado mais próximo (1 de vida extra por ataque, e ele se cura).`;
@@ -954,6 +973,13 @@ const SHORT: Partial<Record<AbilityId, (v: number, s: number) => string>> = {
   redeReparos: (v) => `Androides aliados recuperam ${v} de vida a cada turno.`,
   escudoGrupo: (v) => `Ao entrar, os aliados vizinhos ganham um escudo de ${v}.`,
   tempestadeArcana: (v) => `A cada 3 rodadas, causa ${v} de dano em todos os inimigos.`,
+  pousoPesado: (v) => `Ao cair do Salto, causa ${v} em cada inimigo ao redor.`,
+  curaTransbordante: (v) => `A cura que sobra vira escudo (até ${v}).`,
+  estilhacar: (v) => `+${v} de dano em quem está congelado, lento ou atordoado.`,
+  banqueteToxico: (v) => `+${v} de dano em quem está envenenado, queimando ou sangrando; cura 1.`,
+  contagio: () => 'Quando um inimigo amaldiçoado cai, a maldição passa para o inimigo mais próximo.',
+  atraso: (v) => `Ao entrar, a carta inimiga mais perto de entrar espera ${pl(v, 'rodada')} a mais.`,
+  pactoMisto: (v) => `+1 de ataque por raça diferente entre os aliados (até +${v}).`,
 };
 for (const [id, [one, many]] of Object.entries(RACE_ONE)) SHORT[id as AbilityId] = (v) => (v > 1 ? `+1 de ataque a cada 2 aliados ${many} em campo.` : `+1 de ataque a cada aliado ${one} em campo.`);
 for (const [id, who] of Object.entries(RACE_HAND)) SHORT[id as AbilityId] = (v) => `Ao entrar, as cartas ${who} da mão esperam ${pl(v, 'rodada')} a menos.`;
@@ -992,6 +1018,7 @@ export function chance(pct: number): string {
   return `${pct / k} em ${100 / k}`;
 }
 
-export function abilityPower(id: AbilityId, stars: number, step = 0): number {
-  return ABILITIES[id].power?.(stars, (stars - 1) * 3 + step) ?? 0;
+/** v0.79.0: sem "+" e "++", a raridade vale o topo antigo dela (degrau "++") também nas habilidades. */
+export function abilityPower(id: AbilityId, stars: number, _step = 0): number {
+  return ABILITIES[id].power?.(stars, (stars - 1) * 3 + 2) ?? 0;
 }
